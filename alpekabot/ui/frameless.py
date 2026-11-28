@@ -37,7 +37,6 @@ HTLEFT, HTRIGHT, HTTOP, HTTOPLEFT, HTTOPRIGHT, HTBOTTOM, HTBOTTOMLEFT, HTBOTTOMR
 GWL_STYLE = -16
 WS_MINIMIZEBOX, WS_MAXIMIZEBOX, WS_THICKFRAME, WS_SYSMENU, WS_CAPTION = 0x20000, 0x10000, 0x40000, 0x80000, 0xC00000
 SWP_FLAGS = 0x0002 | 0x0001 | 0x0004 | 0x0020  # NOMOVE | NOSIZE | NOZORDER | FRAMECHANGED
-SM_CXSIZEFRAME, SM_CXPADDEDBORDER = 32, 92
 DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_DONOTROUND = 33, 1
 DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE = 34, 0xFFFFFFFE
 CORNER_RADIUS = 14  # radio de las esquinas de la ventana (las dibuja la app)
@@ -51,9 +50,6 @@ if IS_WINDOWS:
     class _MARGINS(ctypes.Structure):
         _fields_ = [("left", ctypes.c_int), ("right", ctypes.c_int), ("top", ctypes.c_int), ("bottom", ctypes.c_int)]
 
-    class _NCCALCSIZE_PARAMS(ctypes.Structure):
-        _fields_ = [("rgrc", wintypes.RECT * 3), ("lppos", ctypes.c_void_p)]
-
     _user32 = ctypes.windll.user32
     _dwm = ctypes.windll.dwmapi
     _user32.GetWindowLongPtrW.restype = ctypes.c_ssize_t
@@ -62,8 +58,6 @@ if IS_WINDOWS:
     _user32.SetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_ssize_t]
     _user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int,
                                      ctypes.c_int, ctypes.c_int, ctypes.c_uint]
-    _user32.IsZoomed.argtypes = [wintypes.HWND]
-    _user32.GetDpiForWindow.argtypes = [wintypes.HWND]
     _dwm.DwmExtendFrameIntoClientArea.argtypes = [wintypes.HWND, ctypes.c_void_p]
     _dwm.DwmSetWindowAttribute.argtypes = [wintypes.HWND, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD]
 
@@ -125,16 +119,9 @@ class FramelessHelper:
             return None
         msg = wintypes.MSG.from_address(int(message))
         if msg.message == WM_NCCALCSIZE and msg.wParam:
-            if _user32.IsZoomed(msg.hWnd):
-                # Maximizada, Windows la agranda por el borde invisible: se compensa
-                dpi = _user32.GetDpiForWindow(msg.hWnd)
-                thick = (_user32.GetSystemMetricsForDpi(SM_CXSIZEFRAME, dpi)
-                         + _user32.GetSystemMetricsForDpi(SM_CXPADDEDBORDER, dpi))
-                r = _NCCALCSIZE_PARAMS.from_address(msg.lParam).rgrc[0]
-                r.left += thick
-                r.top += thick
-                r.right -= thick
-                r.bottom -= thick
+            # Sin área no cliente. Maximizada, Windows sigue sacando la ventana por el borde
+            # invisible (~8 px por lado): NO se compensa aquí (el bitmap de una ventana translúcida
+            # debe medir lo mismo que la ventana); MainWindow lo absorbe con márgenes interiores.
             return True, 0
         if msg.message == WM_NCHITTEST:
             code = self._hit_test()

@@ -72,6 +72,7 @@ class MainWindow(QMainWindow):
         self._settings: SettingsDialog | None = None
         self._update_dialog: UpdateDialog | None = None
         self._pending_update: tuple[UpdateInfo, object] | None = None
+        self._fit_margins = (0, 0, 0, 0)
 
         self.setWindowTitle(f"{APP_NAME} {__version__}")
         self.resize(1440, 900)
@@ -223,8 +224,26 @@ class MainWindow(QMainWindow):
             self._win_buttons.update_state()
             self._apply_corners()
 
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt)
+        super().resizeEvent(event)
+        self._fit_to_screen()
+
+    def _fit_to_screen(self) -> None:
+        """Maximizada, Windows saca la ventana ~8 px por cada lado de la pantalla: la interfaz
+        se queda con márgenes interiores para que todo se vea dentro del área de trabajo."""
+        margins = (0, 0, 0, 0)
+        screen = self.screen()
+        if self.isMaximized() and screen is not None:
+            avail, geo = screen.availableGeometry(), self.geometry()
+            margins = (max(0, avail.left() - geo.left()), max(0, avail.top() - geo.top()),
+                       max(0, geo.right() - avail.right()), max(0, geo.bottom() - avail.bottom()))
+        if margins != self._fit_margins:
+            self._fit_margins = margins
+            self.setContentsMargins(*margins)
+
     def _apply_corners(self) -> None:
         """Maximizada, la ventana toca los bordes de la pantalla: sin esquinas redondeadas."""
+        self._fit_to_screen()
         radius = 0 if (self.isMaximized() or self.isFullScreen()) else CORNER_RADIUS
         styles = corner_styles(radius)
         self.sidebar.setStyleSheet(styles["sidebar"])
