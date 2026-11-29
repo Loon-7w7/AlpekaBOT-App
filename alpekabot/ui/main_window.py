@@ -90,6 +90,7 @@ class MainWindow(QMainWindow):
             bot.commands, bot.bus, lambda: bot.builtin_commands,
             builtin_info=lambda: {bot.tts.config.command: ("mensaje", "Lee el mensaje en voz alta (texto a voz).", "TTS")},
             builtin_enabled=bot.builtin_enabled, set_builtin_enabled=bot.set_builtin_enabled,
+            builtin_aliases=bot.builtin_aliases, set_builtin_aliases=bot.set_builtin_aliases,
         )
         self.stream_page = StreamTab(bot)
         self.timers_page = TimersTab(bot.timers, bot.bus)

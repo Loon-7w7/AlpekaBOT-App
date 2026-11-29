@@ -91,7 +91,8 @@ class AlpekaBot:
             self, ModerationRepository(self.db, self.bus), config.moderation, save_config=save_config
         )
         self._command_service = CommandService(
-            self, self.commands, disabled=config.commands.disabled_builtins, save_config=save_config
+            self, self.commands, disabled=config.commands.disabled_builtins, save_config=save_config,
+            aliases=config.commands.aliases,
         )
         self.moderation.register_commands(self._command_service)
         self.stream = StreamControl(self.platforms)  # título y categoría (!title, !game, página «Directo»)
@@ -141,6 +142,12 @@ class AlpekaBot:
 
     def set_builtin_enabled(self, name: str, enabled: bool) -> None:
         self._command_service.set_enabled(name, enabled)
+
+    def builtin_aliases(self, name: str) -> list[str]:
+        return self._command_service.aliases(name)
+
+    def set_builtin_aliases(self, name: str, aliases: list[str]) -> list[str]:
+        return self._command_service.set_aliases(name, aliases)
 
     def start(self) -> None:
         """Arranca los servicios en segundo plano (requiere el bucle asyncio en marcha)."""

@@ -130,6 +130,10 @@ _MIGRATIONS: list[str] = [
     ALTER TABLE reactions DROP COLUMN reward_id;
     ALTER TABLE reactions DROP COLUMN reward_title;
     """,
+    # v6 — alias de los comandos personalizados (separados por comas, en minúsculas)
+    """
+    ALTER TABLE commands ADD COLUMN aliases TEXT NOT NULL DEFAULT '';
+    """,
 ]
 
 

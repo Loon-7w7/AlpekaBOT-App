@@ -188,3 +188,36 @@ def test_interruptor_en_la_pagina_comandos(bot, repo):
     assert disabled == ["addcmd"]
     assert not row("addcmd").toggle.isChecked()  # la página se rehízo con el estado nuevo
     assert run(service.handle(msg("!addcmd !x hola", badges=("moderator",)))) is None
+
+
+# ------------------------------------------------------------------- alias
+def test_alias_de_comando_personalizado(service, repo, bot):
+    repo.add(Command(name="sorteo", response="entras", cooldown_s=0, aliases=("rifa", "!Giveaway")))
+    assert repo.get("sorteo").aliases == ("rifa", "giveaway")
+    assert run(service.handle(msg("!rifa"))) == "entras"
+    assert run(service.handle(msg("!giveaway"))) == "entras"
+    with pytest.raises(ValueError, match="ya lo usa"):
+        repo.add(Command(name="otro", response="x", aliases=("rifa",)))
+    with pytest.raises(ValueError, match="alias"):
+        repo.add(Command(name="rifa", response="x"))
+
+
+def test_alias_de_comando_del_sistema(bot, repo, clock):
+    aliases = {"ping": ["pong"]}
+    svc = CommandService(bot, repo, clock=clock, aliases=aliases)
+
+    async def ping(_msg, _args):
+        return "pong!"
+
+    svc.register("ping", ping)
+    assert run(svc.handle(msg("!pong"))) == "pong!"
+    svc.set_enabled("ping", False, save=False)
+    assert run(svc.handle(msg("!pong"))) is None  # el interruptor del comando apaga sus alias
+    svc.set_enabled("ping", True, save=False)
+    assert svc.set_aliases("ping", ["eco", "!Latido"], save=False) == ["eco", "latido"]
+    assert run(svc.handle(msg("!pong"))) is None and run(svc.handle(msg("!latido"))) == "pong!"
+    with pytest.raises(ValueError, match="ya es otro comando"):
+        svc.set_aliases("ping", ["addcmd"], save=False)
+    repo.add(Command(name="rifa", response="x"))
+    with pytest.raises(ValueError, match="personalizado"):
+        svc.set_aliases("ping", ["rifa"], save=False)

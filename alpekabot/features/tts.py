@@ -261,6 +261,7 @@ class TtsService:
             was_enabled = self._commands.is_enabled(old)
             self._commands.unregister(old)
             self._commands.register(name, self._cmd_tts, Permission(self.config.permission))
+            self._commands.move_aliases(old, name)
             if not was_enabled:  # el interruptor de la página Comandos sigue al nuevo nombre
                 self._commands.set_enabled(old, True, save=False)
                 self._commands.set_enabled(name, False, save=False)

@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..core.models import Permission, Platform
-from ..features.commands import MAX_REPLY_LEN, Command, CommandRepository
+from ..features.commands import MAX_REPLY_LEN, Command, CommandRepository, parse_aliases
 from . import theme as t
 from .widgets import (
     copy_text,
@@ -157,8 +157,9 @@ class CommandRow(QFrame):
         response = ElidedLabel(cmd.response)
         response.setStyleSheet(f"font-size: 14px; color: {color};")
         uses = f"{cmd.use_count:,}".replace(",", ".")
-        meta = label(f"Cooldown: <b style='color:{t.TEXT_2}'>{cmd.cooldown_s}s</b> &nbsp;·&nbsp; {uses} ejecuciones",
-                     color=t.TEXT_3, size=11, mono=True)
+        alias_text = f"Alias: {' '.join('!' + a for a in cmd.aliases)} &nbsp;·&nbsp; " if cmd.aliases else ""
+        meta = label(f"{alias_text}Cooldown: <b style='color:{t.TEXT_2}'>{cmd.cooldown_s}s</b>"
+                     f" &nbsp;·&nbsp; {uses} ejecuciones", color=t.TEXT_3, size=11, mono=True)
         middle = QWidget()
         middle.setLayout(vbox(response, meta, spacing=6))
 
@@ -176,7 +177,8 @@ class CommandRow(QFrame):
 
 class BuiltinRow(QFrame):
     def __init__(self, name: str, permission: Permission, info: dict | None = None,
-                 enabled: bool = True, on_toggle=None) -> None:
+                 enabled: bool = True, on_toggle=None, aliases: list[str] | None = None,
+                 on_edit_aliases=None) -> None:
         super().__init__()
         self.setObjectName("row")
         args, desc, tag = {**BUILTIN_INFO, **(info or {})}.get(name, ("", "Comando interno.", "Sistema"))
@@ -190,15 +192,18 @@ class BuiltinRow(QFrame):
         left.setFixedWidth(360)
         left.setLayout(vbox(title, platform_line(frozenset(Platform)), spacing=6))
         state = "" if enabled else " · desactivado: el bot lo ignora"
-        meta = label(f"Integrado en AlpekaBOT · no se puede editar{state}", color=t.TEXT_3, size=11, mono=True)
+        alias_text = f"Alias: {' '.join('!' + a for a in aliases)}" if aliases else "Sin alias"
+        meta = label(f"{alias_text} · Integrado en AlpekaBOT{state}", color=t.TEXT_3, size=11, mono=True)
         middle = QWidget()
         middle.setLayout(vbox(label(desc, size=14, color=color), meta, spacing=6))
         self.toggle = Toggle(enabled)
         self.toggle.setToolTip("Activar / desactivar este comando en el chat")
         if on_toggle is not None:
             self.toggle.toggled.connect(lambda on: on_toggle(name, on))
-        lay = hbox(left, middle, permission_pill(permission), 10, self.toggle,
-                   spacing=12, margins=(18, 14, 18, 14))
+        self.edit_aliases = icon_button("pencil", "Editar alias", lambda: on_edit_aliases(name), t.TEXT_2, 17)
+        self.edit_aliases.setVisible(on_edit_aliases is not None)
+        lay = hbox(left, middle, permission_pill(permission), 10, self.toggle, 6, self.edit_aliases,
+                   spacing=12, margins=(18, 14, 14, 14))
         lay.setStretchFactor(middle, 1)
         self.setLayout(lay)
 
@@ -209,10 +214,13 @@ class CommandsTab(QWidget):
     icon = "terminal"
 
     def __init__(self, repo: CommandRepository, bus, builtins=None, parent=None, builtin_info=None,
-                 builtin_enabled=None, set_builtin_enabled=None) -> None:
+                 builtin_enabled=None, set_builtin_enabled=None, builtin_aliases=None,
+                 set_builtin_aliases=None) -> None:
         super().__init__(parent)
         self.setObjectName("page")
         self.repo = repo
+        self._builtin_aliases = builtin_aliases or (lambda _name: [])
+        self._set_builtin_aliases = set_builtin_aliases
         self._builtins = builtins or (lambda: [])
         self._builtin_enabled = builtin_enabled or (lambda _name: True)
         self._set_builtin_enabled = set_builtin_enabled
@@ -283,8 +291,10 @@ class CommandsTab(QWidget):
         kind = self._kind.value()
 
         custom = [c for c in self._commands
-                  if (not query or query in c.name.lower() or query in c.response.lower()) and (c.platforms & plats)]
-        system = [b for b in builtins if (not query or query in b[0]) and plats]
+                  if (not query or query in c.name.lower() or query in c.response.lower()
+                      or any(query in a for a in c.aliases)) and (c.platforms & plats)]
+        system = [b for b in builtins
+                  if (not query or query in b[0] or any(query in a for a in self._builtin_aliases(b[0]))) and plats]
 
         active = (sum(1 for c in self._commands if c.enabled)
                   + sum(1 for name, _p in builtins if self._builtin_enabled(name)))
@@ -301,8 +311,9 @@ class CommandsTab(QWidget):
             self._custom_list.addWidget(CommandRow(self, c))
         clear_layout(self._builtin_list)
         for name, perm in system:
-            self._builtin_list.addWidget(BuiltinRow(name, perm, self._builtin_info(),
-                                                    self._builtin_enabled(name), self._set_builtin_enabled))
+            self._builtin_list.addWidget(BuiltinRow(
+                name, perm, self._builtin_info(), self._builtin_enabled(name), self._set_builtin_enabled,
+                self._builtin_aliases(name), self.open_alias_dialog if self._set_builtin_aliases else None))
         self._empty.setVisible(not custom)
         self._custom_box.setVisible(kind in ("all", "custom"))
         self._builtin_box.setVisible(kind in ("all", "builtin"))
@@ -314,6 +325,11 @@ class CommandsTab(QWidget):
     def open_dialog(self, cmd: Command | None) -> None:
         # open() y no exec(): exec() crea un bucle anidado que frena las tareas asyncio (qasync)
         dlg = CommandDialog(self.repo, cmd, self)
+        dlg.setAttribute(Qt.WA_DeleteOnClose)
+        dlg.open()
+
+    def open_alias_dialog(self, name: str) -> None:
+        dlg = AliasDialog(name, self._builtin_aliases(name), self._set_builtin_aliases, self)
         dlg.setAttribute(Qt.WA_DeleteOnClose)
         dlg.open()
 
@@ -332,6 +348,38 @@ class PrefixedLine(QLineEdit):
         self.setMinimumHeight(40)
 
 
+class AliasDialog(ModalDialog):
+    """Editor de los alias de un comando del sistema (nombres alternativos, p. ej. !cola para !queue)."""
+
+    def __init__(self, name: str, aliases: list[str], save, parent=None) -> None:
+        super().__init__(f"Alias de !{name}", "Otros nombres con los que el chat puede usar este comando.",
+                         "terminal", parent, width=560)
+        self._name = name
+        self._save_fn = save
+        self._edit = QLineEdit(", ".join(aliases))
+        self._edit.setObjectName("mono")
+        self._edit.setPlaceholderText("cola, fila")
+        self._edit.setMinimumHeight(40)
+        self._edit.returnPressed.connect(self._save)
+        self.body.addLayout(vbox(self.field_label("Alias", hint="separados por comas, sin '!'"), self._edit,
+                                 spacing=6))
+        self._error = label("", color=t.RED, size=12, wrap=True)
+        self._error.hide()
+        self.body.addWidget(self._error)
+        self.footer.addWidget(button("Cancelar", slot=self.reject))
+        self.footer.addStretch(1)
+        self.footer.addWidget(button("Guardar", "check", "primary", self._save))
+
+    def _save(self) -> None:
+        try:
+            self._save_fn(self._name, parse_aliases(self._edit.text()))
+        except ValueError as exc:
+            self._error.setText(str(exc))
+            self._error.show()
+            return
+        self.accept()
+
+
 class CommandDialog(ModalDialog):
     def __init__(self, repo: CommandRepository, cmd: Command | None, parent=None) -> None:
         super().__init__(
@@ -346,13 +394,12 @@ class CommandDialog(ModalDialog):
         # nombre + alias
         self._name = PrefixedLine("!", cmd.name)
         self._name.setPlaceholderText("sorteo")
-        alias = QLineEdit()
-        alias.setObjectName("mono")
-        alias.setPlaceholderText("giveaway, rifa")
-        alias.setMinimumHeight(40)
-        soon(alias, "alias de comandos")
+        self._alias = QLineEdit(", ".join(cmd.aliases))
+        self._alias.setObjectName("mono")
+        self._alias.setPlaceholderText("giveaway, rifa")
+        self._alias.setMinimumHeight(40)
         name_col = vbox(self.field_label("Nombre del Comando", True, "sin '!' ni espacios"), self._name, spacing=6)
-        alias_col = vbox(self.field_label("Alias secundarios", hint="próximamente"), alias, spacing=6)
+        alias_col = vbox(self.field_label("Alias secundarios", hint="separados por comas"), self._alias, spacing=6)
         self.body.addLayout(hbox(name_col, alias_col, spacing=16))
 
         # plataformas
@@ -444,8 +491,15 @@ class CommandDialog(ModalDialog):
         self._counter.setText(f"<span style='color:{color}'>{n} / {MAX_REPLY_LEN} car.</span>")
 
     def _save(self) -> None:
+        try:
+            aliases = tuple(parse_aliases(self._alias.text()))
+        except ValueError as exc:
+            self._error.setText(str(exc))
+            self._error.show()
+            return
         data = Command(
             id=self._cmd.id if self._cmd else None,
+            aliases=aliases,
             name=self._name.text(),
             response=self._response.toPlainText().replace("\n", " "),
             permission=self._perm.value() if self._perm.value() is not None else Permission.EVERYONE,

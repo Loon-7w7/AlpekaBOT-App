@@ -128,11 +128,35 @@ class OverlayConfig:
     custom_css: str = ""
 
 
+# Alias en español que traen de serie los comandos del sistema (comando -> alias). Se pueden editar.
+DEFAULT_ALIASES: dict[str, list[str]] = {
+    "sr": ["pedir"],
+    "song": ["cancion"],
+    "queue": ["cola"],
+    "wrongsong": ["quitar"],
+    "skip": ["saltar"],
+    "pause": ["pausa"],
+    "play": ["reproducir"],
+    "volume": ["volumen"],
+    "clearqueue": ["limpiarcola"],
+    "timeout": ["silenciar"],
+    "ban": ["banear"],
+    "unban": ["desbanear"],
+    "permit": ["permitir"],
+    "skiptts": ["saltartts"],
+    "title": ["titulo"],
+    "game": ["juego"],
+}
+
+
 @dataclass
 class CommandsConfig:
     # Comandos del sistema (!ban, !sr, !skiptts…) desactivados: el bot los ignora en el chat,
     # pero el nombre sigue reservado (no se puede crear uno personalizado con ese nombre).
     disabled_builtins: list[str] = field(default_factory=list)
+    # Alias de los comandos del sistema: comando -> [alias]. Si falta la clave en config.json, se usan los de serie.
+    aliases: dict[str, list[str]] = field(
+        default_factory=lambda: {k: list(v) for k, v in DEFAULT_ALIASES.items()})
 
 
 @dataclass
