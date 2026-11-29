@@ -27,7 +27,7 @@ import secrets
 from typing import Callable
 
 from aiohttp import web
-from PySide6.QtCore import QObject, QUrl
+from PySide6.QtCore import QObject, QTimer, QUrl
 from PySide6.QtGui import QColor
 from PySide6.QtWebEngineCore import (
     QWebEnginePage,
@@ -45,6 +45,8 @@ log = logging.getLogger(__name__)
 
 # Errores del reproductor incrustado que se reintentan en la página de YouTube
 EMBED_BLOCKED_CODES = {101, 150, 152, 153}
+# Sin música durante este rato, las páginas de YouTube se descartan (Chromium devuelve unos 130 MB)
+IDLE_DISCARD_MS = 5 * 60 * 1000
 # Error propio: tampoco se pudo en la página de YouTube (edad, región, inicio de sesión...)
 WATCH_FAILED_CODE = 1000
 
@@ -209,6 +211,14 @@ class WebPlayer(QObject):
         self._runner: web.AppRunner | None = None
         self._ready = False
         self._pending: list[str] = []
+        # La página de YouTube (Chromium, ~100 MB) no se carga hasta la primera canción y se descarta tras un
+        # rato parado: quien no usa !sr no paga ese consumo.
+        self._port: int | None = None
+        self._loaded = False
+        self._idle = QTimer(self)
+        self._idle.setSingleShot(True)
+        self._idle.setInterval(IDLE_DISCARD_MS)
+        self._idle.timeout.connect(self._discard)
 
         self._embed = QWebEngineView()
         self._embed.setPage(_ControlPage(QWebEngineProfile.defaultProfile(), self._handle_ads, self._embed))
@@ -242,11 +252,37 @@ class WebPlayer(QObject):
         await self._runner.setup()
         site = web.TCPSite(self._runner, "127.0.0.1", 0)  # solo este PC, puerto libre
         await site.start()
-        port = self._runner.addresses[0][1]
-        log.info("Reproductor de YouTube listo")
-        self._embed.load(QUrl(f"http://127.0.0.1:{port}/player?t={self._token}"))
+        self._port = self._runner.addresses[0][1]
+        log.info("Reproductor de YouTube listo (la página se carga con la primera canción)")
+        if self._current:  # ya se pidió una canción antes de que el servidor estuviera listo
+            self._ensure_loaded()
+
+    def _ensure_loaded(self) -> None:
+        """Carga la página del reproductor incrustado si aún no está (o se descartó)."""
+        if self._loaded or self._port is None:
+            return
+        self._loaded = True
+        page = self._embed.page()
+        if page.lifecycleState() != QWebEnginePage.LifecycleState.Active:
+            page.setLifecycleState(QWebEnginePage.LifecycleState.Active)
+        page.setVisible(self._embed.isVisible())  # _discard() la dejó oculta; si la vista se ve, vuelve a verse
+        self._embed.load(QUrl(f"http://127.0.0.1:{self._port}/player?t={self._token}"))
+
+    def _discard(self) -> None:
+        """Pasado un rato sin música: libera la memoria de Chromium. Se vuelve a cargar con la siguiente."""
+        if self._current:
+            return  # algo se pidió entretanto
+        self._loaded = False
+        self._ready = False
+        self._pending.clear()
+        for view in (self._embed, self._watch):
+            page = view.page()
+            page.setVisible(False)
+            page.setLifecycleState(QWebEnginePage.LifecycleState.Discarded)
+        log.info("Reproductor de YouTube descartado por inactividad (se libera memoria)")
 
     async def close(self) -> None:
+        self._idle.stop()
         self._watch.setUrl(QUrl("about:blank"))
         if self._runner is not None:
             await self._runner.cleanup()
@@ -367,13 +403,17 @@ class WebPlayer(QObject):
     def _embed_js(self, code: str) -> None:
         if self._ready:
             self._embed.page().runJavaScript(code)
-        else:
-            self._pending.append(code)
+        elif self._loaded or self._port is None:
+            self._pending.append(code)  # la página está cargando (o el servidor aún no): se envía al estar lista
+        # sin página cargada no hay nada que controlar: solo load() la carga
 
     # ---------------------------------------------------------- controles
     def load(self, video_id: str, volume: int) -> None:
+        self._idle.stop()
         self._current = video_id
         self._volume = int(volume)
+        if video_id not in self._watch_only:
+            self._ensure_loaded()
         if video_id in self._watch_only:
             # Para el incrustado: si sonaba la canción anterior ahí, seguía de fondo y se oían dos a la vez
             self._embed_js("stopVideo()")
@@ -389,6 +429,7 @@ class WebPlayer(QObject):
             self._embed_js("pauseVideo()")
 
     def resume(self) -> None:
+        self._idle.stop()
         if self._mode == "watch":
             self._watch_js("resume()")
         else:
@@ -398,6 +439,8 @@ class WebPlayer(QObject):
         self._current = ""
         self._close_watch()
         self._embed_js("stopVideo()")
+        if self._loaded or self._mode == "watch":
+            self._idle.start()  # si nadie pide música en un rato, se libera la memoria
 
     def query_progress(self, callback: Callable[[float, float], None]) -> None:
         """Pide (segundos actuales, duración) al reproductor; ``callback`` se llama cuando responde."""
