@@ -40,6 +40,24 @@ def test_modo_comando_por_defecto(bot):
     assert page._chat_warning.isHidden() and page._rewards_box.isHidden()
 
 
+def test_ajustes_van_en_una_ventana(bot):
+    page = TtsTab(bot.tts, bot.bus, bot)
+    assert not page.isAncestorOf(page._command) and page._settings_dlg.isHidden()
+    page._settings_btn.click()
+    assert page._settings_dlg.isVisible() and page._settings_dlg.isAncestorOf(page._command)
+    page._settings_dlg.accept()
+
+
+def test_boton_activar_como_el_de_sr(bot):
+    page = TtsTab(bot.tts, bot.bus, bot)
+    assert page._enable_btn.text() == "TTS: APAGADO" and page._enable_btn.objectName() == "danger"
+    page._enable_btn.click()
+    assert bot.config.tts.enabled and page._enable_btn.text() == "TTS: ACTIVO"
+    assert page._enable_btn.objectName() == "success"
+    layout = page.actions.layout()
+    assert layout.itemAt(0).widget() is page._enable_btn and layout.itemAt(1).widget() is page._settings_btn
+
+
 def test_todo_el_chat_pide_confirmacion(bot, monkeypatch):
     page = TtsTab(bot.tts, bot.bus, bot)
     answer(monkeypatch, QMessageBox.Cancel)

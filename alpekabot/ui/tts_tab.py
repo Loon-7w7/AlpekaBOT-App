@@ -6,8 +6,19 @@ import asyncio
 import logging
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtMultimedia import QMediaDevices
-from PySide6.QtWidgets import QComboBox, QFrame, QLineEdit, QMessageBox, QSlider, QSpinBox, QWidget
+from PySide6.QtWidgets import (
+    QComboBox,
+    QFrame,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QScrollArea,
+    QSlider,
+    QSpinBox,
+    QWidget,
+)
 
 from ..core.models import Permission, Platform
 from ..features.reactions import RewardLink
@@ -26,12 +37,25 @@ from ..features.tts import (
     TtsItem,
     TtsService,
     reward_links,
+    voice_label,
 )
 from . import theme as t
 from .commands_tab import ElidedLabel, scroll_page
 from .tts_player import output_devices
 from .vtube_tab import RewardDialog, RewardHost, RewardPicker
-from .widgets import Pill, Toggle, button, clear_layout, frame, hbox, icon_button, icon_label, label, vbox
+from .widgets import (
+    ModalDialog,
+    Pill,
+    Toggle,
+    button,
+    clear_layout,
+    frame,
+    hbox,
+    icon_button,
+    icon_label,
+    label,
+    vbox,
+)
 
 log = logging.getLogger(__name__)
 
@@ -74,16 +98,45 @@ def _spin(low: int, high: int, value: int, suffix: str = "") -> QSpinBox:
 
 
 class QueueRow(QFrame):
-    def __init__(self, page: "TtsTab", item: TtsItem) -> None:
+    def __init__(self, page: "TtsTab", item: TtsItem, position: int = 0) -> None:
         super().__init__()
         self.setObjectName("cardInner")
-        text = _plain(item.text, "font-size: 13px;")
-        who = item.user_name or "Prueba"
-        lay = hbox(_plain(who, f"color: {t.ACCENT_SOFT}; font-weight: 600;"), text,
-                   icon_button("trash-2", "Quitar de la cola", lambda: page.svc.remove(item.id), t.TEXT_3, 14),
-                   spacing=10, margins=(12, 8, 8, 8))
+        text = _plain(item.text, "font-size: 14px;")
+        who = _plain(item.user_name or "Prueba", f"color: {t.ACCENT_SOFT}; font-weight: 600;")
+        who.setFixedWidth(130)
+        number = label(f"{position}", color=t.TEXT_3, size=12, mono=True, bold=True)
+        number.setFixedWidth(22)
+        lay = hbox(number, who, text,
+                   icon_button("trash-2", "Quitar de la cola", lambda: page.svc.remove(item.id), t.TEXT_3, 15),
+                   spacing=12, margins=(14, 10, 10, 10))
         lay.setStretchFactor(text, 1)
         self.setLayout(lay)
+
+
+class TtsSettingsDialog(ModalDialog):
+    """«Ajustes» del TTS: modos y límites, voz y salida. Se crea una vez y se reabre."""
+
+    def __init__(self, parent: QWidget, cards: list[QWidget]) -> None:
+        super().__init__("Ajustes de Texto a voz", "Qué se lee, límites, voz y salida de audio. "
+                         "Los cambios se guardan al momento.", "settings", parent, width=640)
+        inner = QWidget()
+        inner.setObjectName("ttsSettingsInner")
+        inner.setStyleSheet("QWidget#ttsSettingsInner { background: transparent; }")  # solo el contenedor
+        inner.setLayout(vbox(*cards, None, spacing=16, margins=(0, 0, 8, 0)))
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.NoFrame)
+        area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        area.setStyleSheet("QScrollArea { background: transparent; border: none; }")
+        area.viewport().setAutoFillBackground(False)
+        area.setWidget(inner)
+        # Alto fijo: si la ventana translúcida cambia de tamaño de golpe, Windows falla («UpdateLayeredWindowIndirect»)
+        screen = QGuiApplication.primaryScreen()
+        available = screen.availableGeometry().height() if screen else 900
+        area.setFixedHeight(max(320, min(560, available - 300)))
+        self.body.addWidget(area)
+        self.footer.addStretch(1)
+        self.footer.addWidget(button("Cerrar", slot=self.accept))
 
 
 class TtsTab(QWidget, RewardHost):
@@ -101,20 +154,21 @@ class TtsTab(QWidget, RewardHost):
         self._voices_loaded = False
         cfg = service.config
 
-        self._enabled = Toggle(cfg.enabled)
-        self._enabled.toggled.connect(lambda on: self.svc.update(enabled=on))
+        # Igual que «Peticiones: ACTIVO/CERRADO» de Song Requests: verde si está activo, rojo si no
+        self._enable_btn = button("", object_name="success",
+                                  slot=lambda: self.svc.update(enabled=not self.svc.config.enabled))
+        self._settings_btn = button("Ajustes", "settings", slot=self._open_settings,
+                                    tooltip="Modos, límites, voz y salida de audio")
         self.actions = QWidget()
-        self.actions.setLayout(hbox(label("Activado", color=t.TEXT_2, size=13), self._enabled, spacing=10))
+        self.actions.setLayout(hbox(self._enable_btn, self._settings_btn, spacing=10))
 
-        left = vbox(self._build_status(), self._build_command(), None, spacing=16)
-        right = QWidget()
-        right.setFixedWidth(460)
-        right.setLayout(vbox(self._build_voice(), self._build_output(), None, spacing=16))
-        left_w = QWidget()
-        left_w.setLayout(left)
-        columns = hbox(left_w, right, spacing=22)
-        columns.setStretchFactor(left_w, 1)
-        self.setLayout(vbox(scroll_page(vbox(columns, None, margins=(28, 22, 28, 24))), spacing=0))
+        # La configuración va en una ventana modal («Ajustes»), como en Song Requests; la página muestra
+        # solo lo que suena y la cola
+        self.setLayout(vbox(scroll_page(vbox(self._build_status(), self._build_summary(), self._page_warn,
+                                             self._build_queue(), None, spacing=16, margins=(28, 22, 28, 24))),
+                            spacing=0))
+        self._settings_dlg = TtsSettingsDialog(
+            self, [self._build_command(), self._build_voice(), self._build_output()])
 
         self._devices = QMediaDevices(self)
         self._devices.audioOutputsChanged.connect(self._fill_devices)
@@ -123,20 +177,66 @@ class TtsTab(QWidget, RewardHost):
         bus.commands_changed.connect(self.reload)  # el aviso de !tts apagado en Comandos
         self.reload()
 
+    def _open_settings(self) -> None:
+        self._settings_dlg.open()
+
     # ------------------------------------------------------------- tarjetas
     def _build_status(self) -> QFrame:
         self._pill = Pill("", t.TEXT_3, size=10)
         self._now = _plain("", "font-size: 16px; font-weight: 600;")
         self._error = label("", color=t.RED, size=12, wrap=True)
         self._error.setTextFormat(Qt.PlainText)
+        self._page_warn = label("", color=t.AMBER, size=12, wrap=True)  # los mismos avisos que en Ajustes
+        self._page_warn.setTextFormat(Qt.PlainText)
+        self._page_warn.hide()
+        self._now.setMinimumHeight(30)
+        head = hbox(icon_label("audio-lines", t.ACCENT, 26), self._pill, self._now,
+                    button("Saltar", "skip-forward", slot=lambda: self.svc.skip()),
+                    button("Vaciar cola", "trash-2", slot=lambda: self.svc.clear()), spacing=14)
+        head.setStretchFactor(self._now, 1)
+        return frame("cardHi", vbox(head, self._error, spacing=12, margins=(24, 22, 24, 22)))
+
+    def _build_summary(self) -> QWidget:
+        """Tres tarjetas con lo configurado (cómo se activa, voz, salida); el lápiz abre «Ajustes»."""
+        tiles = []
+        self._tile_values: dict[str, QLabel] = {}
+        for key, icon, title in (("modes", "terminal", "CÓMO SE ACTIVA"), ("voice", "volume-2", "VOZ"),
+                                 ("output", "audio-lines", "SALIDA DE AUDIO")):
+            value = QLabel()
+            value.setTextFormat(Qt.PlainText)
+            value.setWordWrap(True)
+            value.setStyleSheet("font-size: 14px; font-weight: 600;")
+            self._tile_values[key] = value
+            text = QWidget()
+            text.setLayout(vbox(label(title, "sectionTitle"), value, spacing=4, margins=(0, 0, 0, 0)))
+            lay = hbox(icon_label(icon, t.ACCENT_SOFT, 18), text,
+                       icon_button("pencil", "Cambiar en Ajustes", self._open_settings, t.TEXT_2, 15),
+                       spacing=12, margins=(18, 14, 12, 14))
+            lay.setStretchFactor(text, 1)
+            tiles.append(frame("card", lay))
+        row = QWidget()
+        row.setLayout(hbox(*tiles, spacing=16, margins=(0, 0, 0, 0)))
+        return row
+
+    def _build_queue(self) -> QFrame:
         self._queue_title = label("", "sectionTitle")
         self._queue_list = vbox(spacing=8)
-        head = hbox(icon_label("audio-lines", t.ACCENT, 18), self._pill, self._now,
-                    button("Saltar", "skip-forward", slot=lambda: self.svc.skip()),
-                    button("Vaciar cola", "trash-2", slot=lambda: self.svc.clear()), spacing=10)
-        head.setStretchFactor(self._now, 1)
-        return frame("cardHi", vbox(head, self._error, frame("hline"), self._queue_title, self._queue_list,
-                                    spacing=12, margins=(22, 18, 22, 18)))
+        return frame("card", vbox(self._queue_title, self._queue_list, spacing=12, margins=(22, 18, 22, 18)))
+
+    def _refresh_summary(self) -> None:
+        svc, cfg = self.svc, self.svc.config
+        if svc.has_mode(MODE_CHAT):
+            modes = "Todo el chat"
+        else:
+            parts = []
+            if svc.has_mode(MODE_COMMAND):
+                parts.append(f"!{cfg.command}")
+            if svc.has_mode(MODE_REWARD):
+                parts.append("Canje de puntos")
+            modes = " + ".join(parts)
+        self._tile_values["modes"].setText(modes)
+        self._tile_values["voice"].setText(f"{voice_label(cfg.voice)} · {cfg.rate:+d}% · vol. {cfg.volume}%")
+        self._tile_values["output"].setText(self._device.currentText() or "Predeterminada")
 
     def _build_command(self) -> QFrame:
         cfg = self.svc.config
@@ -266,6 +366,8 @@ class TtsTab(QWidget, RewardHost):
             warnings.append(f"⚠ !{cfg.command} está apagado en Comandos → Comandos del sistema: nadie podrá usarlo.")
         self._mode_warn.setText("\n".join(warnings))
         self._mode_warn.setVisible(bool(warnings))
+        self._page_warn.setText("\n".join(warnings))
+        self._page_warn.setVisible(bool(warnings))
 
     def spawn(self, coro) -> asyncio.Future:  # lo usa RewardHost
         return asyncio.ensure_future(coro)
@@ -414,6 +516,12 @@ class TtsTab(QWidget, RewardHost):
     def reload(self) -> None:
         svc = self.svc
         current = svc.current
+        on = svc.config.enabled
+        self._enable_btn.setText(f"TTS: {'ACTIVO' if on else 'APAGADO'}")
+        self._enable_btn.setObjectName("success" if on else "danger")
+        self._enable_btn.setIcon(t.icon("radio", t.GREEN if on else t.RED, 12))
+        self._enable_btn.style().unpolish(self._enable_btn)
+        self._enable_btn.style().polish(self._enable_btn)
         if current is not None:
             self._pill.set("HABLANDO", t.GREEN)
         elif svc.config.enabled:
@@ -435,7 +543,12 @@ class TtsTab(QWidget, RewardHost):
         pending = svc.pending
         self._queue_title.setText(f"EN COLA ({len(pending)})")
         clear_layout(self._queue_list)
-        for item in pending:
-            self._queue_list.addWidget(QueueRow(self, item))
+        for position, item in enumerate(pending, 1):
+            self._queue_list.addWidget(QueueRow(self, item, position))
         if not pending:
-            self._queue_list.addWidget(label("No hay mensajes pendientes.", color=t.TEXT_3, size=12))
+            empty = label("No hay mensajes pendientes. Cuando alguien use el TTS, aparecerá aquí.",
+                          color=t.TEXT_3, size=13, wrap=True)
+            empty.setAlignment(Qt.AlignCenter)
+            empty.setMinimumHeight(56)
+            self._queue_list.addWidget(empty)
+        self._refresh_summary()
