@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
@@ -27,6 +28,8 @@ log = logging.getLogger(__name__)
 
 TITLE_COMMAND = "title"
 GAME_COMMAND = "game"
+CLIP_COMMAND = "clip"
+CLIP_COOLDOWN_S = 30  # entre clips (global, para todos)
 CHANGE_PERMISSION = Permission.MODERATOR
 SEARCH_LIMIT = 10
 REFRESH_TIMEOUT_S = 5  # máximo para volver a consultar si una plataforma está en directo
@@ -49,8 +52,11 @@ def _names(platforms) -> str:
 
 
 class StreamControl:
-    def __init__(self, platforms: Mapping[Platform, PlatformClient]) -> None:
+    def __init__(self, platforms: Mapping[Platform, PlatformClient], clock=time.monotonic) -> None:
         self._platforms = platforms
+        self._clock = clock
+        self._clip_last: float | None = None  # cooldown global de !clip
+        self._clip_busy = False
 
     # ------------------------------------------------------------ consulta
     def connected(self) -> list[Platform]:
@@ -128,6 +134,25 @@ class StreamControl:
         # Permiso «Todos»: cualquiera puede VER; el permiso para cambiar se mira dentro
         commands.register(TITLE_COMMAND, self._cmd_title)
         commands.register(GAME_COMMAND, self._cmd_game)
+        commands.register(CLIP_COMMAND, self._cmd_clip)
+
+    async def _cmd_clip(self, msg: ChatMessage, _args: list[str]) -> str | None:
+        """Clip del directo de la plataforma donde se escribe; solo en directo. Cooldown global."""
+        at = f"@{msg.user_name}"
+        p = msg.platform
+        if self._clip_busy or (self._clip_last is not None and self._clock() - self._clip_last < CLIP_COOLDOWN_S):
+            return None  # en silencio, como el cooldown de cualquier comando
+        self._clip_busy = True
+        try:
+            await self._require_live(p)
+            url = await self._client(p).create_clip()
+        except PlatformError as exc:
+            log.warning("%s: no se pudo crear el clip: %s", p.label, exc)
+            return f"{at} No se pudo crear el clip: {exc}"
+        finally:
+            self._clip_busy = False
+        self._clip_last = self._clock()  # el cooldown solo corre tras un clip creado
+        return f"{at} Clip creado: {url}"
 
     def _targets(self, msg: ChatMessage, args: list[str]) -> tuple[list[Platform], list[str], str | None]:
         """(plataformas, argumentos sin el prefijo, error). Sin prefijo = todas las conectadas."""

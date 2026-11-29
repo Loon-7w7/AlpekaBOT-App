@@ -43,6 +43,8 @@ MAX_MESSAGE_LEN = 500  # límite de Twitch por mensaje
 MAX_TIMEOUT_S = 1_209_600  # 14 días, máximo de Twitch
 MAX_REASON_LEN = 500
 MAX_TITLE_LEN = 140  # límite de Twitch para el título del directo
+CLIP_POLL_S = 1.5  # Twitch tarda unos segundos en procesar un clip nuevo
+CLIP_POLL_TRIES = 8
 STREAM_POLL_S = 60  # cada cuánto se consulta si el canal está en directo
 
 
@@ -298,6 +300,26 @@ class TwitchClient(PlatformClient):
             await self._poll_stream()  # refresca lo que muestran la app y las variables
         except Exception:
             log.debug("Twitch: no se pudo refrescar el directo tras el cambio", exc_info=True)
+
+    async def create_clip(self) -> str:
+        """Crea un clip del directo con la cuenta del streamer y espera a que Twitch lo tenga listo."""
+        api, channel = self._streamer_context()
+        try:
+            created = await api.create_clip(channel)
+        except TwitchAPIException as exc:
+            name = type(exc).__name__
+            log.warning("Twitch rechazó crear el clip (%s)", name)
+            raise PlatformError(
+                f"Twitch no dejó crear el clip ({name}). Si sigue pasando, reconecta la cuenta del streamer."
+            ) from None
+        for _ in range(CLIP_POLL_TRIES):
+            await asyncio.sleep(CLIP_POLL_S)
+            try:
+                if [c async for c in api.get_clips(clip_id=[created.id])]:
+                    return f"https://clips.twitch.tv/{created.id}"
+            except TwitchAPIException:
+                log.debug("Twitch: aún no se puede consultar el clip", exc_info=True)
+        raise PlatformError("Twitch no llegó a guardar el clip")
 
     async def profile_image_url(self) -> str | None:
         api, streamer_id = self._streamer_context()

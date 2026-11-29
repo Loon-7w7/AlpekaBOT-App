@@ -45,6 +45,9 @@ class StreamClient(FakeClient):
     async def search_categories(self, query, limit=10):
         return [c for c in self.catalog if query.lower() in c.name.lower()][:limit]
 
+    async def create_clip(self):  # como PlatformClient por defecto (Kick)
+        raise PlatformError(f"{self.platform.label} no permite crear clips desde bots")
+
     async def update_stream(self, title=None, category=None):
         if self.fail:
             raise PlatformError(self.fail)
@@ -347,3 +350,38 @@ def test_pagina_directo_sin_conexion_desactiva(env):
     page._title_edit.setText("x")
     page._on_apply_title()
     assert page._result.text() == "Elige al menos una plataforma conectada."
+
+
+# -------------------------------------------------------------------- !clip
+def _clip_env(env, clock):
+    bot, service = env
+    bot.stream._clock = clock
+    tw = bot.platforms[Platform.TWITCH]
+    tw.clips = []
+
+    async def create_clip():
+        tw.clips.append(1)
+        return "https://clips.twitch.tv/Abc"
+
+    tw.create_clip = create_clip
+    return bot, service, tw
+
+
+def test_clip_en_directo_con_cooldown(env):
+    from conftest import FakeClock
+    clock = FakeClock()
+    bot, service, tw = _clip_env(env, clock)
+    assert handle(service, "!clip") == "@pepe Clip creado: https://clips.twitch.tv/Abc"
+    assert handle(service, "!clip") is None  # cooldown global de 30 s
+    clock.advance(31)
+    assert handle(service, "!clip").startswith("@pepe Clip creado")
+    assert len(tw.clips) == 2
+
+
+def test_clip_fuera_de_directo_y_en_kick(env):
+    from conftest import FakeClock
+    bot, service, tw = _clip_env(env, FakeClock())
+    tw.stream_info = StreamInfo(Platform.TWITCH, is_live=False)
+    assert handle(service, "!clip") == "@pepe No se pudo crear el clip: no está en directo"
+    assert tw.clips == []
+    assert "no permite crear clips" in handle(service, "!clip", platform=Platform.KICK)

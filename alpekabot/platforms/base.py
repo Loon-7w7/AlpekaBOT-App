@@ -116,6 +116,10 @@ class PlatformClient(ABC):
         """Cambia el título y/o la categoría del canal (con la cuenta del streamer)."""
         raise PlatformError(f"{self.platform.label} no permite cambiar el título ni la categoría")
 
+    async def create_clip(self) -> str:
+        """Crea un clip del directo y devuelve su enlace. Errores: ``PlatformError``."""
+        raise PlatformError(f"{self.platform.label} no permite crear clips desde bots")
+
     # -------------------------------------------------- premios (fase 7)
     async def list_rewards(self) -> list[Reward]:
         """Premios de puntos de canal del streamer (``managed`` lo rellena quien llama)."""

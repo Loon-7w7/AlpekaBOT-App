@@ -62,6 +62,8 @@ SCOPES: dict[AccountRole, list[AuthScope]] = {
         AuthScope.BITS_READ,
         # !title / !game y la página «Directo»
         AuthScope.CHANNEL_MANAGE_BROADCAST,
+        # !clip
+        AuthScope.CLIPS_EDIT,
     ],
 }
 

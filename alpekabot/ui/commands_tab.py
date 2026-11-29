@@ -76,6 +76,7 @@ BUILTIN_INFO = {
     "permit": ("usuario", "Deja a un usuario enviar un enlace durante un minuto.", "Moderación"),
     "skiptts": ("", "Calla el mensaje del TTS que está sonando.", "TTS"),
     "title": ("[twitch|kick] [título]", "Muestra el título del directo; los mods pueden cambiarlo.", "Directo"),
+    "clip": ("", "Crea un clip del directo de Twitch (solo en directo; cooldown de 30 s).", "Directo"),
     "game": ("[twitch|kick] [categoría]", "Muestra la categoría; los mods pueden cambiarla.", "Directo"),
 }
 _TAG_COLORS = {"SongRequest": t.AMBER, "Gestión": t.ACCENT_SOFT, "Moderación": t.ORANGE, "TTS": t.GREEN,
