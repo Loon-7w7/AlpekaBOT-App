@@ -53,6 +53,9 @@ RESOLVE_TIMEOUT_S = 5
 # Sanciones que retiran de la cola lo que ese usuario tuviera pendiente
 _PUNISHMENTS = {"warn", "delete", "timeout", "ban"}
 _REPEATS_RE = re.compile(r"(.)\1{3,}", re.DOTALL)
+# Categorías Unicode que no se leen: control/formato/separadores, emojis y símbolos (So, Sk), marcas
+# envolventes (Me, el recuadro de las teclas 1️⃣), sustitutos y uso privado.
+_UNSPOKEN = frozenset({"Cc", "Cf", "Zl", "Zp", "So", "Sk", "Me", "Cs", "Co"})
 _KICK_EMOTE_RE = re.compile(r"\[emote:\d+:[^\]]*\]")
 
 # (texto, voz, velocidad en %) -> audio MP3
@@ -146,7 +149,7 @@ def clean_text(text: str, max_chars: int = MAX_CHARS) -> str:
     Quita enlaces y caracteres invisibles, acorta las letras repetidas («aaaaaaa») y corta
     por el último espacio si se pasa de ``max_chars``.
     """
-    text = "".join(" " if unicodedata.category(c) in ("Cc", "Cf", "Zl", "Zp") else c for c in text)
+    text = "".join(" " if unicodedata.category(c) in _UNSPOKEN or c in "︎️" else c for c in text)
     text = remove_links(text)
     text = _REPEATS_RE.sub(r"\1\1\1", text)
     text = " ".join(text.split())

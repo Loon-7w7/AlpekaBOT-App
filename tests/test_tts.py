@@ -88,6 +88,11 @@ async def settle(rounds: int = 20):
     ("holaaaaaaaaa", "holaaa"),
     ("no​che", "no che"),
     ("!!!???", ""),
+    ("hola 🫡 mundo", "hola mundo"),
+    ("gg🔥🔥🔥wp❤️", "gg wp"),
+    ("👍🏽 vamos 1️⃣ 🇲🇽", "vamos 1"),
+    ("🫡🫡🫡", ""),
+    ("¡Qué bueno, señor! 3 gatos", "¡Qué bueno, señor! 3 gatos"),
     ("https://solo.un.enlace.com", ""),
     ("", ""),
 ])
