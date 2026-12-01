@@ -203,15 +203,15 @@ class SettingsDialog(ModalDialog):
         """Cuentas: un selector Twitch | Kick arriba y solo se ve la red elegida (la pestaña es una sola)."""
         pages = {"twitch": self._scrolled(self._build_twitch_tab()), "kick": self._scrolled(self._build_kick_tab())}
         self._network = ChipGroup([("Twitch", "twitch", "tv"), ("Kick", "kick", "zap")])
-        self._network.changed.connect(lambda key: [page.setVisible(k == key) for k, page in pages.items()])
-        self._network.set_value("twitch")
-        for key, page in pages.items():
-            page.setVisible(key == "twitch")
         tab = QWidget()
         lay = QVBoxLayout(tab)
         lay.addWidget(self._network, 0, Qt.AlignLeft)
         for page in pages.values():
             lay.addWidget(page, 1)
+        # Ya con padre: si se muestran antes, Windows las abre un instante como ventanas sueltas
+        pages["kick"].hide()
+        self._network.changed.connect(lambda key: [page.setVisible(k == key) for k, page in pages.items()])
+        self._network.set_value("twitch")
         self._network_pages = pages
         return tab
 
@@ -356,7 +356,8 @@ class SettingsDialog(ModalDialog):
             shared_help.setVisible(not checked)
 
         self._kick_own.toggled.connect(on_own)
-        on_own(cfg.use_own_app)
+        # Estado inicial solo ocultando (shared_help aún no tiene padre: mostrarlo abriría una ventana suelta)
+        (shared_help if cfg.use_own_app else box).hide()
 
         # Lo avanzado (app propia y ngrok) queda plegado: casi nadie lo usa
         advanced = QWidget()
@@ -443,7 +444,8 @@ class SettingsDialog(ModalDialog):
         self._beta_badge = QLabel("BETA ACTIVA")
         self._beta_badge.setStyleSheet(
             f"background:{t.AMBER};color:#000;font-weight:800;font-size:11px;border-radius:9px;padding:2px 9px;")
-        self._beta_badge.setVisible(self._beta.isChecked())
+        if not self._beta.isChecked():  # nunca show() sin padre (ventana suelta)
+            self._beta_badge.hide()
         beta_row = QHBoxLayout()
         beta_row.addWidget(icon)
         beta_row.addWidget(title)

@@ -202,7 +202,8 @@ class BuiltinRow(QFrame):
         if on_toggle is not None:
             self.toggle.toggled.connect(lambda on: on_toggle(name, on))
         self.edit_aliases = icon_button("pencil", "Editar alias", lambda: on_edit_aliases(name), t.TEXT_2, 17)
-        self.edit_aliases.setVisible(on_edit_aliases is not None)
+        if on_edit_aliases is None:  # nunca show() sin padre: Windows la abriría como ventana suelta
+            self.edit_aliases.hide()
         lay = hbox(left, middle, permission_pill(permission), 10, self.toggle, 6, self.edit_aliases,
                    spacing=12, margins=(18, 14, 14, 14))
         lay.setStretchFactor(middle, 1)

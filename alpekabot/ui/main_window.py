@@ -210,6 +210,11 @@ class MainWindow(QMainWindow):
         result = self._frameless.native_event(event_type, message)
         return result if result is not None else super().nativeEvent(event_type, message)
 
+    def setVisible(self, visible: bool) -> None:  # noqa: N802 (Qt)
+        if visible and not self.isVisible():
+            self._frameless.before_first_show()
+        super().setVisible(visible)
+
     def showEvent(self, event) -> None:  # noqa: N802 (Qt)
         super().showEvent(event)
         self._frameless.after_show()

@@ -568,23 +568,61 @@ class ModalDialog(QDialog):
             lay.addWidget(label(hint, color=t.TEXT_3, size=11, mono=True))
         return lay
 
-    def showEvent(self, event) -> None:  # noqa: N802 (Qt)
-        host = self.parentWidget().window() if self.parentWidget() else None
-        if host is not None and self._dim is None:
-            self._dim = _Dim(host)
-            self._dim.show()
-            self._dim.raise_()
-        super().showEvent(event)
-        if host is not None:
-            self.adjustSize()
-            geo = host.geometry()
-            self.move(geo.center().x() - self.width() // 2,
-                      max(geo.top() + 20, geo.center().y() - self.height() // 2))
+    # El modal NO es una ventana de Windows: se dibuja dentro de la ventana principal, encima de
+    # la capa oscura. Así Windows nunca crea ni anima una segunda ventana (la «ventana doble»
+    # que se veía un instante al abrirlo). Sin padre, se comporta como un diálogo normal.
+    def _host(self) -> QWidget | None:
+        parent = self.parentWidget()
+        return parent.window() if parent is not None else None
 
-    def done(self, result: int) -> None:
+    def setVisible(self, visible: bool) -> None:  # noqa: N802 (Qt)
+        host = self._host()
+        if host is None or (not host.isVisible() and self.isWindow()):
+            super().setVisible(visible)
+            return
+        if visible and not self.isVisible():
+            if self.parentWidget() is not host or self.isWindow():
+                self.setParent(host, Qt.Widget)
+            if self._dim is None:
+                self._dim = _Dim(host)
+                self._dim.show()
+                self._dim.raise_()
+                host.installEventFilter(self)
+            self._place()
+            super().setVisible(True)
+            self.raise_()
+            self.setFocusPolicy(Qt.StrongFocus)
+            self.setFocus(Qt.ActiveWindowFocusReason)
+            return
+        if not visible:
+            self._drop_dim()
+        super().setVisible(visible)
+
+    def _place(self) -> None:
+        host = self._host()
+        if host is None:
+            return
+        self.adjustSize()
+        area = host.rect()
+        if self.height() > area.height():
+            self.resize(self.width(), area.height())
+        self.move(max(0, (area.width() - self.width()) // 2), max(0, (area.height() - self.height()) // 2))
+
+    def eventFilter(self, obj: QObject, ev: QEvent) -> bool:  # noqa: N802 (Qt)
+        if ev.type() == QEvent.Resize and self.isVisible() and obj is self._host():
+            self._place()
+        return super().eventFilter(obj, ev)
+
+    def _drop_dim(self) -> None:
         if self._dim is not None:
+            host = self._host()
+            if host is not None:
+                host.removeEventFilter(self)
             self._dim.deleteLater()
             self._dim = None
+
+    def done(self, result: int) -> None:
+        self._drop_dim()
         super().done(result)
 
 

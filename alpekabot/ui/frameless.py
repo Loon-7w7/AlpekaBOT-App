@@ -19,7 +19,7 @@ import logging
 import sys
 from typing import Callable
 
-from PySide6.QtCore import QEvent, QPoint, QRectF, QSize, Qt
+from PySide6.QtCore import QEvent, QPoint, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QCursor, QPainter
 from PySide6.QtWidgets import QAbstractButton, QComboBox, QLineEdit, QWidget
 
@@ -69,12 +69,29 @@ def is_caption_area(container: QWidget, window: QWidget, local: QPoint) -> bool:
     p = container.mapFrom(window, local)
     if not container.rect().contains(p):
         return False
+    # Lo que está más arriba en ese punto debe ser parte de ``container`` (no un modal ni su capa oscura)
+    top = window.childAt(local)
+    if top is not None and top is not container and not container.isAncestorOf(top):
+        return False
     child = container.childAt(p)
     while child is not None and child is not container:
         if isinstance(child, _INTERACTIVE):
             return False
         child = child.parentWidget()
     return True
+
+
+DWMWA_TRANSITIONS_FORCEDISABLED = 3
+
+
+def _set_transitions(window: QWidget, enabled: bool) -> None:
+    """Activa o quita las animaciones de DWM de la ventana (adorno: los fallos se ignoran)."""
+    try:
+        value = ctypes.c_int(0 if enabled else 1)
+        _dwm.DwmSetWindowAttribute(int(window.winId()), DWMWA_TRANSITIONS_FORCEDISABLED,
+                                   ctypes.byref(value), ctypes.sizeof(value))
+    except Exception:  # noqa: BLE001
+        pass
 
 
 class FramelessHelper:
@@ -86,6 +103,19 @@ class FramelessHelper:
         self._border = border
         self._native_ok = False
         window.setWindowFlags(window.windowFlags() | Qt.FramelessWindowHint | Qt.Window)
+
+    def before_first_show(self) -> None:
+        """Prepara la ventana nativa ANTES de mostrarla y quita la animación de apertura.
+
+        Si los estilos se cambian después de mostrarla, Windows dibuja un instante la ventana
+        con marco y barra de título (la «ventana doble» al abrir la app). La animación se
+        vuelve a activar al poco para que minimizar y maximizar sigan animados.
+        """
+        if not IS_WINDOWS or self._native_ok:
+            return
+        self.after_show()
+        _set_transitions(self._win, enabled=False)
+        QTimer.singleShot(1000, lambda: _set_transitions(self._win, enabled=True))
 
     def after_show(self) -> None:
         """Restaura los estilos nativos (redimensionar, encajar, sombra, animaciones)."""
