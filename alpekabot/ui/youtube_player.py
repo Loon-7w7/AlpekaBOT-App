@@ -220,16 +220,13 @@ class WebPlayer(QObject):
         self._idle.setInterval(IDLE_DISCARD_MS)
         self._idle.timeout.connect(self._discard)
 
-        self._embed = QWebEngineView()
-        self._embed.setPage(_ControlPage(QWebEngineProfile.defaultProfile(), self._handle_ads, self._embed))
-
-        self._watch = QWebEngineView()
-        self._watch_page = _ControlPage(_watch_profile(), self._handle_watch, self._watch)
-        self._watch.setPage(self._watch_page)
+        # Las vistas de Chromium se crean con la primera canción (_ensure_views): iniciar QtWebEngine
+        # cuesta ~0,7 s y retrasaba la apertura de la app.
+        self._embed: QWebEngineView | None = None
+        self._watch: QWebEngineView | None = None
+        self._watch_page: _ControlPage | None = None
 
         self.view = QStackedWidget()  # lo que muestra la pestaña Canciones
-        self.view.addWidget(self._embed)
-        self.view.addWidget(self._watch)
         # El vídeo solo se mira: pausar, adelantar, etc. se hace desde los botones de la app.
         # Excepción: el aviso de cookies de YouTube, que hay que poder responder (ver _handle_watch).
         self.view.setEnabled(False)
@@ -257,10 +254,23 @@ class WebPlayer(QObject):
         if self._current:  # ya se pidió una canción antes de que el servidor estuviera listo
             self._ensure_loaded()
 
+    def _ensure_views(self) -> None:
+        if self._embed is not None:
+            return
+        self._embed = QWebEngineView()
+        self._embed.setPage(_ControlPage(QWebEngineProfile.defaultProfile(), self._handle_ads, self._embed))
+        self._watch = QWebEngineView()
+        self._watch_page = _ControlPage(_watch_profile(), self._handle_watch, self._watch)
+        self._watch.setPage(self._watch_page)
+        self.view.addWidget(self._embed)
+        self.view.addWidget(self._watch)
+        self.view.setCurrentWidget(self._embed)
+
     def _ensure_loaded(self) -> None:
         """Carga la página del reproductor incrustado si aún no está (o se descartó)."""
         if self._loaded or self._port is None:
             return
+        self._ensure_views()
         self._loaded = True
         page = self._embed.page()
         if page.lifecycleState() != QWebEnginePage.LifecycleState.Active:
@@ -275,6 +285,8 @@ class WebPlayer(QObject):
         self._loaded = False
         self._ready = False
         self._pending.clear()
+        if self._embed is None:
+            return
         for view in (self._embed, self._watch):
             page = view.page()
             page.setVisible(False)
@@ -283,7 +295,8 @@ class WebPlayer(QObject):
 
     async def close(self) -> None:
         self._idle.stop()
-        self._watch.setUrl(QUrl("about:blank"))
+        if self._watch is not None:
+            self._watch.setUrl(QUrl("about:blank"))
         if self._runner is not None:
             await self._runner.cleanup()
             self._runner = None
@@ -374,6 +387,7 @@ class WebPlayer(QObject):
 
     # ---------------------------------------------------------- modos
     def _open_watch(self, video_id: str) -> None:
+        self._ensure_views()
         self._mode = "watch"
         scripts = self._watch_page.scripts()
         for old in scripts.find(_SCRIPT_NAME):
@@ -397,6 +411,8 @@ class WebPlayer(QObject):
             self.view.setEnabled(False)
 
     def _watch_js(self, code: str) -> None:
+        if self._watch_page is None:
+            return
         self._watch_page.runJavaScript(f"window.__alpeka && window.__alpeka.{code}",
                                        QWebEngineScript.ApplicationWorld)
 

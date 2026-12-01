@@ -2,25 +2,24 @@
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import os
 import signal
 import sys
 from logging.handlers import RotatingFileHandler
+from typing import TYPE_CHECKING
 
-import qasync
 from PySide6.QtCore import QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
 from . import APP_NAME, __version__
-from .bot import AlpekaBot
-from .config import AppConfig
 from .paths import LOG_DIR, ensure_dirs
-from .ui.log_panel import QtLogHandler
-from .ui.main_window import MainWindow
-from .ui.theme import ASSETS, apply_dark_theme
+
+# Lo pesado (aiohttp, twitchAPI, la ventana…) se importa en run(), con la pantalla de carga ya visible
+if TYPE_CHECKING:
+    from .ui.log_panel import QtLogHandler
+    from .ui.main_window import MainWindow
 
 log = logging.getLogger(__name__)
 
@@ -28,6 +27,8 @@ _FORMAT = "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
 
 
 def _setup_logging() -> QtLogHandler:
+    from .ui.log_panel import QtLogHandler
+
     ensure_dirs()
     root = logging.getLogger()
     root.setLevel(logging.DEBUG)
@@ -101,9 +102,6 @@ def _install_sigint_handler() -> QTimer:
 
 
 def run() -> int:
-    ui_handler = _setup_logging()
-    log.info("Iniciando %s %s", APP_NAME, __version__)
-
     # El reproductor de canciones debe poder sonar sin que hagas clic en la página
     # Menos memoria de Chromium (el vídeo está oculto y solo importa el audio): sin GPU, un solo proceso de
     # render y sin funciones que no usamos. Medido: unos 100 MB menos sonando, a cambio de ~3 puntos de CPU.
@@ -112,20 +110,44 @@ def run() -> int:
         "--autoplay-policy=no-user-gesture-required --disable-gpu --renderer-process-limit=1 "
         "--disable-features=Translate,BackForwardCache,MediaRouter",
     )
+    import PySide6.QtWebEngineWidgets  # noqa: F401 (QtWebEngine exige importarse antes de crear QApplication)
+
+    from .ui.splash import Splash
+    from .ui.theme import ASSETS, apply_dark_theme
+
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setWindowIcon(QIcon(str(ASSETS / "app.ico")))
     apply_dark_theme(app)
+    splash = Splash()
+    splash.start()
+
+    splash.step("Cargando módulos…", 0.1)
+    ui_handler = _setup_logging()
+    log.info("Iniciando %s %s", APP_NAME, __version__)
+    import asyncio
+
+    import qasync
+
+    from .bot import AlpekaBot
+    from .config import AppConfig
+    from .ui.main_window import MainWindow
 
     loop = qasync.QEventLoop(app)
     asyncio.set_event_loop(loop)
 
+    splash.step("Preparando el bot…", 0.45)
     bot = AlpekaBot(AppConfig.load())
-    window = MainWindow(bot, ui_handler)
+    splash.step("Construyendo la interfaz…", 0.55)
+    window = MainWindow(bot, ui_handler, progress=splash.step)
     global _window
     _window = window
     sigint_wakeup = _install_sigint_handler()  # noqa: F841 (debe seguir vivo)
+    splash.step("Listo", 1.0)
     window.show()
+    app.processEvents()  # la ventana ya está pintada: la pantalla de carga se va sin dejar hueco
+    splash.close()
+    splash.deleteLater()
     QTimer.singleShot(0, window.on_startup)
 
     closed = asyncio.Event()

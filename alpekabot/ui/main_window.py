@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from typing import Callable
 
 from PySide6.QtCore import QEvent, QPoint, Qt, QTimer
 from PySide6.QtGui import QCloseEvent
@@ -64,8 +65,11 @@ FOOTER_H = 22
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, bot: AlpekaBot, log_handler: QtLogHandler) -> None:
+    def __init__(self, bot: AlpekaBot, log_handler: QtLogHandler,
+                 progress: Callable[[str, float], None] | None = None) -> None:
+        """``progress(texto, 0..1)`` avisa a la pantalla de carga de en qué paso va."""
         super().__init__()
+        step = progress or (lambda _text, _value: None)
         self.bot = bot
         self._closing = False
         self._ready_to_close = False
@@ -86,6 +90,7 @@ class MainWindow(QMainWindow):
         self.chat.moderation_requested.connect(self._on_moderation_requested)
         self.player = WebPlayer(self)
         bot.songs.attach_player(self.player)
+        step("Cargando comandos…", 0.62)
         self.commands_page = CommandsTab(
             bot.commands, bot.bus, lambda: bot.builtin_commands,
             builtin_info=lambda: {bot.tts.config.command: ("mensaje", "Lee el mensaje en voz alta (texto a voz).", "TTS")},
@@ -94,10 +99,12 @@ class MainWindow(QMainWindow):
         )
         self.stream_page = StreamTab(bot)
         self.timers_page = TimersTab(bot.timers, bot.bus)
+        step("Cargando canciones…", 0.72)
         self.songs_page = SongsTab(bot.songs, bot.bus, self.player, self._owner_name, self._default_platform,
                                    open_overlay=self.open_overlay_editor)
         self.tts_player = QtTtsPlayer(self)
         bot.tts.attach_player(self.tts_player)
+        step("Cargando texto a voz y moderación…", 0.82)
         self.tts_page = TtsTab(bot.tts, bot.bus, bot)
         self.moderation_page = ModerationTab(bot.moderation, bot.bus)
         self.vtube_page = VTubeTab(bot)
@@ -111,6 +118,7 @@ class MainWindow(QMainWindow):
         chat_actions = QWidget()
         chat_actions.setLayout(hbox(self._chat_filter, clear_chat, spacing=10))
 
+        step("Montando la ventana…", 0.92)
         self._pages: dict[str, tuple[QWidget, str, str, QWidget | None]] = {
             "chat": (self.chat, "Chat en Vivo (Twitch + Kick)", "message-square", chat_actions),
             "stream": (self.stream_page, StreamTab.title, StreamTab.icon, None),
