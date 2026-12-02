@@ -40,6 +40,7 @@ from .widgets import (
     ModalDialog,
     Pill,
     PlatformPicker,
+    FlexWidth,
     Toggle,
     button,
     clear_layout,
@@ -121,8 +122,7 @@ class ReactionRow(QFrame):
         super().__init__()
         self.setObjectName("row")
         color = t.TEXT if r.enabled else t.TEXT_3
-        left = QWidget()
-        left.setFixedWidth(250)
+        left = FlexWidth(250, 120)
         name = _elided(r.name, f"font-size: 15px; font-weight: 600; color: {color};")
         left.setLayout(vbox(
             hbox(icon_label(TRIGGER_ICONS[r.trigger], t.ACCENT_SOFT if r.enabled else t.TEXT_4, 15), name, spacing=8),
@@ -145,7 +145,8 @@ class ReactionRow(QFrame):
                            t.GREEN, 17)
         edit = icon_button("pencil", "Editar", lambda: page.open_reaction(r), t.TEXT_2, 17)
         lay = hbox(left, middle, toggle, 6, test, edit, spacing=12, margins=(18, 14, 14, 14))
-        lay.setStretchFactor(middle, 1)
+        lay.setStretchFactor(left, 1)
+        lay.setStretchFactor(middle, 2)
         self.setLayout(lay)
 
 

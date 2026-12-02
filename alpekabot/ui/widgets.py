@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QLayout,
     QLineEdit,
     QPushButton,
+    QScrollArea,
     QSizePolicy,
     QTableWidget,
     QTableWidgetItem,
@@ -114,6 +115,24 @@ class FlowLayout(QLayout):
             x += hint.width() + sp
             line_h = max(line_h, hint.height())
         return y + line_h - rect.y()
+
+
+class FlexWidth(QWidget):
+    """Columna de hasta ``width`` px (alinea las filas de una lista cuando hay sitio) que se encoge
+    hasta ``min_width`` cuando la ventana es estrecha. Hay que darle un factor de estiramiento en
+    el layout (``setStretchFactor``): crece con él hasta el máximo."""
+
+    def __init__(self, width: int, min_width: int = 110) -> None:
+        super().__init__()
+        self._min = min(min_width, width)
+        self.setMaximumWidth(width)
+        self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt)
+        return QSize(self._min, super().sizeHint().height())
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt)
+        return QSize(self._min, super().minimumSizeHint().height())
 
 
 def copy_text(text: str) -> None:
@@ -510,6 +529,28 @@ class _Dim(QWidget):
         QPainter(self).fillRect(self.rect(), QColor(5, 6, 8, 170))
 
 
+class _BodyScroll(QScrollArea):
+    """Cuerpo de un modal con scroll vertical: con espacio mide lo que mide su contenido (el modal
+    se ve igual que sin scroll) y, si la ventana es baja, se encoge y aparece la barra."""
+
+    def __init__(self, content: QWidget) -> None:
+        super().__init__()
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.NoFrame)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.setWidget(content)
+        content.setAutoFillBackground(False)  # QScrollArea lo activa y taparía el fondo de la tarjeta
+        self.viewport().setAutoFillBackground(False)
+        self.setStyleSheet("QScrollArea { background: transparent; border: none; }")
+        self._content = content
+
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt)
+        return self._content.sizeHint()
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt)
+        return QSize(self._content.minimumSizeHint().width(), 120)
+
+
 class ModalDialog(QDialog):
     """Ventana modal con el estilo del diseño: cabecera con icono, cuerpo y pie.
 
@@ -556,8 +597,9 @@ class ModalDialog(QDialog):
         self.footer = hbox(spacing=10, margins=(24, 14, 24, 16))
         footer = frame("modalFooter", self.footer)
 
-        card.setLayout(vbox(header, body_w, footer, spacing=0))
+        card.setLayout(vbox(header, _BodyScroll(body_w), footer, spacing=0))
         self.setLayout(vbox(card, margins=(30, 30, 30, 40)))
+        self._want_width = width
         self.setMinimumWidth(width)
 
     @staticmethod
@@ -602,10 +644,12 @@ class ModalDialog(QDialog):
         host = self._host()
         if host is None:
             return
-        self.adjustSize()
         area = host.rect()
-        if self.height() > area.height():
-            self.resize(self.width(), area.height())
+        # ventana principal estrecha: el modal se adapta a su ancho (y a su alto, con scroll si lo tiene)
+        self.setMinimumWidth(min(self._want_width, area.width()))
+        self.adjustSize()
+        if self.width() > area.width() or self.height() > area.height():
+            self.resize(min(self.width(), area.width()), min(self.height(), area.height()))
         self.move(max(0, (area.width() - self.width()) // 2), max(0, (area.height() - self.height()) // 2))
 
     def eventFilter(self, obj: QObject, ev: QEvent) -> bool:  # noqa: N802 (Qt)

@@ -9,11 +9,12 @@ from PySide6.QtWidgets import QCheckBox, QFrame, QLineEdit, QMessageBox, QPlainT
 
 from ..features.timers import Timer, TimerRepository
 from . import theme as t
-from .commands_tab import ElidedLabel, VariablesBar, platform_line, scroll_page
+from .commands_tab import ElidedLabel, VariablesBar, clip_label, platform_line, scroll_page
 from .widgets import (
     StatLine,
     ModalDialog,
     PlatformPicker,
+    FlexWidth,
     Toggle,
     button,
     clear_layout,
@@ -34,8 +35,7 @@ class TimerRow(QFrame):
         super().__init__()
         self.setObjectName("row")
         color = t.TEXT if timer.enabled else t.TEXT_3
-        left = QWidget()
-        left.setFixedWidth(230)
+        left = FlexWidth(230)
         left.setLayout(vbox(hbox(icon_label("clock", t.ACCENT_SOFT if timer.enabled else t.TEXT_4, 15),
                                  label(timer.name, size=15, bold=True, color=color), None, spacing=8),
                             platform_line(timer.platforms), spacing=6))
@@ -44,6 +44,7 @@ class TimerRow(QFrame):
         meta = label(f"Cada <b style='color:{t.TEXT_2}'>{timer.interval_min} min</b> &nbsp;·&nbsp; "
                      f"mínimo {timer.min_lines} mensajes en el chat &nbsp;·&nbsp; solo en directo",
                      color=t.TEXT_3, size=11, mono=True)
+        clip_label(meta)
         middle = QWidget()
         middle.setLayout(vbox(message, meta, spacing=6))
         toggle = Toggle(timer.enabled)
@@ -51,7 +52,8 @@ class TimerRow(QFrame):
         toggle.toggled.connect(lambda on: page.repo.update(replace(timer, enabled=on)))
         edit = icon_button("pencil", "Editar", lambda: page.open_dialog(timer), t.TEXT_2, 17)
         lay = hbox(left, middle, toggle, 6, edit, spacing=12, margins=(18, 14, 14, 14))
-        lay.setStretchFactor(middle, 1)
+        lay.setStretchFactor(left, 1)
+        lay.setStretchFactor(middle, 2)
         self.setLayout(lay)
 
 

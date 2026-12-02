@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QFrame,
@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPlainTextEdit,
     QScrollArea,
+    QSizePolicy,
     QSlider,
     QSpinBox,
     QWidget,
@@ -31,6 +32,7 @@ from .widgets import (
     Pill,
     PlatformPicker,
     SearchBox,
+    FlexWidth,
     Toggle,
     button,
     clear_layout,
@@ -94,6 +96,9 @@ def scroll_page(inner_layout) -> QScrollArea:
     area = QScrollArea()
     area.setWidgetResizable(True)
     area.setFrameShape(QFrame.NoFrame)
+    # La barra siempre presente: si aparece y desaparece según el alto (listas que se reajustan al
+    # estrechar la ventana), cambia el ancho útil y el contenido parpadea en bucle.
+    area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
     area.setWidget(inner)
     return area
 
@@ -130,14 +135,32 @@ class VariablesBar(QFrame):
         self.setLayout(row)
 
 
+def clip_label(lbl: QLabel) -> QLabel:
+    """Etiqueta de una línea que se recorta al ancho disponible. Sin salto de línea: una etiqueta que
+    cambia de alto al estrechar la ventana hace aparecer y desaparecer el scroll y parpadea."""
+    lbl.setMinimumWidth(0)
+    lbl.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+    return lbl
+
+
 class ElidedLabel(QLabel):
     """Etiqueta de una línea que recorta con «…» según el ancho disponible."""
 
     def __init__(self, text: str) -> None:
         super().__init__()
         self._full = text
+        self.setText(text)  # hasta el primer resize se ve completo
         self.setToolTip(text)
         self.setMinimumWidth(80)
+
+    # El tamaño que pide se calcula con el texto COMPLETO: si dependiera del texto ya recortado,
+    # al recortarlo pediría menos, el layout le daría otro ancho, volvería a recortarlo… y la
+    # ventana entraba en bucle al encogerla (parpadeo en Comandos y Timers).
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt)
+        return QSize(self.fontMetrics().horizontalAdvance(self._full) + 2, super().sizeHint().height())
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt)
+        return QSize(self.minimumWidth(), super().minimumSizeHint().height())
 
     def resizeEvent(self, event) -> None:  # noqa: N802 (Qt)
         super().resizeEvent(event)
@@ -150,8 +173,7 @@ class CommandRow(QFrame):
         super().__init__()
         self.setObjectName("row")
         color = t.TEXT if cmd.enabled else t.TEXT_3
-        left = QWidget()
-        left.setFixedWidth(230)
+        left = FlexWidth(230)
         left.setLayout(vbox(label(f"!{cmd.name}", size=16, bold=True, mono=True, color=color),
                             platform_line(cmd.platforms), spacing=6))
 
@@ -161,6 +183,7 @@ class CommandRow(QFrame):
         alias_text = f"Alias: {' '.join('!' + a for a in cmd.aliases)} &nbsp;·&nbsp; " if cmd.aliases else ""
         meta = label(f"{alias_text}Cooldown: <b style='color:{t.TEXT_2}'>{cmd.cooldown_s}s</b>"
                      f" &nbsp;·&nbsp; {uses} ejecuciones", color=t.TEXT_3, size=11, mono=True)
+        clip_label(meta)
         middle = QWidget()
         middle.setLayout(vbox(response, meta, spacing=6))
 
@@ -172,7 +195,8 @@ class CommandRow(QFrame):
 
         lay = hbox(left, middle, permission_pill(cmd.permission), 10, toggle, 6, edit, test,
                    spacing=12, margins=(18, 14, 14, 14))
-        lay.setStretchFactor(middle, 1)
+        lay.setStretchFactor(left, 1)
+        lay.setStretchFactor(middle, 2)
         self.setLayout(lay)
 
 
@@ -186,17 +210,20 @@ class BuiltinRow(QFrame):
         color = t.TEXT if enabled else t.TEXT_3
         title = hbox(label(f"!{name}", size=16, bold=True, mono=True, color=color), spacing=8)
         if args:
-            title.addWidget(label(args, color=t.TEXT_3, size=11, mono=True))
+            args_lbl = label(args, color=t.TEXT_3, size=11, mono=True)
+            args_lbl.setMinimumWidth(0)  # con la ventana estrecha los argumentos se recortan antes que el nombre
+            title.addWidget(args_lbl)
         title.addWidget(Pill(tag, _TAG_COLORS.get(tag, t.TEXT_2), size=10, bold=False))
         title.addStretch(1)
-        left = QWidget()
-        left.setFixedWidth(360)
+        left = FlexWidth(360, 215)
         left.setLayout(vbox(title, platform_line(frozenset(Platform)), spacing=6))
         state = "" if enabled else " · desactivado: el bot lo ignora"
         alias_text = f"Alias: {' '.join('!' + a for a in aliases)}" if aliases else "Sin alias"
-        meta = label(f"{alias_text} · Integrado en AlpekaBOT{state}", color=t.TEXT_3, size=11, mono=True)
+        meta = clip_label(label(f"{alias_text} · Integrado en AlpekaBOT{state}", color=t.TEXT_3, size=11, mono=True))
+        desc_lbl = ElidedLabel(desc)
+        desc_lbl.setStyleSheet(f"font-size: 14px; color: {color};")
         middle = QWidget()
-        middle.setLayout(vbox(label(desc, size=14, color=color), meta, spacing=6))
+        middle.setLayout(vbox(desc_lbl, meta, spacing=6))
         self.toggle = Toggle(enabled)
         self.toggle.setToolTip("Activar / desactivar este comando en el chat")
         if on_toggle is not None:
@@ -206,7 +233,8 @@ class BuiltinRow(QFrame):
             self.edit_aliases.hide()
         lay = hbox(left, middle, permission_pill(permission), 10, self.toggle, 6, self.edit_aliases,
                    spacing=12, margins=(18, 14, 14, 14))
-        lay.setStretchFactor(middle, 1)
+        lay.setStretchFactor(left, 1)
+        lay.setStretchFactor(middle, 2)
         self.setLayout(lay)
 
 
@@ -231,7 +259,8 @@ class CommandsTab(QWidget):
 
         # ---- acciones de la cabecera
         self._search = SearchBox("Buscar comando…")
-        self._search.setFixedWidth(230)
+        self._search.setMinimumWidth(120)
+        self._search.setMaximumWidth(230)
         self._search.textChanged.connect(self.reload)
         io = soon(icon_button("arrow-up-down", "", None, t.TEXT_2, 17, "iconBox"), "importar / exportar comandos")
         new = button("Nuevo Comando", "plus", "primary", lambda: self.open_dialog(None))
@@ -275,6 +304,10 @@ class CommandsTab(QWidget):
 
         bus.commands_changed.connect(self.reload)
         self.reload()
+
+    def set_compact(self, compact: bool) -> None:
+        """Ventana estrecha: el resumen de contadores se oculta para que los filtros quepan."""
+        self._stats.setVisible(not compact)
 
     # ------------------------------------------------------------------ datos
     def _platform_filter(self) -> set[Platform]:

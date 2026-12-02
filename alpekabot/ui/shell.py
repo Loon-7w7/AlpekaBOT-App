@@ -4,7 +4,18 @@ from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QPoint, QSize, Qt, Signal
 from PySide6.QtGui import QPixmap
-from PySide6.QtWidgets import QButtonGroup, QFrame, QLabel, QProgressBar, QPushButton, QSlider, QWidget
+from PySide6.QtWidgets import (
+    QBoxLayout,
+    QButtonGroup,
+    QFrame,
+    QLabel,
+    QProgressBar,
+    QPushButton,
+    QScrollArea,
+    QSizePolicy,
+    QSlider,
+    QWidget,
+)
 
 from .. import __version__
 from ..core.models import ConnectionState, Platform
@@ -26,6 +37,10 @@ from .widgets import (
 )
 
 HEADER_H = 64
+FULL_W = 290     # barra lateral completa
+COMPACT_W = 76   # barra lateral con solo iconos (ventana estrecha)
+COMPACT_BELOW = 1100  # por debajo de este ancho de ventana la barra lateral se compacta
+NO_ALIGN = Qt.AlignmentFlag(0)  # sin alineación forzada en el layout
 
 
 # ================================================================ barra lateral
@@ -47,12 +62,37 @@ class NavItem(QPushButton):
         self._badge.hide()
         self._dot = Dot(t.GREEN, 7)
         self._dot.hide()
+        self._dot_on = False
+        self._label = text
+        self._compact = False
         for w in (self._icon, self._text, self._badge, self._dot):
             w.setAttribute(Qt.WA_TransparentForMouseEvents)
-        self.setLayout(hbox(self._icon, 4, self._text, None, self._badge, self._dot,
-                            spacing=8, margins=(12, 0, 12, 0)))
+        # [tope][icono][4][texto][tope][insignia][punto]: en modo compacto los topes centran el icono
+        self._lay = hbox(None, self._icon, 4, self._text, None, self._badge, self._dot,
+                         spacing=8, margins=(12, 0, 12, 0))
+        self._lay.setStretch(0, 0)
+        self.setLayout(self._lay)
         self.toggled.connect(self._restyle)
         self._restyle()
+
+    def set_compact(self, compact: bool) -> None:
+        """Compacto = solo el icono centrado (barra lateral estrecha); el texto pasa al tooltip."""
+        if compact == self._compact:
+            return
+        self._compact = compact
+        self._text.setVisible(not compact)
+        self._lay.setStretch(0, 1 if compact else 0)
+        self._lay.setContentsMargins(*((0, 0, 0, 0) if compact else (12, 0, 12, 0)))
+        self._lay.setSpacing(0 if compact else 8)
+        self.setToolTip(self._label if compact else "")
+        # sin el relleno lateral del tema, para que quepa en la barra estrecha
+        self.setStyleSheet("QPushButton#nav { padding: 9px 0px; }" if compact else "")
+        self._sync_extras()
+
+    def _sync_extras(self) -> None:
+        """Contador y punto solo se ven con el menú ancho."""
+        self._badge.setVisible(bool(self._badge.text()) and not self._compact)
+        self._dot.setVisible(self._dot_on and not self._compact)
 
     def _restyle(self) -> None:
         on, enabled = self.isChecked(), self.isEnabled()
@@ -67,8 +107,8 @@ class NavItem(QPushButton):
             self._restyle()
 
     def set_badge(self, text: str, color: str = t.TEXT_3, filled: bool = False) -> None:
-        self._badge.setVisible(bool(text))
         self._badge.setText(text)
+        self._sync_extras()
         bg = t.alpha(color, 0.15) if filled else t.BG_800
         border = t.alpha(color, 0.5) if filled else t.BORDER
         self._badge.setStyleSheet(
@@ -77,7 +117,8 @@ class NavItem(QPushButton):
         )
 
     def set_dot(self, color: str | None) -> None:
-        self._dot.setVisible(color is not None)
+        self._dot_on = color is not None
+        self._sync_extras()
         if color:
             self._dot.set_color(color)
 
@@ -100,10 +141,26 @@ class PlatformCard(QFrame):
         self._name = QLabel()
         self._name.setStyleSheet(f"font-family: '{t.MONO}'; font-size: 12px;")
         self._pill = Pill("OFFLINE", t.TEXT_3, size=10)
-        self.setLayout(hbox(self._dot, self._name, None, self._pill, spacing=8, margins=(12, 9, 10, 9)))
+        # [tope][punto][nombre][tope][pill]: en modo compacto el primer tope centra el punto
+        self._lay = hbox(None, self._dot, self._name, None, self._pill, spacing=8, margins=(12, 9, 10, 9))
+        self._lay.setStretch(0, 0)
+        self.setLayout(self._lay)
         self._state = ConnectionState.DISCONNECTED
         self._live = False
         self._channel = ""
+        self._compact = False
+        self._render()
+
+    def set_compact(self, compact: bool) -> None:
+        """Compacto = solo el punto de color (el estado y el canal van en el tooltip)."""
+        if compact == self._compact:
+            return
+        self._compact = compact
+        self._name.setVisible(not compact)
+        self._pill.setVisible(not compact)
+        self._lay.setContentsMargins(*((0, 12, 0, 12) if compact else (12, 9, 10, 9)))
+        self._lay.setStretch(0, 1 if compact else 0)
+        self._lay.setSpacing(0 if compact else 8)
         self._render()
 
     def set_channel(self, channel: str) -> None:
@@ -114,7 +171,7 @@ class PlatformCard(QFrame):
         self._state = state
         if state is not ConnectionState.CONNECTED:
             self._live = False
-        self.setToolTip(detail)
+        self._detail = detail
         self._render()
 
     def set_live(self, live: bool) -> None:
@@ -133,6 +190,12 @@ class PlatformCard(QFrame):
         name_color = self._color if (self.platform is Platform.KICK and active) else t.TEXT
         self._name.setText(f"<span style='color:{name_color}'>{self.platform.label}</span> "
                            f"<span style='color:{t.TEXT_2}'>{channel}</span>")
+        if self._compact:
+            who = f"{self.platform.label} {channel}".strip()
+            detail = getattr(self, "_detail", "")
+            self.setToolTip(f"{who}: {text.capitalize()}" + (f"\n{detail}" if detail else ""))
+        else:
+            self.setToolTip(getattr(self, "_detail", ""))
         border = t.alpha(self._color, 0.45) if active else t.BORDER
         bg = t.alpha(self._color, 0.06) if active else t.BG_850
         self.setStyleSheet(f"PlatformCard {{ background: {bg}; border: 1px solid {border}; border-radius: 10px; }}")
@@ -147,7 +210,8 @@ class Sidebar(QFrame):
     def __init__(self) -> None:
         super().__init__()
         self.setObjectName("sidebar")
-        self.setFixedWidth(290)
+        self.compact = False
+        self.setFixedWidth(FULL_W)
 
         # logo (zona de arrastre de la ventana)
         logo_box = QLabel()
@@ -155,11 +219,14 @@ class Sidebar(QFrame):
         logo_box.setAlignment(Qt.AlignCenter)
         logo_box.setPixmap(t.pixmap("bot", "#ffffff", 20))
         logo_box.setStyleSheet(f"background: {t.ACCENT}; border-radius: 9px;")
-        title = label("ALPEKABOT", size=15, bold=True, mono=True)
-        version = Pill(f"v{__version__}", t.TEXT_3, bg=0.08, border=0.3, size=10, bold=False)
+        self._logo_title = label("ALPEKABOT", size=15, bold=True, mono=True)
+        self._logo_version = Pill(f"v{__version__}", t.TEXT_3, bg=0.08, border=0.3, size=10, bold=False)
         self.logo = QWidget()
         self.logo.setFixedHeight(HEADER_H)
-        self.logo.setLayout(hbox(logo_box, 4, title, version, None, spacing=8, margins=(18, 0, 12, 0)))
+        self._logo_lay = hbox(None, logo_box, 4, self._logo_title, self._logo_version, None,
+                              spacing=8, margins=(18, 0, 12, 0))
+        self._logo_lay.setStretch(0, 0)
+        self.logo.setLayout(self._logo_lay)
 
         self.cards = {p: PlatformCard(p) for p in Platform}
 
@@ -167,6 +234,7 @@ class Sidebar(QFrame):
         self._group = QButtonGroup(self)
         self._group.setExclusive(True)
         nav = vbox(spacing=4, margins=(12, 0, 12, 0))
+        self._section_labels: list[QLabel] = []
         sections = [
             ("SECCIÓN PRINCIPAL", [("chat", "Chat en Vivo", "message-square", None),
                                    ("stream", "Directo", "radio", None),
@@ -180,7 +248,9 @@ class Sidebar(QFrame):
                          ("console", "Consola & Logs", "terminal", None)]),
         ]
         for title_text, entries in sections:
-            nav.addWidget(label(title_text, "sideSection"))
+            section = label(title_text, "sideSection")
+            self._section_labels.append(section)
+            nav.addWidget(section)
             for key, text, icon, color in entries:
                 item = NavItem(text, icon, color)
                 self.items[key] = item
@@ -203,8 +273,10 @@ class Sidebar(QFrame):
         power = icon_button("power", "Conexiones: conectar o desconectar Twitch y Kick", self.power_requested.emit,
                             t.TEXT_3, 17, "iconBox")
         power.setFocusPolicy(Qt.NoFocus)
-        user_box = frame("userCard", hbox(self._avatar, vbox(self._user, self._presence, spacing=2), None, power,
-                                          spacing=12, margins=(16, 12, 14, 14)))
+        self._power = power
+        self._user_lay = hbox(self._avatar, vbox(self._user, self._presence, spacing=2), None, power,
+                              spacing=12, margins=(16, 12, 14, 14))
+        user_box = frame("userCard", self._user_lay)
         user_box.setStyleSheet(f"QFrame#userCard {{ border-top: 1px solid {t.BORDER}; }}")
         user_box.setCursor(Qt.PointingHandCursor)
         user_box.setToolTip("Clic para elegir qué cuenta se muestra (Twitch o Kick)")
@@ -212,8 +284,23 @@ class Sidebar(QFrame):
         self._user_box = user_box
 
         cards = vbox(*self.cards.values(), spacing=8, margins=(14, 4, 14, 8))
-        self.setLayout(vbox(self.logo, frame("hline"), 10, cards, frame("hline"), 4, nav, None, user_box,
-                            spacing=0))
+        # tarjetas y menú van en un área con scroll: en una ventana muy baja el menú no obliga a crecerla
+        self._nav_lay, self._cards_lay = nav, cards
+        middle = QWidget()
+        middle.setObjectName("sideScroll")
+        middle.setLayout(vbox(10, cards, frame("hline"), 4, nav, None, spacing=0))
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.NoFrame)
+        area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        area.setWidget(middle)
+        area.setStyleSheet("QScrollArea { background: transparent; border: none; }"
+                           " QWidget#sideScroll { background: transparent; }")
+        area.viewport().setAutoFillBackground(False)
+        side = vbox(self.logo, frame("hline"), area, user_box, spacing=0)
+        side.setStretchFactor(area, 1)  # el menú se lleva la altura sobrante; la tarjeta de usuario solo mide lo suyo
+        self.setLayout(side)
         self.set_presence(False)
 
     def eventFilter(self, obj, event) -> bool:  # noqa: N802 (Qt)
@@ -221,12 +308,47 @@ class Sidebar(QFrame):
             self.profile_requested.emit(event.globalPosition().toPoint())
         return super().eventFilter(obj, event)
 
+    def set_compact(self, compact: bool) -> None:
+        """Ventana estrecha: la barra lateral pasa a solo iconos (los textos van en tooltips)."""
+        if compact == self.compact:
+            return
+        self.compact = compact
+        self.setFixedWidth(COMPACT_W if compact else FULL_W)
+        self._logo_title.setVisible(not compact)
+        self._logo_version.setVisible(not compact)
+        self._logo_lay.setStretch(0, 1 if compact else 0)
+        self._logo_lay.setContentsMargins(*((0, 0, 0, 0) if compact else (18, 0, 12, 0)))
+        self._nav_lay.setContentsMargins(*((10, 0, 10, 0) if compact else (12, 0, 12, 0)))
+        self._cards_lay.setContentsMargins(*((12, 4, 12, 8) if compact else (14, 4, 14, 8)))
+        for item in self.items.values():
+            item.set_compact(compact)
+        for card in self.cards.values():
+            card.set_compact(compact)
+        for section in self._section_labels:
+            section.setVisible(not compact)
+        # usuario: avatar encima del botón de conexiones, sin textos
+        self._user.setVisible(not compact)
+        self._presence.setVisible(not compact)
+        lay = self._user_lay
+        lay.setDirection(QBoxLayout.TopToBottom if compact else QBoxLayout.LeftToRight)
+        lay.setContentsMargins(*((0, 12, 0, 12) if compact else (16, 12, 14, 14)))
+        lay.setSpacing(8 if compact else 12)
+        lay.setStretch(2, 0 if compact else 1)  # el tope entre textos y botón no debe estirar la tarjeta en vertical
+        align = Qt.AlignHCenter if compact else NO_ALIGN
+        lay.setAlignment(self._avatar, align)
+        lay.setAlignment(self._power, align)
+        self._user_box.setToolTip(
+            f"{self._user.text()}: clic para elegir la cuenta que se muestra" if compact
+            else "Clic para elegir qué cuenta se muestra (Twitch o Kick)")
+
     def select(self, key: str) -> None:
         if key in self.items:
             self.items[key].setChecked(True)
 
     def set_user(self, name: str) -> None:
         self._user.setText(name or "Sin cuenta")
+        if self.compact:
+            self._user_box.setToolTip(f"{self._user.text()}: clic para elegir la cuenta que se muestra")
         self._name = name or "?"
         if not self._has_photo:
             self._avatar.setText(initials(self._name))
@@ -248,6 +370,8 @@ class Sidebar(QFrame):
 
 # ============================================================ barra inferior
 COVER_SIZE = 44  # cuadro de la portada (o el disco) en la barra «Sonando ahora»
+INFO_MAX_W = 430  # ancho máximo del bloque título/estado
+VOLUME_MIN_BAR_W = 800  # con la barra más estrecha se oculta el volumen
 
 
 class NowPlayingBar(QFrame):
@@ -270,8 +394,13 @@ class NowPlayingBar(QFrame):
         self._pill = Pill("EN ESPERA", t.TEXT_3, size=10)
         self._by = label("", color=t.TEXT_3, size=11, mono=True)
         self._title = label("Nada sonando", size=14, bold=True)
+        self._title_full = "Nada sonando"
+        self._by.setMinimumWidth(0)  # «Pedida por: …» se recorta si falta sitio (sigue con su ancho natural)
+        self._title.setMinimumWidth(0)  # el título va en un vbox: Ignored + _elide_texts lo recortan
+        self._title.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         info = QWidget()
-        info.setFixedWidth(430)
+        info.setMinimumWidth(110)
+        info.setMaximumWidth(INFO_MAX_W)
         info.setLayout(vbox(hbox(self._pill, self._by, None, spacing=8), self._title, spacing=4))
 
         self._prev = prev = icon_button("skip-back", "Canción anterior", self.previous.emit, t.TEXT_2, 18)
@@ -296,10 +425,25 @@ class NowPlayingBar(QFrame):
         sep.setFixedSize(1, 28)
         sep.setStyleSheet(f"background: {t.BORDER};")
         console = icon_button("terminal", "Consola & Logs", self.console_requested.emit, t.ACCENT_SOFT, 17, "iconBox")
-        lay = hbox(disc, info, center, icon_label("volume-2", t.TEXT_2, 18), self._volume, 8, sep, 8, console,
+        self._vol_icon = icon_label("volume-2", t.TEXT_2, 18)
+        self._vol_sep = sep
+        lay = hbox(disc, info, center, self._vol_icon, self._volume, 8, sep, 8, console,
                    spacing=14, margins=(20, 10, 18, 10))
-        lay.setStretchFactor(center, 1)
+        lay.setStretchFactor(info, 2)
+        lay.setStretchFactor(center, 3)
         self.setLayout(lay)
+
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt)
+        super().resizeEvent(event)
+        # barra estrecha: sin volumen (se cambia desde Canciones); el título se recorta al ancho que quede
+        show_volume = self.width() >= VOLUME_MIN_BAR_W
+        for w in (self._vol_icon, self._volume, self._vol_sep):
+            w.setVisible(show_volume)
+        self._elide_texts()
+
+    def _elide_texts(self) -> None:
+        self._title.setText(self._title.fontMetrics().elidedText(
+            self._title_full, Qt.ElideRight, max(20, self._title.width())))
 
     def _show_cover(self, song) -> None:
         """Portada de YouTube en el cuadro del disco (mientras llega, o si falla, el icono del disco)."""
@@ -319,14 +463,16 @@ class NowPlayingBar(QFrame):
         if s is None:
             self._pill.set("EN ESPERA", t.TEXT_3)
             self._by.setText("")
-            self._title.setText("Nada sonando")
+            self._title_full = "Nada sonando"
+            self._elide_texts()
             self._title.setToolTip("")
             self.set_progress(0, 0)
         else:
             self._pill.set("EN PAUSA" if st.paused else "SONANDO AHORA", t.AMBER if st.paused else t.ACCENT_SOFT)
             self._by.setText("Respaldo" if st.from_backup or not s.requested_by
                              else f"Pedida por: <span style='color:{t.TEXT_2}'>{s.requested_by}</span>")
-            self._title.setText(self._title.fontMetrics().elidedText(s.title, Qt.ElideRight, 420))
+            self._title_full = s.title
+            self._elide_texts()
             self._title.setToolTip(s.title)
         self._play.setIcon(t.icon("pause" if s is not None and not st.paused else "play", "#ffffff", 16))
         self._prev.setEnabled(st.has_previous)

@@ -7,10 +7,11 @@ import logging
 import time
 from collections import deque
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import QTextBrowser, QWidget
 
 from . import theme as t
+from .commands_tab import ElidedLabel
 from .widgets import ChipGroup, button, copy_text, hbox, label, vbox
 
 MAX_LINES = 3000
@@ -66,8 +67,8 @@ class LogPanel(QWidget):
                                   ("Errores", logging.ERROR, "circle-x")], stretch=False)
         self._levels.set_value(logging.INFO)
         self._levels.changed.connect(self._set_level)
-        copy = button("Copiar", "copy", slot=self._copy)
-        clear = button("Limpiar", "trash-2", slot=self._clear)
+        copy = self._copy_btn = button("Copiar", "copy", slot=self._copy)
+        clear = self._clear_btn = button("Limpiar", "trash-2", slot=self._clear)
         self.actions = QWidget()
         self.actions.setLayout(hbox(self._levels, copy, clear, spacing=10))
 
@@ -78,12 +79,23 @@ class LogPanel(QWidget):
             f" padding: 12px; font-family: '{t.MONO}'; font-size: 12px; }}"
         )
         self._view.document().setMaximumBlockCount(MAX_LINES)
+        note = ElidedLabel("El log completo se guarda en data/logs/alpekabot.log")  # se recorta si falta sitio
+        note.setStyleSheet(f"color: {t.TEXT_3}; font-size: 11px; font-family: '{t.MONO}';")
+        note.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         head = hbox(label(">_", color=t.ACCENT_SOFT, bold=True, mono=True),
-                    label("CONSOLA DEL SISTEMA · LOGS DE EVENTOS", "sectionTitle"), None,
-                    label("El log completo se guarda en data/logs/alpekabot.log", color=t.TEXT_3, size=11, mono=True),
-                    spacing=8)
+                    label("CONSOLA DEL SISTEMA · LOGS DE EVENTOS", "sectionTitle"), 8, note, spacing=8)
+        head.setStretchFactor(note, 1)
         self.setLayout(vbox(head, self._view, spacing=12, margins=(28, 20, 28, 24)))
         handler.emitter.record.connect(self._append)
+
+    def set_compact(self, compact: bool) -> None:
+        """Ventana estrecha: Copiar y Limpiar quedan solo con icono (el texto pasa al tooltip)."""
+        if compact == getattr(self, "_compact", False):
+            return
+        self._compact = compact
+        for btn, text in ((self._copy_btn, "Copiar"), (self._clear_btn, "Limpiar")):
+            btn.setText("" if compact else text)
+            btn.setToolTip(text if compact else "")
 
     # ---------------------------------------------------------------- datos
     @staticmethod

@@ -68,6 +68,7 @@ def source_box(text: str = "YT", color: str = t.RED, size: int = 44) -> QLabel:
 _VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 ART_SIZE = 110  # cuadro de la portada (o el disco) en la tarjeta principal
 BAN_SIZE, BAN_MARGIN = 28, 10  # botón de bloquear: esquina superior derecha de la tarjeta
+NARROW_CARD_W = 900  # con la tarjeta principal más estrecha, los controles pasan a dos filas
 
 
 class Thumbnails:
@@ -404,11 +405,20 @@ class SongsTab(QWidget):
         self._video_btn = icon_button("eye-off", "Mostrar el vídeo (solo para verlo; se controla con estos botones. "
                                       "Si YouTube pide aceptar las cookies, se puede responder ahí)",
                                       self._toggle_video, t.TEXT_2, 17, "iconBox")
-        controls = hbox(shuffle, prev, self._play, nxt, repeat, stop, 12, self._cur, self._bar, self._total, 12,
-                        icon_label("volume-2", t.TEXT_2, 18), self._volume, self._vol_lbl, 8, obs, self._video_btn,
-                        spacing=10)
-        controls.setStretchFactor(self._bar, 1)
-        now_card = frame("cardHi", vbox(top, frame("hline"), controls, spacing=16, margins=(24, 22, 24, 20)))
+        # Ancho: todo en una fila. Estrecho: la barra de progreso baja a una segunda fila y el botón
+        # de OBS queda solo con icono (ver _layout_controls)
+        self._obs_btn = obs
+        self._vol_icon = icon_label("volume-2", t.TEXT_2, 18)
+        self._bar_row = QWidget()
+        self._bar_row.setLayout(hbox(self._cur, self._bar, self._total, spacing=10))
+        self._bar.setMinimumWidth(60)
+        self._controls_top = hbox(shuffle, prev, self._play, nxt, repeat, stop, 12, self._bar_row, 12,
+                                  self._vol_icon, self._volume, self._vol_lbl, 8, obs, self._video_btn,
+                                  spacing=10)
+        self._controls_top.setStretchFactor(self._bar_row, 1)
+        self._controls = vbox(self._controls_top, spacing=12)
+        self._controls_narrow = False
+        now_card = frame("cardHi", vbox(top, frame("hline"), self._controls, spacing=16, margins=(24, 22, 24, 20)))
         # El botón de bloquear flota en la esquina superior derecha, como el de cerrar de una ventana
         self._ban_btn.setParent(now_card)
         now_card.installEventFilter(self)
@@ -423,7 +433,8 @@ class SongsTab(QWidget):
 
         # ------------------------------------------------------------- cola
         self._filter = SearchBox("Filtrar en cola…")
-        self._filter.setFixedWidth(220)
+        self._filter.setMinimumWidth(120)
+        self._filter.setMaximumWidth(220)
         self._filter.textChanged.connect(self.reload)
         self._source = QComboBox()
         self._source.addItem("Todas las fuentes", None)
@@ -571,7 +582,8 @@ class SongsTab(QWidget):
         self._backup_input.setPlaceholderText("Añadir: enlace de YouTube o nombre de la canción")
         self._backup_input.returnPressed.connect(self._add_backup)
         self._backup_filter = SearchBox("Filtrar en respaldo…")
-        self._backup_filter.setFixedWidth(220)
+        self._backup_filter.setMinimumWidth(120)
+        self._backup_filter.setMaximumWidth(220)
         self._backup_filter.textChanged.connect(self._reload_backup)
         self._backup_msg = label("", size=11, wrap=True)
         self._backup_list = vbox(spacing=10)
@@ -631,7 +643,22 @@ class SongsTab(QWidget):
     def eventFilter(self, obj, event) -> bool:  # noqa: N802 (Qt)
         if obj is getattr(self, "_now_card", None) and event.type() in (QEvent.Resize, QEvent.Show):
             self._place_ban_button()
+            self._layout_controls(self._now_card.width() < NARROW_CARD_W)
         return super().eventFilter(obj, event)
+
+    def _layout_controls(self, narrow: bool) -> None:
+        """Tarjeta estrecha: barra de progreso en una segunda fila, volumen sin porcentaje y OBS solo icono."""
+        if narrow == self._controls_narrow:
+            return
+        self._controls_narrow = narrow
+        if narrow:
+            self._controls_top.removeWidget(self._bar_row)
+            self._controls.addWidget(self._bar_row)
+        else:
+            self._controls.removeWidget(self._bar_row)
+            self._controls_top.insertWidget(7, self._bar_row, 1)  # tras los 6 botones y el espacio de 12
+        self._vol_lbl.setVisible(not narrow)
+        self._obs_btn.setText("" if narrow else "Overlay OBS")
 
     def _place_ban_button(self) -> None:
         card = self._now_card

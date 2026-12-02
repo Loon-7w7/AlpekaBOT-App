@@ -11,7 +11,7 @@ import asyncio
 import logging
 
 from PySide6.QtCore import QStringListModel, Qt, QTimer
-from PySide6.QtWidgets import QCompleter, QFrame, QLabel, QLineEdit, QWidget
+from PySide6.QtWidgets import QBoxLayout, QCompleter, QFrame, QLabel, QLineEdit, QWidget
 
 from ..core.models import ConnectionState, Platform, StreamInfo
 from ..features.stream_control import category_text
@@ -19,11 +19,13 @@ from ..platforms.base import PlatformError
 from ..platforms.twitch.client import MAX_TITLE_LEN
 from . import theme as t
 from .commands_tab import scroll_page
-from .widgets import Pill, PlatformPicker, button, frame, hbox, icon_label, label, vbox
+from .widgets import FlexWidth, Pill, PlatformPicker, button, frame, hbox, icon_label, label, vbox
 
 log = logging.getLogger(__name__)
 
 SEARCH_DELAY_MS = 400
+STATUS_COL_W = 420  # ancho máximo de la tarjeta «Estado actual» (columna derecha)
+QWIDGETSIZE_MAX = 16777215  # sin tope de ancho
 
 
 class _Elided(QLabel):
@@ -136,19 +138,27 @@ class StreamTab(QWidget):
                   "plataforma).", color=t.TEXT_3, size=11, wrap=True),
             spacing=10, margins=(22, 18, 22, 20)))
 
-        right = QWidget()
-        right.setFixedWidth(420)
+        right = self._right = FlexWidth(STATUS_COL_W, 280)
         right.setLayout(vbox(status_card, None))
         left = QWidget()
         left.setLayout(vbox(edit_card, None))
-        columns = hbox(left, right, spacing=22)
+        columns = self._columns = hbox(left, right, spacing=22)
         columns.setStretchFactor(left, 1)
+        columns.setStretchFactor(right, 1)
         self.setLayout(vbox(scroll_page(vbox(columns, None, margins=(28, 22, 28, 24))), spacing=0))
 
         bot.bus.stream_status.connect(lambda _info: self.refresh())
         bot.bus.connection_state.connect(lambda *_: self.refresh())
         self._update_count()
         self.refresh()
+
+    def set_compact(self, compact: bool) -> None:
+        """Ventana estrecha: la tarjeta de estado pasa debajo de la de edición (una sola columna)."""
+        if compact == getattr(self, "_compact", False):
+            return
+        self._compact = compact
+        self._columns.setDirection(QBoxLayout.TopToBottom if compact else QBoxLayout.LeftToRight)
+        self._right.setMaximumWidth(QWIDGETSIZE_MAX if compact else STATUS_COL_W)  # a todo el ancho si va debajo
 
     # ------------------------------------------------------------- estado
     def refresh(self) -> None:

@@ -44,7 +44,7 @@ from .moderation_tab import ModerationTab
 from .overlay_dialog import OverlayDialog
 from .settings_dialog import SettingsDialog
 from .stream_tab import StreamTab
-from .shell import HEADER_H, NowPlayingBar, Sidebar
+from .shell import COMPACT_BELOW, HEADER_H, NowPlayingBar, Sidebar
 from .songs_tab import SongsTab
 from .timers_tab import TimersTab
 from .tts_player import QtTtsPlayer
@@ -62,6 +62,31 @@ UPDATE_CHECK_DELAY_S = 5  # deja terminar el arranque antes de consultar GitHub
 FIRST_RUN_SETTINGS_DELAY_MS = 2500  # primera vez: Configuración se abre cuando la ventana ya está lista
 FOOTER_TEXT = "Producciones Alpeka/LonyArts"
 FOOTER_H = 22
+MIN_WIDTH, MIN_HEIGHT = 800, 560  # tamaño mínimo de la ventana (la interfaz se adapta hasta ahí)
+
+
+class ElidedTitle(QLabel):
+    """Título de la cabecera: se recorta con «…» según el ancho que le deje la cabecera."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.setObjectName("crumbPage")
+        self.setStyleSheet("font-size: 14px;")
+        self.setMinimumWidth(40)
+        self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        self._full = ""
+
+    def set_full(self, text: str) -> None:
+        self._full = text
+        self.setToolTip(text)
+        self._elide()
+
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt)
+        super().resizeEvent(event)
+        self._elide()
+
+    def _elide(self) -> None:
+        self.setText(self.fontMetrics().elidedText(self._full, Qt.ElideRight, max(20, self.width())))
 
 
 class MainWindow(QMainWindow):
@@ -80,7 +105,7 @@ class MainWindow(QMainWindow):
 
         self.setWindowTitle(f"{APP_NAME} {__version__}")
         self.resize(1440, 900)
-        self.setMinimumSize(1100, 680)
+        self.setMinimumSize(MIN_WIDTH, MIN_HEIGHT)
         self._frameless = FramelessHelper(self, self._is_caption)
 
         # ------------------------------------------------------------ páginas
@@ -112,7 +137,8 @@ class MainWindow(QMainWindow):
 
         # acciones de la cabecera del chat
         self._chat_filter = SearchBox("Filtrar mensajes o usuarios…")
-        self._chat_filter.setFixedWidth(300)
+        self._chat_filter.setMinimumWidth(130)
+        self._chat_filter.setMaximumWidth(300)
         self._chat_filter.textChanged.connect(self.chat.set_filter)
         clear_chat = icon_button("trash-2", "Limpiar el chat de la app", self.chat.clear, t.TEXT_2, 16, "iconBox")
         chat_actions = QWidget()
@@ -137,18 +163,20 @@ class MainWindow(QMainWindow):
 
         # ----------------------------------------------------------- cabecera
         self._crumb_icon = QLabel()
-        self._crumb_page = label("", "crumbPage", size=14)
-        crumb = hbox(label("AlpekaBot", "crumbRoot", size=14), label("/", color=t.TEXT_4, size=14),
-                     self._crumb_icon, self._crumb_page, spacing=10)
+        self._crumb_page = ElidedTitle()
+        self._crumb_root = label("AlpekaBot", "crumbRoot", size=14)
+        self._crumb_sep = label("/", color=t.TEXT_4, size=14)
+        crumb = hbox(self._crumb_root, self._crumb_sep, self._crumb_icon, self._crumb_page, spacing=10)
         self._actions_slot = hbox(spacing=0)
-        self._crumb_page.setMinimumWidth(80)  # puede encogerse si las acciones de la página no caben
-        self._crumb_page.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+        crumb.setStretchFactor(self._crumb_page, 1)  # el título se recorta con «…» si las acciones no caben
         self._win_buttons = WindowButtons(self)
         sep = QFrame()
         sep.setFixedSize(1, 26)
         sep.setStyleSheet(f"background: {t.BORDER};")
-        self._header = frame("header", hbox(crumb, None, self._actions_slot, 12,
-                                            sep, 6, self._win_buttons, spacing=10, margins=(24, 0, 10, 0)))
+        header_lay = hbox(crumb, self._actions_slot, 12, sep, 6, self._win_buttons,
+                          spacing=10, margins=(24, 0, 10, 0))
+        header_lay.setStretchFactor(crumb, 1)
+        self._header = frame("header", header_lay)
         self._header.setFixedHeight(HEADER_H)
 
         # ------------------------------------------------- lateral e inferior
@@ -241,6 +269,28 @@ class MainWindow(QMainWindow):
     def resizeEvent(self, event) -> None:  # noqa: N802 (Qt)
         super().resizeEvent(event)
         self._fit_to_screen()
+        self._adapt_to_width()
+
+    def _adapt_to_width(self) -> None:
+        """Ventana estrecha: barra lateral de solo iconos y cabecera sin la ruta «AlpekaBot /»."""
+        narrow = self.width() < COMPACT_BELOW
+        if narrow == self.sidebar.compact:
+            return
+        # un solo repintado al cambiar de modo: sin esto se ven los pasos intermedios (parpadeo)
+        self.setUpdatesEnabled(False)
+        try:
+            self._apply_compact(narrow)
+        finally:
+            self.setUpdatesEnabled(True)
+
+    def _apply_compact(self, narrow: bool) -> None:
+        self.sidebar.set_compact(narrow)
+        self._crumb_root.setVisible(not narrow)
+        self._crumb_sep.setVisible(not narrow)
+        for page, *_rest in self._pages.values():
+            adapt = getattr(page, "set_compact", None)
+            if adapt is not None:
+                adapt(narrow)
 
     def _fit_to_screen(self) -> None:
         """Maximizada, Windows saca la ventana ~8 px por cada lado de la pantalla: la interfaz
@@ -272,7 +322,7 @@ class MainWindow(QMainWindow):
         page, title, icon, actions = self._pages[key]
         self._stack.setCurrentWidget(page)
         self._crumb_icon.setPixmap(t.pixmap(icon, t.ACCENT_SOFT, 17))
-        self._crumb_page.setText(title)
+        self._crumb_page.set_full(title)
         while self._actions_slot.count():
             item = self._actions_slot.takeAt(0)
             if item.widget() is not None:
