@@ -34,6 +34,7 @@ log = logging.getLogger(__name__)
 
 BOT_NAME = "AlpekaBOT"
 DEFAULT_TIMEOUT_S = 600
+MAX_HISTORY = 5000  # filas que se guardan en mod_actions; las más viejas se borran
 BAN_STEP = -1  # valor de un paso del escalado que significa "ban permanente"
 
 REASON_LINK = "no se permiten enlaces"
@@ -288,6 +289,7 @@ class ModerationRepository:
                 (created, a.platform.value, a.user_id, a.user_name, a.action, int(a.duration_s),
                  a.reason[:200], a.source, a.moderator, a.message[:500]),
             )
+            self._db.conn.execute("DELETE FROM mod_actions WHERE id <= ?", (cur.lastrowid - MAX_HISTORY,))
         self._bus.mod_actions_changed.emit()
         return replace(a, id=cur.lastrowid, created_at=created)
 
@@ -323,6 +325,7 @@ class ModerationService:
 
     MAX_CHATTERS = 5000
     MAX_BLOCKED = 500
+    BURST_S = 3  # mensajes seguidos del mismo usuario en menos de esto cuentan como una infracción
 
     def __init__(
         self,
@@ -367,8 +370,8 @@ class ModerationService:
         reason = self.check(msg)
         if reason:
             self._blocked.append((msg.platform, msg.message_id))
-            count, step = self._add_strike(msg.platform, msg.user_id)
-            self._spawn(self._punish(msg, reason, count, step))
+            count, step, repeat = self._add_strike(msg.platform, msg.user_id)
+            self._spawn(self._punish(msg, reason, count, step, announce=not repeat))
 
     def _remember(self, msg: ChatMessage) -> None:
         key = (msg.platform, msg.user_login)
@@ -393,17 +396,29 @@ class ModerationService:
         return None
 
     # ---------------------------------------------------------- strikes
-    def _add_strike(self, platform: Platform, user_id: str) -> tuple[int, int]:
-        """Suma una infracción. Devuelve (número de infracción, paso del escalado)."""
+    def _add_strike(self, platform: Platform, user_id: str) -> tuple[int, int, bool]:
+        """Suma una infracción. Devuelve (número, paso del escalado, ¿es repetición del mismo incidente?).
+
+        Mensajes seguidos en menos de ``BURST_S`` s son UN incidente: se borran, pero no escalan ni avisan.
+        """
         now = self._clock()
         key = (platform, user_id)
         count, last = self._strikes.get(key, (0, now))
         if now - last > self.config.strike_reset_min * 60:
             count = 0
+        elif count and now - last < self.BURST_S:
+            return count, 0, True
+        self._forget_expired()
         count += 1
         self._strikes[key] = (count, now)
         steps = self.steps
-        return count, steps[min(count, len(steps)) - 1]
+        return count, steps[min(count, len(steps)) - 1], False
+
+    def _forget_expired(self) -> None:
+        """Quita infracciones y permisos vencidos (si no, los diccionarios solo crecerían)."""
+        now, reset = self._clock(), self.config.strike_reset_min * 60
+        self._strikes = {k: v for k, v in self._strikes.items() if now - v[1] <= reset}
+        self._permits = {k: v for k, v in self._permits.items() if v > now}
 
     def strikes_of(self, platform: Platform, user_id: str) -> int:
         entry = self._strikes.get((platform, user_id))
@@ -411,7 +426,7 @@ class ModerationService:
             return 0
         return entry[0]
 
-    async def _punish(self, msg: ChatMessage, reason: str, count: int, step: int) -> None:
+    async def _punish(self, msg: ChatMessage, reason: str, count: int, step: int, announce: bool = True) -> None:
         client = self._bot.platforms[msg.platform]
         deleted = sanctioned = False
         try:
@@ -437,7 +452,7 @@ class ModerationService:
             msg.platform, msg.user_id, msg.user_name, action, duration, reason,
             source="auto", moderator=BOT_NAME, message=msg.text,
         ))
-        if self.config.announce:
+        if self.config.announce and announce:
             if action == "timeout":
                 text = f"@{msg.user_name} {reason}: timeout de {format_duration(duration)}."
             elif action == "ban":

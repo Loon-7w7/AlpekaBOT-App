@@ -107,6 +107,7 @@ def feed(bot, svc, *messages):
     async def go():
         for m in messages:
             bot.bus.chat_message.emit(m)
+            svc._clock.advance(svc.BURST_S + 1)  # mensajes seguidos en <BURST_S s cuentan como un incidente
         await svc.wait_idle()
     run(go())
 
@@ -357,3 +358,14 @@ def test_kick_timeout_en_minutos(monkeypatch):
     assert [a[2] for a in calls] == [1, 1, 2, 10_080]
     run(kc.ban_user("7"))
     assert calls[-1] == ("42", "7", None, "")
+
+
+def test_rafaga_cuenta_como_una_infraccion(bot, svc, client):
+    async def go():
+        for _ in range(3):  # tres líneas pegadas de golpe: sin avanzar el reloj
+            bot.bus.chat_message.emit(chat("malo.com"))
+        await svc.wait_idle()
+    run(go())
+    assert kinds(client) == ["delete"] * 3  # se borran todas, pero solo la primera sanciona
+    assert svc.strikes_of(Platform.TWITCH, "u1") == 1
+    assert len([m for m in bot.sent if "aviso" in m[1]]) == 1

@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ..core.util import spawn
 from ..config import OverlayConfig
 from ..features.overlay import ANIMATIONS, LIMITS
 from . import theme as t
@@ -114,7 +115,7 @@ class OverlayDialog(ModalDialog):
     # ------------------------------------------------------------ columna izquierda
     def _build_left(self):
         self.enabled = Toggle(self.cfg.enabled)
-        self.enabled.toggled.connect(lambda on: asyncio.ensure_future(self._restart(on, None)))
+        self.enabled.toggled.connect(lambda on: spawn(self._restart(on, None)))
         self._status = label("", size=12, mono=True, wrap=True)
 
         self.preview = QWebEngineView()
@@ -138,7 +139,7 @@ class OverlayDialog(ModalDialog):
         self.port.setRange(*LIMITS["port"])
         self.port.setValue(self.cfg.port)
         self.port.setFixedWidth(100)
-        apply_port = button("Cambiar puerto", slot=lambda: asyncio.ensure_future(
+        apply_port = button("Cambiar puerto", slot=lambda: spawn(
             self._restart(self.cfg.enabled, self.port.value())))
 
         return vbox(

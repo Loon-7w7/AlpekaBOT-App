@@ -35,6 +35,7 @@ WEBHOOK_PATH = "/kick/webhook"
 MAX_AGE_S = 600
 MAX_BODY = 256 * 1024
 DEDUP_SIZE = 2000
+RELOAD_MIN_INTERVAL_S = 60  # tras cargar la clave, no se vuelve a pedir antes de este tiempo
 
 EventHandler = Callable[[str, int, dict], None]
 
@@ -60,19 +61,29 @@ def signature_ok(key: rsa.RSAPublicKey, message_id: str, timestamp: str, body: b
 
 
 class SignatureVerifier:
-    def __init__(self, fetch_pem: Callable[[], Awaitable[str]]) -> None:
+    def __init__(self, fetch_pem: Callable[[], Awaitable[str]], clock: Callable[[], float] = time.monotonic) -> None:
         self._fetch_pem = fetch_pem
+        self._clock = clock
         self._key: rsa.RSAPublicKey | None = None
+        self._loaded_at = float("-inf")
 
     async def load(self) -> None:
         self._key = _load_key(await self._fetch_pem())
+        self._loaded_at = self._clock()
 
     async def verify(self, message_id: str, timestamp: str, body: bytes, signature_b64: str) -> bool:
-        if self._key is None:
-            await self.load()
+        try:
+            if self._key is None:
+                await self.load()
+        except Exception:
+            log.warning("No se pudo cargar la clave pública de Kick", exc_info=True)
+            return False
         if signature_ok(self._key, message_id, timestamp, body, signature_b64):
             return True
-        # ¿Kick rotó la clave? Se recarga UNA vez y se reintenta.
+        # ¿Kick rotó la clave? Se recarga y se reintenta, pero como mucho una vez por minuto:
+        # con la URL pública de ngrok, cada firma falsa podría provocar una llamada a Kick.
+        if self._clock() - self._loaded_at < RELOAD_MIN_INTERVAL_S:
+            return False
         try:
             await self.load()
         except Exception:

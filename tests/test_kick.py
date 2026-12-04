@@ -91,9 +91,15 @@ def test_verificador_recarga_la_clave_si_kick_la_rota():
         calls.append(1)
         return pems[min(len(calls) - 1, 1)]
 
-    v = SignatureVerifier(fetch)
+    now = [0.0]
+    v = SignatureVerifier(fetch, clock=lambda: now[0])
+    run(v.load())
     ts, body = now_rfc3339(), b"{}"
-    assert run(v.verify("x", ts, body, sign(priv_b, "x", ts, body)))  # firmado con la nueva
+    bad = sign(priv_b, "x", ts, body)
+    assert not run(v.verify("x", ts, body, bad))  # recién cargada: no se vuelve a pedir la clave
+    assert len(calls) == 1
+    now[0] = 61  # pasado el minuto, sí se recarga
+    assert run(v.verify("x", ts, body, bad))  # firmado con la nueva
     assert len(calls) == 2
 
 

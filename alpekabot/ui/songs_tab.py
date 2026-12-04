@@ -25,10 +25,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ..core.util import spawn
 from .. import credentials
 from ..core.models import Permission, Platform
 from ..features.songs import BLACKLIST_KINDS, Song, SongService, SongStatus
-from ..features.youtube import API_KEY_SECRET, YouTubeError, format_duration
+from ..features.youtube import API_KEY_SECRET, YouTubeError, format_clock
 from . import theme as t
 from .commands_tab import ElidedLabel
 from .widgets import (
@@ -235,7 +236,7 @@ class QueueRow(QFrame):
         self.setObjectName("row")
         title = ElidedLabel(song.title)
         title.setStyleSheet("font-size: 14px; font-weight: 600;")
-        title_row = hbox(title, label(format_duration(song.duration_s), color=t.TEXT_3, size=11, mono=True),
+        title_row = hbox(title, label(format_clock(song.duration_s), color=t.TEXT_3, size=11, mono=True),
                          spacing=8)
         title_row.setStretchFactor(title, 1)
         meta = hbox(label(f"Pedida por: <b style='color:{t.TEXT}'>{song.requested_by}</b>", color=t.TEXT_3,
@@ -273,7 +274,7 @@ class BackupRow(QFrame):
             self.setStyleSheet(f"QFrame#row {{ border-color: {t.ACCENT}; background: {t.BG_800}; }}")
         title = ElidedLabel(song.title)
         title.setStyleSheet("font-size: 14px; font-weight: 600;")
-        title_row = hbox(title, label(format_duration(song.duration_s), color=t.TEXT_3, size=11, mono=True),
+        title_row = hbox(title, label(format_clock(song.duration_s), color=t.TEXT_3, size=11, mono=True),
                          spacing=8)
         title_row.setStretchFactor(title, 1)
         meta = hbox(label(song.channel or "YouTube", color=t.TEXT_3, size=11, mono=True), spacing=8)
@@ -712,7 +713,7 @@ class SongsTab(QWidget):
     def _add_backup(self) -> None:
         text = self._backup_input.text().strip()
         if text:
-            asyncio.ensure_future(self._do_add_backup(text))
+            spawn(self._do_add_backup(text))
 
     async def _do_add_backup(self, text: str) -> None:
         self._backup_msg.setText(f"<span style='color:{t.TEXT_3}'>Buscando…</span>")
@@ -735,7 +736,7 @@ class SongsTab(QWidget):
         self._bl_msg.clear()
 
     def _submit_request(self, text: str) -> None:
-        asyncio.ensure_future(self._do_request(text))
+        spawn(self._do_request(text))
 
     async def _do_request(self, text: str) -> None:
         bar = self._request_bar
@@ -836,8 +837,8 @@ class SongsTab(QWidget):
                 if s.platform in _SOURCE:
                     self._src_pill.set(*_SOURCE[s.platform])
                     self._src_pill.show()
-            self._channel.setText(f"{s.channel} · {format_duration(s.duration_s)}" if s.channel
-                                  else format_duration(s.duration_s))
+            self._channel.setText(f"{s.channel} · {format_clock(s.duration_s)}" if s.channel
+                                  else format_clock(s.duration_s))
         self._play.setIcon(t.icon("pause" if s is not None and not st.paused else "play", "#ffffff", 20))
         self._prev.setEnabled(st.has_previous)
         self._shuffle.setIcon(t.icon("shuffle", t.ACCENT if st.shuffle else t.TEXT_2, 18))

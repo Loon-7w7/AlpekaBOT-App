@@ -38,6 +38,7 @@ from PySide6.QtWebEngineCore import (
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import QApplication, QStackedWidget
 
+from ..core.util import same_token
 from ..paths import DATA_DIR
 from . import adblock
 
@@ -302,7 +303,7 @@ class WebPlayer(QObject):
             self._runner = None
 
     def _authorized(self, request: web.Request) -> bool:
-        return secrets.compare_digest(request.query.get("t", ""), self._token)
+        return same_token(request.query.get("t", ""), self._token)
 
     async def _page(self, request: web.Request) -> web.Response:
         if not self._authorized(request):

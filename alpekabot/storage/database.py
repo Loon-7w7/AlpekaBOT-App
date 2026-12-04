@@ -155,9 +155,9 @@ class Database:
         version = self.conn.execute("PRAGMA user_version").fetchone()[0]
         for target in range(version, len(_MIGRATIONS)):
             log.info("Migrando base de datos a v%d", target + 1)
-            with self.conn:
-                self.conn.executescript(_MIGRATIONS[target])
-                self.conn.execute(f"PRAGMA user_version = {target + 1}")
+            # executescript confirma lo pendiente y no abre transacción: el BEGIN/COMMIT explícito hace
+            # que el script y el número de versión se apliquen juntos o no se apliquen.
+            self.conn.executescript(f"BEGIN;{_MIGRATIONS[target]}PRAGMA user_version = {target + 1};COMMIT;")
 
     def close(self) -> None:
         self.conn.close()

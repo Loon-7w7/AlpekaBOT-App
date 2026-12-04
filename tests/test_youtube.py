@@ -5,8 +5,8 @@ import pytest
 from aiohttp import web
 
 from alpekabot.features import youtube
-from alpekabot.features.youtube import (InnerTube, OfficialAPI, YouTubeClient, YouTubeError, format_duration,
-                                       parse_clock, parse_duration, parse_video_id)
+from alpekabot.features.youtube import (InnerTube, OfficialAPI, YouTubeClient, YouTubeError, format_clock,
+                                       parse_clock, parse_iso_duration, parse_video_id)
 
 VID = "dQw4w9WgXcQ"
 
@@ -35,12 +35,12 @@ def test_parse_video_id_rechaza(text):
 
 
 def test_duraciones():
-    assert parse_duration("PT3M33S") == 213
-    assert parse_duration("PT1H2M3S") == 3723
-    assert parse_duration("P1DT1S") == 86401
-    assert parse_duration("") == 0
-    assert format_duration(213) == "3:33"
-    assert format_duration(3723) == "1:02:03"
+    assert parse_iso_duration("PT3M33S") == 213
+    assert parse_iso_duration("PT1H2M3S") == 3723
+    assert parse_iso_duration("P1DT1S") == 86401
+    assert parse_iso_duration("") == 0
+    assert format_clock(213) == "3:33"
+    assert format_clock(3723) == "1:02:03"
 
 
 # ------------------------------------------- cliente contra un servidor falso

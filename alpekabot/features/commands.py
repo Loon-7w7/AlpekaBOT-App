@@ -10,6 +10,7 @@ import time
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Awaitable, Callable
 
+from ..core.util import spawn
 from ..core.event_bus import EventBus
 from ..core.models import (
     ALL_PLATFORMS,
@@ -353,7 +354,7 @@ class CommandService:
         if moderation is not None and moderation.is_blocked(msg):
             return  # el mensaje rompió un filtro: no se ejecuta
         if msg.text.startswith(PREFIX):
-            asyncio.ensure_future(self._safe_handle(msg))
+            spawn(self._safe_handle(msg))
 
     async def _safe_handle(self, msg: ChatMessage) -> None:
         try:

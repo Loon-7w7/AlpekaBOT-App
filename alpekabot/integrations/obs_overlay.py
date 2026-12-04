@@ -15,6 +15,7 @@ from pathlib import Path
 
 from aiohttp import WSMsgType, web
 
+from ..core.util import same_token, spawn
 from ..config import OverlayConfig
 from ..features import overlay as ov
 from ..features.songs import SongStatus
@@ -131,7 +132,7 @@ class OverlayServer:
         if ws.closed:
             self._clients.pop(ws, None)
             return
-        asyncio.ensure_future(self._send_async(ws, json.dumps(msg, ensure_ascii=False)))
+        spawn(self._send_async(ws, json.dumps(msg, ensure_ascii=False)))
 
     async def _send_async(self, ws: web.WebSocketResponse, text: str) -> None:
         try:
@@ -141,7 +142,7 @@ class OverlayServer:
 
     # ------------------------------------------------------------- rutas
     def _authorized(self, request: web.Request) -> bool:
-        return secrets.compare_digest(request.query.get("t", ""), self.token)
+        return same_token(request.query.get("t", ""), self.token)
 
     async def _page(self, request: web.Request) -> web.Response:
         if not self._authorized(request):

@@ -24,13 +24,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ..core.util import spawn
 from .. import APP_NAME, __version__
 from ..bot import AlpekaBot
 from ..core.models import AccountRole, ChatMessage, ConnectionState, Platform, StreamInfo
 from ..features.moderation import Chatter, ModAction, format_duration
 from ..features.songs import SongQueued, SongStatus
 from ..features.updater import UpdateError, UpdateInfo
-from ..features.youtube import format_duration as song_duration
+from ..features.youtube import format_clock as song_duration
 from ..integrations.vtube_studio import VTSState, VTSStatus
 from ..paths import IS_FROZEN
 from ..platforms.base import PlatformError
@@ -336,10 +337,10 @@ class MainWindow(QMainWindow):
     # --------------------------------------------------------------- arranque
     def on_startup(self) -> None:
         self.bot.start()
-        asyncio.ensure_future(self._start_player())
-        asyncio.ensure_future(self.bot.start_overlay())
+        spawn(self._start_player())
+        spawn(self.bot.start_overlay())
         if IS_FROZEN:  # desde el código fuente se actualiza con git
-            asyncio.ensure_future(self._auto_check_updates())
+            spawn(self._auto_check_updates())
         cfg = self.bot.config.twitch
         if not any(c.is_configured for c in self.bot.platforms.values()):
             self.chat.add_system("Bienvenido a AlpekaBOT. Configura Twitch o Kick en «Configuración» para empezar.")
@@ -347,7 +348,7 @@ class MainWindow(QMainWindow):
             # si no, Windows la trae al frente después y la Configuración queda detrás.
             QTimer.singleShot(FIRST_RUN_SETTINGS_DELAY_MS, self._open_first_run_settings)
         elif cfg.auto_connect:
-            asyncio.ensure_future(self._connect())
+            spawn(self._connect())
         else:
             self.chat.add_system("Pulsa el botón de apagado (abajo a la izquierda) para conectar al chat.")
 
@@ -428,7 +429,7 @@ class MainWindow(QMainWindow):
         self._update_actions()
 
     def _on_send(self, platform: Platform | None, text: str) -> None:
-        asyncio.ensure_future(self._send(platform, text))
+        spawn(self._send(platform, text))
 
     async def _send(self, platform: Platform | None, text: str) -> None:
         targets = [platform] if platform else [p for p, c in self.bot.platforms.items() if c.is_connected]
@@ -471,7 +472,7 @@ class MainWindow(QMainWindow):
             reason, ok = QInputDialog.getText(self, "Banear" if action == "ban" else "Timeout", prompt)
             if not ok:
                 return
-        asyncio.ensure_future(self._moderate(action, msg, seconds, reason.strip()))
+        spawn(self._moderate(action, msg, seconds, reason.strip()))
 
     async def _moderate(self, action: str, msg: ChatMessage, seconds: int, reason: str) -> None:
         mod = self.bot.moderation
@@ -537,7 +538,7 @@ class MainWindow(QMainWindow):
         if state is ConnectionState.CONNECTED:
             self.chat.add_system(f"{platform.label}: conectado ({detail})", "ok")
             self._refresh_accounts()
-            asyncio.ensure_future(self._update_avatar(platform))
+            spawn(self._update_avatar(platform))
         elif state is ConnectionState.DISCONNECTED:
             self.chat.add_system(f"{platform.label}: desconectado")
         elif state is ConnectionState.ERROR:
@@ -605,7 +606,7 @@ class MainWindow(QMainWindow):
         self.bot.set_profile_platform(platform)
         self._refresh_accounts()
         if self.bot.cached_avatar(platform) is None:
-            asyncio.ensure_future(self._update_avatar(platform))
+            spawn(self._update_avatar(platform))
 
     def _show_cached_avatar(self) -> None:
         platform = self._owner_platform()
@@ -639,7 +640,7 @@ class MainWindow(QMainWindow):
             self._closing = True
             self.setEnabled(False)
             self._progress.stop()
-            asyncio.ensure_future(self._shutdown())
+            spawn(self._shutdown())
 
     async def _shutdown(self) -> None:
         try:

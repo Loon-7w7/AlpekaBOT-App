@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ..core.util import spawn
 from ..core.models import EventKind, Platform, Reward
 from ..features.reactions import (
     EXPRESSION,
@@ -239,7 +240,7 @@ class VTubeTab(QWidget):
         self.notice.hide()
 
     def _on_connection_changed(self, *_) -> None:
-        asyncio.ensure_future(self._apply_connection())
+        spawn(self._apply_connection())
 
     async def _apply_connection(self) -> None:
         """Aplica el interruptor y el puerto. Si cambian mientras tanto, vuelve a aplicarlos."""
@@ -257,7 +258,7 @@ class VTubeTab(QWidget):
             self._applying = False
 
     def _on_authorize(self) -> None:
-        asyncio.ensure_future(self._authorize())
+        spawn(self._authorize())
 
     async def _authorize(self) -> None:
         self.auth_button.setEnabled(False)

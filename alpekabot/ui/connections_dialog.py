@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 
+from ..core.util import spawn
 from ..bot import AlpekaBot
 from ..core.models import ConnectionState, Platform
 from . import theme as t
@@ -53,7 +54,7 @@ class ConnectionsDialog(ModalDialog):
 
     def toggle(self, platform: Platform) -> None:
         if not self._rows[platform].busy:
-            asyncio.ensure_future(self._toggle(platform))
+            spawn(self._toggle(platform))
 
     async def _toggle(self, platform: Platform) -> None:
         row = self._rows[platform]

@@ -87,7 +87,7 @@ def parse_video_id(text: str) -> str | None:
     return candidate if candidate and _ID_RE.match(candidate) else None
 
 
-def parse_duration(iso: str) -> int:
+def parse_iso_duration(iso: str) -> int:
     """'PT1H2M3S' -> 3723 segundos. Desconocida -> 0."""
     m = _DURATION_RE.match(iso or "")
     if not m:
@@ -96,7 +96,7 @@ def parse_duration(iso: str) -> int:
     return ((d * 24 + h) * 60 + mi) * 60 + s
 
 
-def format_duration(seconds: int) -> str:
+def format_clock(seconds: int) -> str:
     h, rem = divmod(max(0, seconds), 3600)
     m, s = divmod(rem, 60)
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
@@ -281,7 +281,7 @@ class OfficialAPI:
                 title=sn.get("title", ""),
                 channel=sn.get("channelTitle", ""),
                 channel_id=sn.get("channelId", ""),
-                duration_s=parse_duration(cd.get("duration", "")),
+                duration_s=parse_iso_duration(cd.get("duration", "")),
                 embeddable=bool(st.get("embeddable", True)),
                 is_live=sn.get("liveBroadcastContent", "none") != "none",
             ))

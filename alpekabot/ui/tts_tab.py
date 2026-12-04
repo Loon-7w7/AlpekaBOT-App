@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ..core.util import spawn
 from ..core.models import Permission, Platform
 from ..features.reactions import RewardLink
 from ..features.tts import (
@@ -315,7 +316,7 @@ class TtsTab(QWidget, RewardHost):
             picker.combo.currentIndexChanged.connect(lambda _i, pk=picker: self._save_reward(pk))
             self.pickers[p] = picker
         reload_rewards = icon_button("repeat", "Volver a cargar los premios",
-                                     lambda: asyncio.ensure_future(self.load_rewards()), t.TEXT_2, 16, "iconBox")
+                                     lambda: spawn(self.load_rewards()), t.TEXT_2, 16, "iconBox")
         hint_row = hbox(self._reward_hint, reload_rewards, spacing=8)
         hint_row.setStretchFactor(self._reward_hint, 1)
         box.setLayout(vbox(_field("Premio que activa el TTS:"), *self.pickers.values(), hint_row,
@@ -342,7 +343,7 @@ class TtsTab(QWidget, RewardHost):
         else:
             self._mode_msg.setText("")
             if mode == MODE_REWARD and on and not self._rewards_loaded:
-                asyncio.ensure_future(self.load_rewards())
+                spawn(self.load_rewards())
         self._sync_mode()
 
     def _sync_mode(self) -> None:
@@ -486,10 +487,10 @@ class TtsTab(QWidget, RewardHost):
     def showEvent(self, event) -> None:  # noqa: N802 (Qt)
         super().showEvent(event)
         if self.svc.has_mode(MODE_REWARD) and not self._rewards_loaded:
-            asyncio.ensure_future(self.load_rewards())
+            spawn(self.load_rewards())
         if not self._voices_loaded:  # la lista se pide a internet: solo al abrir la página
             self._voices_loaded = True
-            asyncio.ensure_future(self._load_voices())
+            spawn(self._load_voices())
 
     async def _load_voices(self) -> None:
         try:

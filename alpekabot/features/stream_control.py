@@ -30,6 +30,7 @@ TITLE_COMMAND = "title"
 GAME_COMMAND = "game"
 CLIP_COMMAND = "clip"
 CLIP_COOLDOWN_S = 30  # entre clips (global, para todos)
+CLIP_PERMISSION = Permission.SUBSCRIBER  # los clips salen en el canal del streamer: no los crea cualquiera
 CHANGE_PERMISSION = Permission.MODERATOR
 SEARCH_LIMIT = 10
 REFRESH_TIMEOUT_S = 5  # máximo para volver a consultar si una plataforma está en directo
@@ -134,7 +135,7 @@ class StreamControl:
         # Permiso «Todos»: cualquiera puede VER; el permiso para cambiar se mira dentro
         commands.register(TITLE_COMMAND, self._cmd_title)
         commands.register(GAME_COMMAND, self._cmd_game)
-        commands.register(CLIP_COMMAND, self._cmd_clip)
+        commands.register(CLIP_COMMAND, self._cmd_clip, CLIP_PERMISSION)
 
     async def _cmd_clip(self, msg: ChatMessage, _args: list[str]) -> str | None:
         """Clip del directo de la plataforma donde se escribe; solo en directo. Cooldown global."""

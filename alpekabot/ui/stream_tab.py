@@ -13,6 +13,7 @@ import logging
 from PySide6.QtCore import QStringListModel, Qt, QTimer
 from PySide6.QtWidgets import QBoxLayout, QCompleter, QFrame, QLabel, QLineEdit, QWidget
 
+from ..core.util import spawn
 from ..core.models import ConnectionState, Platform, StreamInfo
 from ..features.stream_control import category_text
 from ..platforms.base import PlatformError
@@ -241,13 +242,13 @@ class StreamTab(QWidget):
         text = self._title_edit.text()
         targets = self._check(text, "un título")
         if targets:
-            asyncio.ensure_future(self.apply_title(text, targets))
+            spawn(self.apply_title(text, targets))
 
     def _on_apply_game(self) -> None:
         text = self._game_edit.text()
         targets = self._check(text, "una categoría")
         if targets:
-            asyncio.ensure_future(self.apply_category(text, targets))
+            spawn(self.apply_category(text, targets))
 
     async def apply_title(self, text: str, targets: list[Platform]) -> None:
         results = await self._busy_while(self._bot.stream.set_title(text, targets))

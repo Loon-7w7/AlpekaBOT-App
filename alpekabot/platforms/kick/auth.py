@@ -20,6 +20,7 @@ from urllib.parse import urlencode, urlparse
 import aiohttp
 from aiohttp import web
 
+from ...core.util import same_token
 from ... import credentials
 from ...core.models import AccountInfo, AccountRole, Platform
 from ..base import PlatformError, open_in_browser
@@ -163,7 +164,7 @@ async def wait_for_code(redirect_url: str, state: str, timeout: float = AUTH_TIM
 
     async def callback(request: web.Request) -> web.Response:
         q = request.query
-        if not secrets.compare_digest(q.get("state", ""), state):
+        if not same_token(q.get("state", ""), state):
             return web.Response(text="state no válido", status=400)
         if "error" in q and not result.done():
             result.set_exception(PlatformError(f"Kick canceló el inicio de sesión ({q.get('error')})."))

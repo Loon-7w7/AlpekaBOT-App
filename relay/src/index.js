@@ -27,6 +27,7 @@ const KICK_HEADERS = [
   "kick-event-subscription-id",
 ];
 const MAX_BODY = 256 * 1024;
+const MAX_AGE_MS = 10 * 60 * 1000; // igual que la app (webhook.py: MAX_AGE_S)
 const TOKEN_FIELDS = ["grant_type", "code", "code_verifier", "redirect_uri", "refresh_token"];
 
 function json(data, status = 200) {
@@ -111,6 +112,13 @@ async function webhook(request, env) {
   for (const name of KICK_HEADERS) {
     const value = request.headers.get(name);
     if (value !== null) headers[name] = value;
+  }
+  // Otro filtro barato: sin firma, id y marca de tiempo reciente no es un webhook de Kick.
+  // (La firma RSA la verifica la app; así los POST falsos no despiertan al Durable Object.)
+  const sentAt = Date.parse(headers["kick-event-message-timestamp"] || "");
+  if (!headers["kick-event-signature"] || !headers["kick-event-message-id"]
+      || !Number.isFinite(sentAt) || Math.abs(Date.now() - sentAt) > MAX_AGE_MS) {
+    return new Response("no es un webhook de Kick", { status: 400 });
   }
   const listeners = await channelStub(env, b.user_id).broadcast(
     JSON.stringify({ type: "event", headers, body }),

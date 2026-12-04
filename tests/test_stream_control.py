@@ -353,6 +353,7 @@ def test_pagina_directo_sin_conexion_desactiva(env):
 
 
 # -------------------------------------------------------------------- !clip
+SUB = ("subscriber",)  # !clip pide al menos suscriptor
 def _clip_env(env, clock):
     bot, service = env
     bot.stream._clock = clock
@@ -371,10 +372,10 @@ def test_clip_en_directo_con_cooldown(env):
     from conftest import FakeClock
     clock = FakeClock()
     bot, service, tw = _clip_env(env, clock)
-    assert handle(service, "!clip") == "@pepe Clip creado: https://clips.twitch.tv/Abc"
-    assert handle(service, "!clip") is None  # cooldown global de 30 s
+    assert handle(service, "!clip", badges=SUB) == "@pepe Clip creado: https://clips.twitch.tv/Abc"
+    assert handle(service, "!clip", badges=SUB) is None  # cooldown global de 30 s
     clock.advance(31)
-    assert handle(service, "!clip").startswith("@pepe Clip creado")
+    assert handle(service, "!clip", badges=SUB).startswith("@pepe Clip creado")
     assert len(tw.clips) == 2
 
 
@@ -382,6 +383,12 @@ def test_clip_fuera_de_directo_y_en_kick(env):
     from conftest import FakeClock
     bot, service, tw = _clip_env(env, FakeClock())
     tw.stream_info = StreamInfo(Platform.TWITCH, is_live=False)
-    assert handle(service, "!clip") == "@pepe No se pudo crear el clip: no está en directo"
+    assert handle(service, "!clip", badges=SUB) == "@pepe No se pudo crear el clip: no está en directo"
     assert tw.clips == []
-    assert "no permite crear clips" in handle(service, "!clip", platform=Platform.KICK)
+    assert "no permite crear clips" in handle(service, "!clip", badges=SUB, platform=Platform.KICK)
+
+
+def test_clip_no_lo_crea_un_viewer_sin_rango(env):
+    from conftest import FakeClock
+    bot, service, tw = _clip_env(env, FakeClock())
+    assert handle(service, "!clip") is None and tw.clips == []

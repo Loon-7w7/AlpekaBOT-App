@@ -13,11 +13,12 @@ from dataclasses import dataclass, replace
 import asyncio
 from typing import TYPE_CHECKING, Awaitable, Callable, Protocol
 
+from ..core.util import spawn
 from ..config import SongRequestConfig
 from ..core.event_bus import EventBus
 from ..core.models import ChatMessage, Permission, Platform
 from ..storage.database import Database, utc_now_iso
-from .youtube import VideoInfo, YouTubeClient, YouTubeError, format_duration, parse_video_id
+from .youtube import VideoInfo, YouTubeClient, YouTubeError, format_clock, parse_video_id
 
 if TYPE_CHECKING:
     from .commands import CommandService
@@ -60,7 +61,7 @@ class Song:
 
     @property
     def label(self) -> str:
-        return f"{self.title} ({format_duration(self.duration_s)})" if self.duration_s else self.title
+        return f"{self.title} ({format_clock(self.duration_s)})" if self.duration_s else self.title
 
 
 @dataclass(frozen=True)
@@ -357,7 +358,7 @@ class SongService:
             self._unplayable.add(song.video_id)
         if song.requested_by and song.platform and self._notify:
             text = f"@{song.requested_by} No se pudo reproducir «{song.title[:60]}»: {reason}. Se salta."
-            asyncio.ensure_future(self._safe_notify(song.platform, text))
+            spawn(self._safe_notify(song.platform, text))
         self._errors += 1
         if self._errors >= MAX_CONSECUTIVE_ERRORS:
             log.error("Demasiados errores seguidos del reproductor: se detiene la música")
@@ -643,7 +644,7 @@ class SongService:
             return "No se aceptan directos."
         max_s = self.config.max_duration_min * 60
         if not is_owner and max_s and info.duration_s > max_s:
-            return f"La canción dura {format_duration(info.duration_s)}; el máximo es {self.config.max_duration_min} min."
+            return f"La canción dura {format_clock(info.duration_s)}; el máximo es {self.config.max_duration_min} min."
         if self.repo.is_blacklisted(info):
             return "Esa canción no está permitida."
         if self.repo.queue_has_video(info.video_id):
