@@ -118,6 +118,12 @@ class AlpekaBot:
             is_managed=lambda p, reward_id: self.reactions.repo.is_managed(p, reward_id),
         )
         self.tts.register_commands(self._command_service)
+        if real_data:  # las cuentas propias (streamer y bot) entran solas en la lista negra del TTS, una vez
+            self.bus.account_changed.connect(self._seed_tts_blocklist)
+            for p in Platform:
+                for role in AccountRole:
+                    if f"{p.value}:{role.value}" not in config.tts.blocked_seeded:
+                        self._seed_tts_blocklist(p, role, self.account(p, role))
         self._save_config = save_config
         self.updater = Updater(beta=config.updates.beta)
 
@@ -183,6 +189,10 @@ class AlpekaBot:
             self.config.vtube.port = int(port)
         self._save_config()
         await self.vtube.restart()
+
+    def _seed_tts_blocklist(self, platform: Platform, role: AccountRole, info: AccountInfo | None) -> None:
+        if info is not None:
+            self.tts.seed_blocked(platform, role.value, info.login)
 
     def _tts_may_read(self, msg: ChatMessage) -> bool:
         """Modo «todo el chat»: ni lo que bloquean los filtros ni los mensajes del propio bot."""

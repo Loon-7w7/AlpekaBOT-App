@@ -819,3 +819,41 @@ def test_renombrar_conserva_el_comando_desactivado(h):
     h.svc.set_command("decir")
     assert not h.commands.is_enabled("decir") and h.commands.is_enabled("tts")
     assert h.run(msg("!decir hola")) is None
+
+
+# ------------------------------------------------------------ lista negra de usuarios
+def test_blocked_user_is_never_read_and_can_be_unblocked(h):
+    h.svc.block_user(Platform.TWITCH, "@Otro_Bot ")
+    h.run(msg("!tts hola", "Otro_Bot"))
+    assert h.svc.pending == []
+    h.run(msg("!tts hola", "pepe"))
+    assert len(h.svc.pending) == 1
+    h.svc.unblock_user(Platform.TWITCH, "otro_bot")
+    h.run(msg("!tts hola otra vez", "Otro_Bot", user_id="u2"))
+    assert len(h.svc.pending) == 2
+
+
+def test_blocklist_applies_to_the_whole_chat_mode_and_is_per_platform(bot, db):
+    h = Harness(bot, db, modes=["chat"])
+    h.svc.block_user(Platform.TWITCH, "nightbot")
+    bot.bus.chat_message.emit(msg("Bienvenidos", "Nightbot"))
+    bot.bus.chat_message.emit(msg("Bienvenidos", "Nightbot", platform=Platform.KICK))  # en Kick no está bloqueado
+    assert [i.platform for i in h.svc.pending] == [Platform.KICK]
+
+
+def test_blocking_removes_queued_messages_and_rejects_bad_names(h):
+    h.run(msg("!tts hola", "Spammer"))
+    h.svc.block_user(Platform.TWITCH, "spammer")
+    assert h.svc.pending == []
+    for bad in ("", "  @ ", "x" * 41):
+        with pytest.raises(ValueError):
+            h.svc.block_user(Platform.TWITCH, bad)
+
+
+def test_own_accounts_are_added_once_and_can_be_removed(h):
+    h.svc.seed_blocked(Platform.TWITCH, "bot", "AlpekaBOT")
+    h.svc.seed_blocked(Platform.TWITCH, "streamer", "Loon_VT")
+    assert h.svc.blocked_users() == [(Platform.TWITCH, "alpekabot"), (Platform.TWITCH, "loon_vt")]
+    h.svc.unblock_user(Platform.TWITCH, "loon_vt")
+    h.svc.seed_blocked(Platform.TWITCH, "streamer", "Loon_VT")  # ya se puso una vez: no vuelve
+    assert h.svc.blocked_users() == [(Platform.TWITCH, "alpekabot")]

@@ -44,6 +44,7 @@ SYNTH_TIMEOUT_S = 20
 MIN_RATE, MAX_RATE = -50, 50
 MIN_CHARS, MAX_CHARS = 10, 500
 MIN_QUEUE, MAX_QUEUE = 1, 50
+MAX_NAME_LEN = 40  # largo máximo de un nombre en la lista negra
 MAX_COOLDOWN_S = 3600
 MODE_COMMAND, MODE_CHAT, MODE_REWARD = "command", "chat", "reward"
 MODES = (MODE_COMMAND, MODE_REWARD, MODE_CHAT)
@@ -280,7 +281,7 @@ class TtsService:
         limits = {"rate": (MIN_RATE, MAX_RATE), "volume": (0, 100), "cooldown_s": (0, MAX_COOLDOWN_S),
                   "max_chars": (MIN_CHARS, MAX_CHARS), "max_queue": (MIN_QUEUE, MAX_QUEUE)}
         for key, value in changes.items():
-            if key in ("command", "modes") or not hasattr(self.config, key):
+            if key in ("command", "modes", "blocked_users", "blocked_seeded") or not hasattr(self.config, key):
                 raise ValueError(_("Unknown setting: {0}").format(key))
             if key in limits:
                 low, high = limits[key]
@@ -327,6 +328,59 @@ class TtsService:
             self._save_config()
             self.bus.tts_changed.emit()
 
+    # ------------------------------------------------- lista negra de usuarios
+    @staticmethod
+    def _block_key(platform: Platform, name: str) -> str:
+        return f"{platform.value}:{name.strip().lstrip('@').lower()}"
+
+    def blocked_users(self) -> list[tuple[Platform, str]]:
+        found = []
+        for entry in self.config.blocked_users:
+            platform_value, _sep, name = str(entry).partition(":")
+            platform = next((p for p in Platform if p.value == platform_value), None)
+            if platform is not None and name:
+                found.append((platform, name))
+        return found
+
+    def is_blocked(self, platform: Platform, *names: str) -> bool:
+        """``names``: el login y el nombre visible (basta que coincida uno)."""
+        return any(self._block_key(platform, n) in self.config.blocked_users for n in names if n)
+
+    def block_user(self, platform: Platform, name: str) -> None:
+        """Mete a un usuario en la lista negra y saca de la cola lo suyo. ``ValueError`` con mensaje para el usuario."""
+        key = self._block_key(platform, name)
+        short = key.partition(":")[2]
+        if not short:
+            raise ValueError(_("Type a user name."))
+        if len(short) > MAX_NAME_LEN:
+            raise ValueError(_("That name is too long."))
+        if key in self.config.blocked_users:
+            return
+        self.config.blocked_users.append(key)
+        self._save_config()
+        self._drop(lambda i: i.platform is platform and i.user_name.lower() == short)
+        self.bus.tts_changed.emit()
+
+    def unblock_user(self, platform: Platform, name: str) -> None:
+        key = self._block_key(platform, name)
+        if key in self.config.blocked_users:
+            self.config.blocked_users.remove(key)
+            self._save_config()
+            self.bus.tts_changed.emit()
+
+    def seed_blocked(self, platform: Platform, role: str, login: str) -> None:
+        """La primera vez que se conoce una cuenta propia (streamer o bot) entra en la lista negra.
+        Después es editable: si el usuario la quita no vuelve a ponerse."""
+        tag = f"{platform.value}:{role}"
+        if tag in self.config.blocked_seeded or not login:
+            return
+        self.config.blocked_seeded.append(tag)
+        key = self._block_key(platform, login)
+        if key not in self.config.blocked_users:
+            self.config.blocked_users.append(key)
+        self._save_config()
+        self.bus.tts_changed.emit()
+
     # --------------------------------------------------- cooldown por usuario
     def _cooling(self, platform: Platform | None, user_id: str) -> bool:
         last = self._last_used.get((platform, user_id))
@@ -344,7 +398,7 @@ class TtsService:
         cfg = self.config
         if not cfg.enabled or not self.has_mode(MODE_COMMAND):
             return None
-        if self._cooling(msg.platform, msg.user_id):
+        if self.is_blocked(msg.platform, msg.user_login, msg.user_name) or self._cooling(msg.platform, msg.user_id):
             return None
         at = f"@{msg.user_name}"
         raw = " ".join(args)
@@ -362,6 +416,8 @@ class TtsService:
         cfg = self.config
         if not cfg.enabled or not self.has_mode(MODE_CHAT) or msg.text.lstrip().startswith(PREFIX):
             return
+        if self.is_blocked(msg.platform, msg.user_login, msg.user_name):
+            return  # lista negra (otros bots, sus propias cuentas…)
         if not self._may_read(msg) or self._cooling(msg.platform, msg.user_id):
             return  # bloqueado por un filtro, del propio bot o en cooldown
         raw = remove_emotes(msg.text, msg.emotes) if cfg.skip_emotes else msg.text
@@ -383,6 +439,7 @@ class TtsService:
         text = clean_text(remove_emotes(ev.user_input) if cfg.skip_emotes else ev.user_input, cfg.max_chars)
         reason = (_("text to voice is off") if not cfg.enabled
                   else _("reward mode is off") if not self.has_mode(MODE_REWARD)
+                  else _("the user is in the blocked list") if self.is_blocked(ev.platform, ev.user_name)
                   else _("the message has nothing readable") if not text
                   else _("too many redeems are waiting")
                   if self._count(MODE_REWARD) >= cfg.max_queue * REWARD_QUEUE_FACTOR else "")

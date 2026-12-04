@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AlpekaBOT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 11:52-0600\n"
+"POT-Creation-Date: 2026-12-04 12:12-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -35,16 +35,16 @@ msgstr "Construyendo la interfaz…"
 msgid "Ready"
 msgstr "Listo"
 
-#: alpekabot/bot.py:230
+#: alpekabot/bot.py:240
 msgid "Set up Twitch or Kick in Settings to start."
 msgstr "Configura Twitch o Kick en Configuración para empezar."
 
-#: alpekabot/bot.py:248
+#: alpekabot/bot.py:258
 #, python-brace-format
 msgid "{0}: set up the account in Settings first."
 msgstr "{0}: configura la cuenta en Configuración primero."
 
-#: alpekabot/config.py:101 alpekabot/ui/chat_view.py:327 alpekabot/ui/overlay_dialog.py:179
+#: alpekabot/config.py:106 alpekabot/ui/chat_view.py:327 alpekabot/ui/overlay_dialog.py:179
 msgid "Now playing"
 msgstr "Sonando ahora"
 
@@ -98,7 +98,7 @@ msgstr "Otro nombre no válido: «{0}». Solo letras, números y _ (máx. 32)."
 msgid "At most {0} other names per command."
 msgstr "Como máximo {0} nombres extra por comando."
 
-#: alpekabot/features/commands.py:90 alpekabot/features/tts.py:258
+#: alpekabot/features/commands.py:90 alpekabot/features/tts.py:259
 msgid "The name can only have letters, numbers and _ (max 32)."
 msgstr "El nombre solo puede tener letras, números y _ (máx. 32)."
 
@@ -189,60 +189,60 @@ msgstr "{0} Comando !{1} creado."
 msgid "{0} Command !{1} updated."
 msgstr "{0} Comando !{1} actualizado."
 
-#: alpekabot/features/discord.py:56
+#: alpekabot/features/discord.py:52
 msgid "Stream started"
 msgstr "Directo iniciado"
 
-#: alpekabot/features/discord.py:56
+#: alpekabot/features/discord.py:52
 msgid "Sent when your stream starts on Twitch or Kick."
 msgstr "Se envía cuando empieza tu directo en Twitch o Kick."
 
-#: alpekabot/features/discord.py:57
+#: alpekabot/features/discord.py:53
 msgid "$channel is live on $platform! Come and say hi."
 msgstr "¡$channel está en directo en $platform! Pasa a saludar."
 
-#: alpekabot/features/discord.py:58
+#: alpekabot/features/discord.py:54
 msgid "New clip"
 msgstr "Clip nuevo"
 
-#: alpekabot/features/discord.py:58
+#: alpekabot/features/discord.py:54
 msgid "Sent with the link of each clip made with !clip."
 msgstr "Se envía con el enlace de cada clip hecho con !clip."
 
-#: alpekabot/features/discord.py:59
+#: alpekabot/features/discord.py:55
 msgid "New clip!"
 msgstr "¡Clip nuevo!"
 
-#: alpekabot/features/discord.py:59
+#: alpekabot/features/discord.py:55
 msgid "A new clip of $channel on $platform. Watch it and share it!"
 msgstr "Un clip nuevo de $channel en $platform. ¡Míralo y compártelo!"
 
-#: alpekabot/features/discord.py:95 alpekabot/ui/stream_tab.py:141
+#: alpekabot/features/discord.py:91 alpekabot/ui/stream_tab.py:141
 msgid "Category"
 msgstr "Categoría"
 
-#: alpekabot/features/discord.py:128
+#: alpekabot/features/discord.py:124
 msgid "That is not a Discord webhook link."
 msgstr "Ese no es un enlace de webhook de Discord."
 
-#: alpekabot/features/discord.py:138
+#: alpekabot/features/discord.py:134
 msgid "Paste the webhook link first."
 msgstr "Primero pega el enlace del webhook."
 
-#: alpekabot/features/discord.py:147
+#: alpekabot/features/discord.py:143
 #, python-brace-format
 msgid "Discord did not accept the message (code {0}). Check the link."
 msgstr "Discord no aceptó el mensaje (código {0}). Revisa el enlace."
 
-#: alpekabot/features/discord.py:149
+#: alpekabot/features/discord.py:145
 msgid "Could not reach Discord."
 msgstr "No se pudo conectar con Discord."
 
-#: alpekabot/features/discord.py:164 alpekabot/features/discord.py:214
+#: alpekabot/features/discord.py:160 alpekabot/features/discord.py:210
 msgid "Just Chatting"
 msgstr "Charlando"
 
-#: alpekabot/features/discord.py:213
+#: alpekabot/features/discord.py:209
 msgid "Playing with my friends!"
 msgstr "¡Jugando con mis amigos!"
 
@@ -777,56 +777,68 @@ msgstr "El tiempo debe estar entre 1 y 1440 minutos."
 msgid "The least messages must be between 0 and 10000."
 msgstr "El mínimo de mensajes debe estar entre 0 y 10000."
 
-#: alpekabot/features/tts.py:263
+#: alpekabot/features/tts.py:264
 #, python-brace-format
 msgid "!{0} is already another command."
 msgstr "!{0} ya es otro comando."
 
-#: alpekabot/features/tts.py:284
+#: alpekabot/features/tts.py:285
 #, python-brace-format
 msgid "Unknown setting: {0}"
 msgstr "Ajuste desconocido: {0}"
 
-#: alpekabot/features/tts.py:301
+#: alpekabot/features/tts.py:302
 #, python-brace-format
 msgid "Unknown mode: {0}"
 msgstr "Modo desconocido: {0}"
 
-#: alpekabot/features/tts.py:308
+#: alpekabot/features/tts.py:309
 msgid "At least one mode must stay on."
 msgstr "Tiene que quedar al menos un modo encendido."
 
-#: alpekabot/features/tts.py:353
+#: alpekabot/features/tts.py:354
+msgid "Type a user name."
+msgstr "Escribe un nombre de usuario."
+
+#: alpekabot/features/tts.py:356
+msgid "That name is too long."
+msgstr "Ese nombre es demasiado largo."
+
+#: alpekabot/features/tts.py:407
 #, python-brace-format
 msgid "{0} Use: {1}{2} message"
 msgstr "{0} Uso: {1}{2} mensaje"
 
-#: alpekabot/features/tts.py:355
+#: alpekabot/features/tts.py:409
 #, python-brace-format
 msgid "{0} The voice queue is full, try again in a while."
 msgstr "{0} La cola de voz está llena, prueba en un rato."
 
-#: alpekabot/features/tts.py:384
+#: alpekabot/features/tts.py:440
 msgid "text to voice is off"
 msgstr "el texto a voz está desactivado"
 
-#: alpekabot/features/tts.py:385
+#: alpekabot/features/tts.py:441
 msgid "reward mode is off"
 msgstr "el modo canje está apagado"
 
-#: alpekabot/features/tts.py:386
+#: alpekabot/features/tts.py:442
+msgid "the user is in the blocked list"
+msgstr "el usuario está en la lista negra"
+
+#: alpekabot/features/tts.py:443
 msgid "the message has nothing readable"
 msgstr "el mensaje no tiene nada legible"
 
-#: alpekabot/features/tts.py:387
+#: alpekabot/features/tts.py:444
 msgid "too many redeems are waiting"
 msgstr "hay demasiados canjes en cola"
 
-#: alpekabot/features/tts.py:531
+#: alpekabot/features/tts.py:588
 msgid "no player"
 msgstr "sin reproductor"
 
-#: alpekabot/features/tts.py:543
+#: alpekabot/features/tts.py:600
 #, python-brace-format
 msgid "A message could not be read ({0}). Check the internet and the chosen voice."
 msgstr "No se pudo leer un mensaje ({0}). Revisa internet y la voz elegida."
@@ -1874,7 +1886,7 @@ msgid "Connect or disconnect each platform on its own."
 msgstr "Conecta o desconecta cada plataforma por separado."
 
 #: alpekabot/ui/connections_dialog.py:52 alpekabot/ui/frameless.py:246 alpekabot/ui/overlay_dialog.py:110
-#: alpekabot/ui/settings_dialog.py:177 alpekabot/ui/songs_tab.py:952 alpekabot/ui/tts_tab.py:136
+#: alpekabot/ui/settings_dialog.py:177 alpekabot/ui/songs_tab.py:952 alpekabot/ui/tts_tab.py:137
 msgid "Close"
 msgstr "Cerrar"
 
@@ -2245,7 +2257,7 @@ msgstr "Palabra o frase prohibida"
 msgid "Pattern (advanced)"
 msgstr "Patrón (avanzado)"
 
-#: alpekabot/ui/moderation_tab.py:206 alpekabot/ui/songs_tab.py:868
+#: alpekabot/ui/moderation_tab.py:206 alpekabot/ui/songs_tab.py:868 alpekabot/ui/tts_tab.py:400
 msgid "Add"
 msgstr "Añadir"
 
@@ -2566,7 +2578,7 @@ msgid "Remove the saved sign-in of the {0} account?"
 msgstr "¿Borrar la sesión guardada de la cuenta del {0}?"
 
 #: alpekabot/ui/settings_dialog.py:158 alpekabot/ui/shell.py:249 alpekabot/ui/songs_tab.py:349
-#: alpekabot/ui/tts_tab.py:157
+#: alpekabot/ui/tts_tab.py:158
 msgid "Settings"
 msgstr "Configuración"
 
@@ -2787,7 +2799,7 @@ msgstr "Timers"
 msgid "Songs & requests"
 msgstr "Canciones y pedidos"
 
-#: alpekabot/ui/shell.py:245 alpekabot/ui/tts_tab.py:140
+#: alpekabot/ui/shell.py:245 alpekabot/ui/tts_tab.py:141
 msgid "Text to voice"
 msgstr "Texto a voz"
 
@@ -2816,7 +2828,7 @@ msgstr "{0}: clic para elegir la cuenta que se muestra"
 msgid "Online"
 msgstr "En línea"
 
-#: alpekabot/ui/shell.py:396 alpekabot/ui/shell.py:466 alpekabot/ui/tts_tab.py:519
+#: alpekabot/ui/shell.py:396 alpekabot/ui/shell.py:466 alpekabot/ui/tts_tab.py:566
 msgid "WAITING"
 msgstr "EN ESPERA"
 
@@ -2833,7 +2845,7 @@ msgstr "Canción anterior"
 msgid "Play / pause"
 msgstr "Reproducir / pausar"
 
-#: alpekabot/ui/shell.py:411 alpekabot/ui/songs_tab.py:385 alpekabot/ui/tts_tab.py:191
+#: alpekabot/ui/shell.py:411 alpekabot/ui/songs_tab.py:385 alpekabot/ui/tts_tab.py:192
 msgid "Skip"
 msgstr "Saltar"
 
@@ -2887,7 +2899,7 @@ msgstr "Subir"
 msgid "Move down"
 msgstr "Bajar"
 
-#: alpekabot/ui/songs_tab.py:262 alpekabot/ui/tts_tab.py:108
+#: alpekabot/ui/songs_tab.py:262 alpekabot/ui/tts_tab.py:109
 msgid "Remove from the queue"
 msgstr "Quitar de la cola"
 
@@ -2903,7 +2915,7 @@ msgstr "Quitar de la lista de reserva"
 msgid "Remove from the blocklist"
 msgstr "Quitar de la lista negra"
 
-#: alpekabot/ui/songs_tab.py:342 alpekabot/ui/tts_tab.py:192
+#: alpekabot/ui/songs_tab.py:342 alpekabot/ui/tts_tab.py:193
 msgid "Clear queue"
 msgstr "Vaciar cola"
 
@@ -2951,7 +2963,7 @@ msgstr "Todas las fuentes"
 msgid "The queue is empty. Viewers ask for songs with !sr <link or name>."
 msgstr "La cola está vacía. Los espectadores piden canciones con !sr <enlace o nombre>."
 
-#: alpekabot/ui/songs_tab.py:485 alpekabot/ui/stream_tab.py:132 alpekabot/ui/tts_tab.py:246
+#: alpekabot/ui/songs_tab.py:485 alpekabot/ui/stream_tab.py:132 alpekabot/ui/tts_tab.py:251
 msgid "All viewers"
 msgstr "Todos los espectadores"
 
@@ -3011,7 +3023,7 @@ msgstr ""
 msgid "YOUTUBE KEY"
 msgstr "CLAVE DE YOUTUBE"
 
-#: alpekabot/ui/songs_tab.py:562 alpekabot/ui/tts_tab.py:201 alpekabot/ui/tts_tab.py:418
+#: alpekabot/ui/songs_tab.py:562 alpekabot/ui/tts_tab.py:202 alpekabot/ui/tts_tab.py:465
 msgid "AUDIO OUTPUT"
 msgstr "SALIDA DE AUDIO"
 
@@ -3339,20 +3351,20 @@ msgstr "¿Eliminar el timer «{0}»?"
 msgid "audio error"
 msgstr "error de audio"
 
-#: alpekabot/ui/tts_tab.py:65
+#: alpekabot/ui/tts_tab.py:66
 #, python-brace-format
 msgid "Command (!{command} message)"
 msgstr "Comando (!{command} mensaje)"
 
-#: alpekabot/ui/tts_tab.py:66
+#: alpekabot/ui/tts_tab.py:67
 msgid "Channel points reward"
 msgstr "Canje de puntos del canal"
 
-#: alpekabot/ui/tts_tab.py:67
+#: alpekabot/ui/tts_tab.py:68
 msgid "Read the whole chat (works alone)"
 msgstr "Leer todo el chat (va solo)"
 
-#: alpekabot/ui/tts_tab.py:70
+#: alpekabot/ui/tts_tab.py:71
 msgid ""
 "With this mode ANY chat message is read out loud (except !something commands).\n"
 "\n"
@@ -3369,7 +3381,7 @@ msgstr ""
 "\n"
 "¿Activar «Leer todo el chat»?"
 
-#: alpekabot/ui/tts_tab.py:72
+#: alpekabot/ui/tts_tab.py:73
 msgid ""
 "A channel points reward for text to voice: the viewer types the message when redeeming it. If it is never "
 "read, the app gives the points back."
@@ -3377,55 +3389,72 @@ msgstr ""
 "Un premio de puntos de canal para la voz: el espectador escribe el mensaje al canjearlo. Si no llega a "
 "leerse, la app devuelve los puntos."
 
-#: alpekabot/ui/tts_tab.py:74
+#: alpekabot/ui/tts_tab.py:75
 msgid "Hello, this is a test of text to voice."
 msgstr "Hola, esta es una prueba del texto a voz."
 
-#: alpekabot/ui/tts_tab.py:103 alpekabot/ui/tts_tab.py:399 alpekabot/ui/vtube_tab.py:622
+#: alpekabot/ui/tts_tab.py:104 alpekabot/ui/tts_tab.py:446 alpekabot/ui/vtube_tab.py:622
 msgid "Test"
 msgstr "Probar"
 
-#: alpekabot/ui/tts_tab.py:118
+#: alpekabot/ui/tts_tab.py:119
 msgid "Text to voice settings"
 msgstr "Ajustes de texto a voz"
 
-#: alpekabot/ui/tts_tab.py:118
+#: alpekabot/ui/tts_tab.py:119
 msgid "What is read, limits, voice and audio output. Changes are saved right away."
 msgstr "Qué se lee, límites, voz y salida de audio. Los cambios se guardan al momento."
 
-#: alpekabot/ui/tts_tab.py:158
+#: alpekabot/ui/tts_tab.py:159
 msgid "Modes, limits, voice and audio output"
 msgstr "Modos, límites, voz y salida de audio"
 
-#: alpekabot/ui/tts_tab.py:200
+#: alpekabot/ui/tts_tab.py:201
 msgid "HOW IT TURNS ON"
 msgstr "CÓMO SE ACTIVA"
 
-#: alpekabot/ui/tts_tab.py:210
+#: alpekabot/ui/tts_tab.py:203 alpekabot/ui/tts_tab.py:396
+msgid "BLOCKED USERS"
+msgstr "USUARIOS BLOQUEADOS"
+
+#: alpekabot/ui/tts_tab.py:212
 msgid "Change in Settings"
 msgstr "Cambiar en Ajustes"
 
-#: alpekabot/ui/tts_tab.py:226
+#: alpekabot/ui/tts_tab.py:228
 msgid "The whole chat"
 msgstr "Todo el chat"
 
-#: alpekabot/ui/tts_tab.py:232
+#: alpekabot/ui/tts_tab.py:234
 msgid "Points reward"
 msgstr "Canje de puntos"
 
-#: alpekabot/ui/tts_tab.py:236
+#: alpekabot/ui/tts_tab.py:238
 msgid "Default"
 msgstr "Predeterminada"
 
-#: alpekabot/ui/tts_tab.py:275
+#: alpekabot/ui/tts_tab.py:240
+msgid "Nobody"
+msgstr "Nadie"
+
+#: alpekabot/ui/tts_tab.py:240
+msgid "1 user"
+msgstr "1 usuario"
+
+#: alpekabot/ui/tts_tab.py:241
+#, python-brace-format
+msgid "{0} users"
+msgstr "{0} usuarios"
+
+#: alpekabot/ui/tts_tab.py:280
 msgid "Command on Twitch and Kick:"
 msgstr "Comando en Twitch y Kick:"
 
-#: alpekabot/ui/tts_tab.py:276
+#: alpekabot/ui/tts_tab.py:281
 msgid "Who can use it:"
 msgstr "Quién puede usarlo:"
 
-#: alpekabot/ui/tts_tab.py:278
+#: alpekabot/ui/tts_tab.py:283
 msgid ""
 "⚠ The whole chat is read out loud except commands (!something). Anyone can make the bot talk: keep an eye "
 "on the chat."
@@ -3433,35 +3462,35 @@ msgstr ""
 "⚠ Se lee en voz alta todo el chat menos los comandos (!algo). Cualquiera puede hacer hablar al bot: vigila "
 "el chat."
 
-#: alpekabot/ui/tts_tab.py:280
+#: alpekabot/ui/tts_tab.py:285
 msgid "Waiting time per person:"
 msgstr "Tiempo de espera por persona:"
 
-#: alpekabot/ui/tts_tab.py:283
+#: alpekabot/ui/tts_tab.py:288
 msgid "MODE AND LIMITS"
 msgstr "MODO Y LÍMITES"
 
-#: alpekabot/ui/tts_tab.py:284
+#: alpekabot/ui/tts_tab.py:289
 msgid "What is read:"
 msgstr "Qué se lee:"
 
-#: alpekabot/ui/tts_tab.py:287
+#: alpekabot/ui/tts_tab.py:292
 msgid "Longest message:"
 msgstr "Mensaje más largo:"
 
-#: alpekabot/ui/tts_tab.py:288
+#: alpekabot/ui/tts_tab.py:293
 msgid "Most waiting:"
 msgstr "Máximo en espera:"
 
-#: alpekabot/ui/tts_tab.py:289
+#: alpekabot/ui/tts_tab.py:294
 msgid "Read who wrote it (“Pepe says: …”)"
 msgstr "Leer quién lo escribió («Pepe dice: …»)"
 
-#: alpekabot/ui/tts_tab.py:290
+#: alpekabot/ui/tts_tab.py:295
 msgid "Do not read Twitch and Kick emotes"
 msgstr "No leer los emotes de Twitch y Kick"
 
-#: alpekabot/ui/tts_tab.py:291
+#: alpekabot/ui/tts_tab.py:296
 #, python-brace-format
 msgid ""
 "Moderators can skip the message with !{0}. Links are not read, nor messages that the filters block; if "
@@ -3470,19 +3499,19 @@ msgstr ""
 "Los moderadores pueden saltar el mensaje con !{0}. No se leen los enlaces, ni los mensajes que bloquean los"
 " filtros; si sancionan a alguien, su mensaje sale de la cola."
 
-#: alpekabot/ui/tts_tab.py:304
+#: alpekabot/ui/tts_tab.py:309
 msgid "Rewards are not available."
 msgstr "Los premios no están disponibles."
 
-#: alpekabot/ui/tts_tab.py:312 alpekabot/ui/vtube_tab.py:551
+#: alpekabot/ui/tts_tab.py:317 alpekabot/ui/vtube_tab.py:551
 msgid "Reload the rewards"
 msgstr "Volver a cargar los premios"
 
-#: alpekabot/ui/tts_tab.py:316
+#: alpekabot/ui/tts_tab.py:321
 msgid "Reward that starts the voice:"
 msgstr "Premio que activa la voz:"
 
-#: alpekabot/ui/tts_tab.py:317
+#: alpekabot/ui/tts_tab.py:322
 msgid ""
 "Create the reward with + so it asks for the message and the points are given back if it is not read (empty "
 "text, penalty, failure or too many redemptions waiting). Redemptions do not count toward the queue limit. "
@@ -3492,44 +3521,64 @@ msgstr ""
 " fallo o demasiados canjes en cola). Los canjes no cuentan para la cola máxima. Con un premio ya existente "
 "solo se lee el texto; el premio debe pedir texto al espectador."
 
-#: alpekabot/ui/tts_tab.py:325
+#: alpekabot/ui/tts_tab.py:330
 msgid "Read the whole chat"
 msgstr "Leer todo el chat"
 
-#: alpekabot/ui/tts_tab.py:356
+#: alpekabot/ui/tts_tab.py:361
 msgid "⚠ Reward mode is on, but no reward is chosen."
 msgstr "⚠ El modo canje está encendido, pero no hay ningún premio elegido."
 
-#: alpekabot/ui/tts_tab.py:358
+#: alpekabot/ui/tts_tab.py:363
 #, python-brace-format
 msgid "⚠ !{0} is turned off in Commands → System commands: nobody will be able to use it."
 msgstr "⚠ !{0} está apagado en Comandos → Comandos del sistema: nadie podrá usarlo."
 
-#: alpekabot/ui/tts_tab.py:373
+#: alpekabot/ui/tts_tab.py:378
 msgid "Voice message"
 msgstr "Mensaje de voz"
 
-#: alpekabot/ui/tts_tab.py:374
+#: alpekabot/ui/tts_tab.py:379
 msgid "Type what the bot will say"
 msgstr "Escribe lo que dirá el bot"
 
-#: alpekabot/ui/tts_tab.py:396
+#: alpekabot/ui/tts_tab.py:391
+msgid "User name"
+msgstr "Nombre de usuario"
+
+#: alpekabot/ui/tts_tab.py:397
+msgid ""
+"Text to voice never reads these users, in any mode. Your own accounts (streamer and bot) are added the "
+"first time they are known; you can remove them. Add your other bots here."
+msgstr ""
+"El texto a voz nunca lee a estos usuarios, en ningún modo. Tus propias cuentas (streamer y bot) se añaden "
+"la primera vez que se conocen; puedes quitarlas. Aquí añade tus otros bots."
+
+#: alpekabot/ui/tts_tab.py:421
+msgid "Remove from the list"
+msgstr "Quitar de la lista"
+
+#: alpekabot/ui/tts_tab.py:425
+msgid "Nobody is blocked."
+msgstr "No hay nadie bloqueado."
+
+#: alpekabot/ui/tts_tab.py:443
 msgid "Speed"
 msgstr "Velocidad"
 
-#: alpekabot/ui/tts_tab.py:397
+#: alpekabot/ui/tts_tab.py:444
 msgid "Volume"
 msgstr "Volumen"
 
-#: alpekabot/ui/tts_tab.py:398
+#: alpekabot/ui/tts_tab.py:445
 msgid "Test:"
 msgstr "Probar:"
 
-#: alpekabot/ui/tts_tab.py:400
+#: alpekabot/ui/tts_tab.py:447
 msgid "The voices come from the Microsoft Edge service: free, but they need internet."
 msgstr "Las voces son del servicio de Microsoft Edge: gratis, pero necesitan internet."
 
-#: alpekabot/ui/tts_tab.py:420
+#: alpekabot/ui/tts_tab.py:467
 msgid ""
 "Pick a Wave Link channel or a virtual cable to keep the voice apart in OBS. It applies from the next "
 "message."
@@ -3537,59 +3586,59 @@ msgstr ""
 "Elige un canal de Wave Link o un cable virtual para separar la voz en OBS. Se aplica desde el siguiente "
 "mensaje."
 
-#: alpekabot/ui/tts_tab.py:435
+#: alpekabot/ui/tts_tab.py:482
 #, python-brace-format
 msgid "<span style='color:{0}'>Saved: now !{1} is used</span>"
 msgstr "<span style='color:{0}'>Guardado: ahora se usa !{1}</span>"
 
-#: alpekabot/ui/tts_tab.py:458
+#: alpekabot/ui/tts_tab.py:505
 msgid "Type something readable to test the voice."
 msgstr "Escribe algo legible para probar la voz."
 
-#: alpekabot/ui/tts_tab.py:466
+#: alpekabot/ui/tts_tab.py:513
 msgid "Windows default"
 msgstr "Predeterminada de Windows"
 
-#: alpekabot/ui/tts_tab.py:471
+#: alpekabot/ui/tts_tab.py:518
 msgid "Device not connected (it plays on the default one)"
 msgstr "Dispositivo no conectado (suena por la predeterminada)"
 
-#: alpekabot/ui/tts_tab.py:490
+#: alpekabot/ui/tts_tab.py:537
 msgid "Could not load the list of voices. Is there internet?"
 msgstr "No se pudo cargar la lista de voces. ¿Hay internet?"
 
-#: alpekabot/ui/tts_tab.py:511
+#: alpekabot/ui/tts_tab.py:558
 #, python-brace-format
 msgid "Voice: {0}"
 msgstr "Voz: {0}"
 
-#: alpekabot/ui/tts_tab.py:524
+#: alpekabot/ui/tts_tab.py:571
 msgid "The whole chat is read (except commands)"
 msgstr "Se lee todo el chat (menos los comandos)"
 
-#: alpekabot/ui/tts_tab.py:526
+#: alpekabot/ui/tts_tab.py:573
 #, python-brace-format
 msgid "with !{0} message"
 msgstr "con !{0} mensaje"
 
-#: alpekabot/ui/tts_tab.py:526
+#: alpekabot/ui/tts_tab.py:573
 msgid "redeeming the voice reward"
 msgstr "canjeando el premio de voz"
 
-#: alpekabot/ui/tts_tab.py:527
+#: alpekabot/ui/tts_tab.py:574
 msgid "Viewers use it "
 msgstr "Los espectadores lo usan "
 
-#: alpekabot/ui/tts_tab.py:527
+#: alpekabot/ui/tts_tab.py:574
 msgid " or "
 msgstr " o "
 
-#: alpekabot/ui/tts_tab.py:535
+#: alpekabot/ui/tts_tab.py:582
 #, python-brace-format
 msgid "WAITING ({0})"
 msgstr "EN COLA ({0})"
 
-#: alpekabot/ui/tts_tab.py:540
+#: alpekabot/ui/tts_tab.py:587
 msgid "No messages waiting. When someone uses text to voice, it will show here."
 msgstr "No hay mensajes pendientes. Cuando alguien use la voz, aparecerá aquí."
 

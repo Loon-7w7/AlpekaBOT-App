@@ -89,6 +89,11 @@ class TtsConfig:
     rate: int = 0                 # velocidad en %, de -50 a 50
     volume: int = 100
     output_device: str = ""       # id del dispositivo de audio ("" = predeterminado de Windows)
+    # Lista negra de usuarios que el TTS nunca lee (ni comando, ni canje, ni todo el chat): "plataforma:nombre".
+    # Se cambia con TtsService.block_user / unblock_user. «blocked_seeded» recuerda qué cuentas propias
+    # (streamer y bot de cada plataforma, «plataforma:rol») ya entraron solas, para no volver a ponerlas si se quitan.
+    blocked_users: list = field(default_factory=list)
+    blocked_seeded: list = field(default_factory=list)
 
 
 @dataclass
