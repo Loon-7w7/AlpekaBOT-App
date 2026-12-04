@@ -14,6 +14,7 @@ import asyncio
 from typing import TYPE_CHECKING, Awaitable, Callable, Protocol
 
 from ..core.util import spawn
+from ..i18n import _
 from ..config import SongRequestConfig
 from ..core.event_bus import EventBus
 from ..core.models import ChatMessage, Permission, Platform
@@ -25,7 +26,7 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-BLACKLIST_KINDS = {"video": "Vídeo", "channel": "Canal", "word": "Palabra en el título"}
+BLACKLIST_KINDS = {"video": _("Video"), "channel": _("Channel"), "word": _("Word in the title")}
 MAX_CONSECUTIVE_ERRORS = 5
 QUEUE_PREVIEW = 3
 
@@ -34,13 +35,13 @@ QUEUE_PREVIEW = 3
 _EMBED_BLOCKED = {101, 150, 152, 153}  # el autor no permite reproducirlo fuera de YouTube
 WATCH_FAILED = 1000  # tampoco se pudo en la página de YouTube (edad, región, inicio de sesión...)
 _ERROR_TEXT = {
-    2: "enlace no válido",
-    5: "error del reproductor",
-    100: "el vídeo no existe o es privado",
-    101: "el autor no permite reproducirla fuera de YouTube",
-    150: "el autor no permite reproducirla fuera de YouTube",
-    153: "el autor no permite reproducirla fuera de YouTube",
-    WATCH_FAILED: "YouTube no deja reproducirla aquí (edad, región o inicio de sesión)",
+    2: _("not a valid link"),
+    5: _("player error"),
+    100: _("the video does not exist or is private"),
+    101: _("the author does not allow playing it outside YouTube"),
+    150: _("the author does not allow playing it outside YouTube"),
+    153: _("the author does not allow playing it outside YouTube"),
+    WATCH_FAILED: _("YouTube does not let it play here (age, region or sign-in)"),
 }
 
 Notifier = Callable[[Platform, str], Awaitable[None]]
@@ -225,7 +226,7 @@ class SongRepository:
                     (info.video_id, info.title, info.channel, info.duration_s, pos, utc_now_iso()),
                 )
         except sqlite3.IntegrityError:
-            raise ValueError("Esa canción ya está en la lista de respaldo.") from None
+            raise ValueError(_("That song is already in the reserve list.")) from None
         self._changed()
         return Song(info.video_id, info.title, info.channel, info.duration_s, cur.lastrowid)
 
@@ -244,12 +245,12 @@ class SongRepository:
 
     def blacklist_add(self, kind: str, value: str) -> None:
         if kind not in BLACKLIST_KINDS:
-            raise ValueError("Tipo de bloqueo no válido.")
+            raise ValueError(_("Not a valid block type."))
         value = value.strip()
         if kind == "video":
             value = parse_video_id(value) or value
         if not value:
-            raise ValueError("Escribe qué quieres bloquear.")
+            raise ValueError(_("Type what you want to block."))
         try:
             with self._db.conn:
                 self._db.conn.execute(
@@ -257,7 +258,7 @@ class SongRepository:
                     (kind, value, utc_now_iso()),
                 )
         except sqlite3.IntegrityError:
-            raise ValueError("Ya está en la lista negra.") from None
+            raise ValueError(_("It is already in the blocklist.")) from None
         self._changed()
 
     def blacklist_remove(self, entry_id: int) -> None:
@@ -352,12 +353,12 @@ class SongService:
             log.debug("Error %s de un vídeo que ya no suena (%s): se ignora", code, video_id)
             return
         song = self._current
-        reason = _ERROR_TEXT.get(code, f"código {code}")
+        reason = _ERROR_TEXT.get(code, _("code {0}").format(code))
         log.warning("YouTube no pudo reproducir «%s»: %s; se salta", song.title, reason)
         if code in _EMBED_BLOCKED or code in (100, WATCH_FAILED):
             self._unplayable.add(song.video_id)
         if song.requested_by and song.platform and self._notify:
-            text = f"@{song.requested_by} No se pudo reproducir «{song.title[:60]}»: {reason}. Se salta."
+            text = _("@{0} “{1}” could not be played: {2}. It is skipped.").format(song.requested_by, song.title[:60], reason)
             spawn(self._safe_notify(song.platform, text))
         self._errors += 1
         if self._errors >= MAX_CONSECUTIVE_ERRORS:
@@ -561,9 +562,9 @@ class SongService:
         vid = parse_video_id(query)
         info = await (self.youtube.get_video(vid) if vid else self.youtube.search(query))
         if info is None:
-            raise YouTubeError("No encontré esa canción.")
+            raise YouTubeError(_("I could not find that song."))
         if info.is_live:
-            raise YouTubeError("No se aceptan directos.")
+            raise YouTubeError(_("Live streams are not accepted."))
         return info
 
     async def add_from_app(self, query: str, user_name: str, platform: Platform) -> Song:
@@ -639,38 +640,38 @@ class SongService:
     def _reject_reason(self, info: VideoInfo, is_owner: bool) -> str | None:
         # Los vídeos «no incrustables» SÍ se aceptan: el reproductor usa la página de YouTube
         if info.video_id in self._unplayable:
-            return "Ese vídeo no se pudo reproducir antes (restricción de YouTube). Prueba otra versión, p. ej. «lyrics»."
+            return _("That video could not be played before (YouTube limit). Try another version, e.g. “lyrics”.")
         if info.is_live:
-            return "No se aceptan directos."
+            return _("Live streams are not accepted.")
         max_s = self.config.max_duration_min * 60
         if not is_owner and max_s and info.duration_s > max_s:
-            return f"La canción dura {format_clock(info.duration_s)}; el máximo es {self.config.max_duration_min} min."
+            return _("The song is {0} long; the most allowed is {1} min.").format(format_clock(info.duration_s), self.config.max_duration_min)
         if self.repo.is_blacklisted(info):
-            return "Esa canción no está permitida."
+            return _("That song is not allowed.")
         if self.repo.queue_has_video(info.video_id):
-            return "Esa canción ya está en la cola."
+            return _("That song is already in the queue.")
         return None
 
     async def request(self, msg: ChatMessage, query: str) -> str:
         at = f"@{msg.user_name}"
         cfg = self.config
         if not cfg.enabled:
-            return f"{at} Las peticiones de canciones están cerradas."
+            return _("{0} Song requests are closed.").format(at)
         if msg.permission < Permission(cfg.permission):
-            return f"{at} Las peticiones son solo para {Permission(cfg.permission).label.lower()}."
+            return _("{0} Requests are only for {1}.").format(at, Permission(cfg.permission).label.lower())
         query = query.strip()
         if not query:
-            return f"{at} Uso: !sr <enlace de YouTube o nombre de la canción>"
+            return _("{0} Use: !sr <YouTube link or song name>").format(at)
         is_owner = msg.permission >= Permission.BROADCASTER
         if not is_owner and cfg.max_per_user and self.repo.pending_count(msg.platform, msg.user_id) >= cfg.max_per_user:
-            return f"{at} Ya tienes {cfg.max_per_user} canciones en la cola. Espera a que suenen."
+            return _("{0} You already have {1} songs in the queue. Wait for them to play.").format(at, cfg.max_per_user)
         try:
             vid = parse_video_id(query)
             info = await (self.youtube.get_video(vid) if vid else self.youtube.search(query))
         except YouTubeError as exc:
             return f"{at} {exc}"
         if info is None:
-            return f"{at} No encontré esa canción."
+            return _("{0} I could not find that song.").format(at)
         reason = self._reject_reason(info, is_owner)
         if reason:
             return f"{at} {reason}"
@@ -678,11 +679,11 @@ class SongService:
         if self._current is None:
             # Nada sonando: empieza ya. (Si suena el respaldo, la petición va justo después.)
             self._advance()
-            reply = f"{at} 🎵 Suena ahora: {song.label}"
+            reply = _("{0} 🎵 Playing now: {1}").format(at, song.label)
             self._bus.song_queued.emit(SongQueued(msg.platform, song, 0, True, reply))
             return reply
         position = [s.id for s in self.repo.queue_pending()].index(song.id) + 1
-        reply = f"{at} 🎵 Añadida: {song.label} — posición #{position}"
+        reply = _("{0} 🎵 Added: {1} — position #{2}").format(at, song.label, position)
         self._bus.song_queued.emit(SongQueued(msg.platform, song, position, False, reply))
         return reply
 
@@ -705,46 +706,46 @@ class SongService:
     async def _cmd_song(self, msg: ChatMessage, _args: list[str]) -> str:
         s = self._current
         if s is None:
-            return f"@{msg.user_name} No está sonando nada."
-        who = f"pedida por {s.requested_by}" if s.requested_by else "lista de respaldo"
-        return f"🎵 Suena: {s.label} — {who}"
+            return _("@{0} Nothing is playing.").format(msg.user_name)
+        who = _("asked by {0}").format(s.requested_by) if s.requested_by else _("reserve list")
+        return _("🎵 Playing: {0} — {1}").format(s.label, who)
 
     async def _cmd_queue(self, msg: ChatMessage, _args: list[str]) -> str:
         pending = self.repo.queue_pending()
         if not pending:
-            return f"@{msg.user_name} La cola está vacía. ¡Pide una con !sr!"
+            return _("@{0} The queue is empty. Ask for one with !sr!").format(msg.user_name)
         items = [f"{i}. {s.title[:40]} ({s.requested_by})" for i, s in enumerate(pending[:QUEUE_PREVIEW], 1)]
-        more = f" … y {len(pending) - QUEUE_PREVIEW} más" if len(pending) > QUEUE_PREVIEW else ""
-        return "Siguientes: " + " | ".join(items) + more
+        more = _(" … and {0} more").format(len(pending) - QUEUE_PREVIEW) if len(pending) > QUEUE_PREVIEW else ""
+        return _("Next: ") + " | ".join(items) + more
 
     async def _cmd_wrongsong(self, msg: ChatMessage, _args: list[str]) -> str:
         song = self.repo.last_pending_of(msg.platform, msg.user_id)
         if song is None:
-            return f"@{msg.user_name} No tienes canciones pendientes en la cola."
+            return _("@{0} You have no songs waiting in the queue.").format(msg.user_name)
         self.repo.queue_remove(song.id)
-        return f"@{msg.user_name} Quitada de la cola: {song.title}"
+        return _("@{0} Removed from the queue: {1}").format(msg.user_name, song.title)
 
     async def _cmd_skip(self, msg: ChatMessage, _args: list[str]) -> str:
         skipped = self.skip()
-        return f"⏭ Saltada: {skipped.title}" if skipped else f"@{msg.user_name} No está sonando nada."
+        return _("⏭ Skipped: {0}").format(skipped.title) if skipped else _("@{0} Nothing is playing.").format(msg.user_name)
 
     async def _cmd_pause(self, msg: ChatMessage, _args: list[str]) -> str:
         self.pause()
-        return "⏸ Música en pausa."
+        return _("⏸ Music paused.")
 
     async def _cmd_play(self, msg: ChatMessage, _args: list[str]) -> str:
         self.play()
-        return "▶ Música en marcha." if self._current else f"@{msg.user_name} No hay canciones para reproducir."
+        return _("▶ Music is on.") if self._current else _("@{0} There are no songs to play.").format(msg.user_name)
 
     async def _cmd_volume(self, msg: ChatMessage, args: list[str]) -> str:
         if not args:
-            return f"🔊 Volumen: {self.config.volume}"
+            return _("🔊 Volume: {0}").format(self.config.volume)
         try:
             value = int(args[0].rstrip("%"))
         except ValueError:
-            return f"@{msg.user_name} Uso: !volume 0-100"
-        return f"🔊 Volumen: {self.set_volume(value)}"
+            return _("@{0} Use: !volume 0-100").format(msg.user_name)
+        return _("🔊 Volume: {0}").format(self.set_volume(value))
 
     async def _cmd_clearqueue(self, msg: ChatMessage, _args: list[str]) -> str:
         n = self.repo.queue_clear_pending()
-        return f"🗑 Cola vaciada ({n} canciones)."
+        return _("🗑 Queue cleared ({0} songs).").format(n)

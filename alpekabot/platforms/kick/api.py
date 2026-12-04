@@ -13,6 +13,7 @@ from urllib.parse import quote
 
 import aiohttp
 
+from ...i18n import _
 from ..base import PlatformError
 
 log = logging.getLogger(__name__)
@@ -64,21 +65,21 @@ class KickAPI:
                 data = await r.json(content_type=None) if r.content_length != 0 and status != 204 else {}
         except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as exc:
             log.warning("Kick API %s %s: fallo de red (%s)", method, path, type(exc).__name__)
-            raise KickAPIError(0, "No se pudo contactar con Kick.") from None
+            raise KickAPIError(0, _("Could not reach Kick.")) from None
         data = data if isinstance(data, dict) else {}
         if status == 401:
-            raise KickUnauthorized(401, "Kick rechazó el token (sesión caducada).")
+            raise KickUnauthorized(401, _("Kick refused the key (the session ran out)."))
         if status >= 400:
             detail = str(data.get("message", ""))[:150]
             log.warning("Kick API %s %s: HTTP %s %s", method, path, status, detail)
-            raise KickAPIError(status, f"Kick devolvió un error ({status}){': ' + detail if detail else ''}")
+            raise KickAPIError(status, _("Kick returned an error ({0}){1}").format(status, ': ' + detail if detail else ''))
         return data
 
     # ------------------------------------------------------------ endpoints
     async def current_user(self, token: str) -> dict:
         data = (await self.request("GET", "users", token)).get("data") or []
         if not data:
-            raise KickAPIError(0, "Kick no devolvió los datos de la cuenta.")
+            raise KickAPIError(0, _("Kick did not return the account data."))
         return data[0]
 
     async def channel(self, token: str, broadcaster_id: str) -> dict | None:
@@ -175,7 +176,7 @@ class KickAPI:
     async def public_key(self) -> str:
         key = ((await self.request("GET", "public-key")).get("data") or {}).get("public_key", "")
         if "BEGIN PUBLIC KEY" not in key:
-            raise KickAPIError(0, "Kick no devolvió una clave pública válida.")
+            raise KickAPIError(0, _("Kick did not return a valid public key."))
         return key
 
 
@@ -183,4 +184,4 @@ def _as_int(value: str) -> int:
     try:
         return int(value)
     except (TypeError, ValueError):
-        raise KickAPIError(0, "ID de usuario de Kick no válido.") from None
+        raise KickAPIError(0, _("Not a valid Kick user ID.")) from None

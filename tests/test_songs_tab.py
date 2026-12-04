@@ -243,7 +243,7 @@ def test_peticion_url_esta_en_la_cola_y_no_en_la_cabecera(page):
     from PySide6.QtWidgets import QPushButton
 
     def has_request_button(widget):
-        return any(b.text() == "Petición / URL" for b in widget.findChildren(QPushButton))
+        return any(b.text() == "Petición / enlace" for b in widget.findChildren(QPushButton))
 
     assert has_request_button(page._queue_page) and not has_request_button(page.actions)
 
@@ -252,7 +252,7 @@ def test_vaciar_cola_esta_junto_a_peticion_y_no_en_la_cabecera(page):
     from PySide6.QtWidgets import QPushButton
 
     names = lambda w: {b.text() for b in w.findChildren(QPushButton)}  # noqa: E731
-    assert "Vaciar Cola" in names(page._queue_page) and "Vaciar Cola" not in names(page.actions)
+    assert "Vaciar cola" in names(page._queue_page) and "Vaciar cola" not in names(page.actions)
 
 
 def test_la_barra_de_peticion_se_despliega_y_envia(page):

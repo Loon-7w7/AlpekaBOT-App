@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..core.util import spawn
+from ..i18n import _
 from .. import credentials
 from ..core.models import Permission, Platform
 from ..features.songs import BLACKLIST_KINDS, Song, SongService, SongStatus
@@ -154,8 +155,8 @@ def eta_text(seconds: int) -> str:
 def set_star(btn: QPushButton, favorite: bool, size: int = 16) -> None:
     """Pone la estrella rellena si la canción está en el respaldo, y su tooltip."""
     btn.setIcon(t.icon("star-filled" if favorite else "star", t.AMBER if favorite else t.TEXT_2, size))
-    btn.setToolTip("Quitar de favoritos (sale de la playlist de respaldo)" if favorite
-                   else "Añadir a favoritos (pasa a la playlist de respaldo)")
+    btn.setToolTip(_("Remove from favorites (it leaves the reserve list)") if favorite
+                   else _("Add to favorites (it goes to the reserve list)"))
 
 
 class SeekBar(QWidget):
@@ -181,7 +182,7 @@ class SeekBar(QWidget):
     def set_seekable(self, seekable: bool) -> None:
         self._seekable = seekable
         self.setCursor(Qt.PointingHandCursor if seekable else Qt.ArrowCursor)
-        self.setToolTip("Haz clic o arrastra para adelantar" if seekable else "")
+        self.setToolTip(_("Click or drag to jump ahead") if seekable else "")
         if not seekable:
             self.dragging = False
         self.update()
@@ -239,7 +240,7 @@ class QueueRow(QFrame):
         title_row = hbox(title, label(format_clock(song.duration_s), color=t.TEXT_3, size=11, mono=True),
                          spacing=8)
         title_row.setStretchFactor(title, 1)
-        meta = hbox(label(f"Pedida por: <b style='color:{t.TEXT}'>{song.requested_by}</b>", color=t.TEXT_3,
+        meta = hbox(label(_("Asked by: <b style='color:{0}'>{1}</b>").format(t.TEXT, song.requested_by), color=t.TEXT_3,
                           size=11, mono=True), spacing=8)
         if song.platform in _SOURCE:
             text, color = _SOURCE[song.platform]
@@ -254,11 +255,11 @@ class QueueRow(QFrame):
         lay = hbox(label(f"#{index}", size=14, bold=True, mono=True, color=t.ACCENT_SOFT), 4,
                    Thumbnails.label(song.video_id, song.title), 6, info,
                    self.fav_btn,
-                   icon_button("play", "Reproducir ya (la que suena vuelve a la cola)",
+                   icon_button("play", _("Play now (the one playing goes back to the queue)"),
                                lambda: page.svc.play_now(song.id), t.ACCENT_SOFT, 16, "iconBox"),
-                   icon_button("chevron-up", "Subir", lambda: repo.queue_move(song.id, -1), t.TEXT_2, 16),
-                   icon_button("chevron-down", "Bajar", lambda: repo.queue_move(song.id, 1), t.TEXT_2, 16),
-                   icon_button("trash-2", "Quitar de la cola", lambda: page.svc.remove(song.id), t.TEXT_2, 16),
+                   icon_button("chevron-up", _("Move up"), lambda: repo.queue_move(song.id, -1), t.TEXT_2, 16),
+                   icon_button("chevron-down", _("Move down"), lambda: repo.queue_move(song.id, 1), t.TEXT_2, 16),
+                   icon_button("trash-2", _("Remove from the queue"), lambda: page.svc.remove(song.id), t.TEXT_2, 16),
                    spacing=8, margins=(16, 12, 14, 12))
         lay.setStretchFactor(info, 1)
         self.setLayout(lay)
@@ -286,10 +287,10 @@ class BackupRow(QFrame):
         svc, repo = page.svc, page.svc.repo
         lay = hbox(label(f"#{index}", size=14, bold=True, mono=True, color=t.ACCENT_SOFT), 4,
                    Thumbnails.label(song.video_id, song.title), 6, info,
-                   icon_button("play", "Reproducir ya", lambda: svc.play_backup(song.id), t.ACCENT_SOFT, 16, "iconBox"),
-                   icon_button("chevron-up", "Subir", lambda: repo.backup_move(song.id, -1), t.TEXT_2, 16),
-                   icon_button("chevron-down", "Bajar", lambda: repo.backup_move(song.id, 1), t.TEXT_2, 16),
-                   icon_button("trash-2", "Quitar del respaldo", lambda: svc.remove_backup(song.id), t.TEXT_2, 16),
+                   icon_button("play", _("Play now"), lambda: svc.play_backup(song.id), t.ACCENT_SOFT, 16, "iconBox"),
+                   icon_button("chevron-up", _("Move up"), lambda: repo.backup_move(song.id, -1), t.TEXT_2, 16),
+                   icon_button("chevron-down", _("Move down"), lambda: repo.backup_move(song.id, 1), t.TEXT_2, 16),
+                   icon_button("trash-2", _("Remove from the reserve list"), lambda: svc.remove_backup(song.id), t.TEXT_2, 16),
                    spacing=8, margins=(16, 12, 14, 12))
         lay.setStretchFactor(info, 1)
         self.setLayout(lay)
@@ -313,7 +314,7 @@ class BlacklistRow(QFrame):
             thumb = source_box(entry.kind[:2].upper(), t.TEXT, 44)
         repo = page.svc.repo
         lay = hbox(thumb, 6, info,
-                   icon_button("trash-2", "Quitar de la lista negra", lambda: repo.blacklist_remove(entry.id),
+                   icon_button("trash-2", _("Remove from the blocklist"), lambda: repo.blacklist_remove(entry.id),
                                t.TEXT_2, 16),
                    spacing=8, margins=(16, 12, 14, 12))
         lay.setStretchFactor(info, 1)
@@ -321,7 +322,7 @@ class BlacklistRow(QFrame):
 
 
 class SongsTab(QWidget):
-    title = "Canciones & SR"
+    title = _("Songs & requests")
     icon = "music"
 
     def __init__(self, service: SongService, bus, player: WebPlayer, owner_name=None, default_platform=None,
@@ -338,15 +339,15 @@ class SongsTab(QWidget):
 
         # ---------------------------------------------------- acciones cabecera
         self._req_btn = button("", object_name="success", slot=self._toggle_requests)
-        clear = button("Vaciar Cola", "trash-2", slot=lambda: self.svc.repo.queue_clear_pending())
+        clear = button(_("Clear queue"), "trash-2", slot=lambda: self.svc.repo.queue_clear_pending())
         self._request_bar = RequestBar()
         self._request_bar.submitted.connect(self._submit_request)
-        add = button("Petición / URL", "plus", "primary", self._request_bar.toggle)
+        add = button(_("Request / link"), "plus", "primary", self._request_bar.toggle)
         self._req_msg = label("", size=12, wrap=True)
         self._req_msg.hide()
         self.actions = QWidget()
-        self._settings_btn = button("Ajustes", "settings", slot=self._open_settings,
-                                    tooltip="Reglas de song requests y salida de audio")
+        self._settings_btn = button(_("Settings"), "settings", slot=self._open_settings,
+                                    tooltip=_("Song request rules and audio output"))
         self.actions.setLayout(hbox(self._req_btn, self._settings_btn, spacing=10))
 
         # ----------------------------------------------------- tarjeta principal
@@ -362,7 +363,7 @@ class SongsTab(QWidget):
         self._state_pill = Pill("DETENIDO", t.TEXT_3, size=10)
         self._by = label("", color=t.TEXT_3, size=12, mono=True)
         self._src_pill = Pill("", t.TEXT_2, size=9)
-        self._title = ElidedLabel("Nada sonando")
+        self._title = ElidedLabel(_("Nothing playing"))
         self._title.setStyleSheet("font-size: 20px; font-weight: 700;")
         self._channel = label("", color=t.TEXT_2, size=12, mono=True)
         info = QWidget()
@@ -370,19 +371,19 @@ class SongsTab(QWidget):
                             self._title, self._channel, spacing=6))
         self._fav_btn = icon_button("star", "", self._toggle_favorite, t.TEXT_2, 22, "iconBox")
         self._fav_btn.hide()
-        self._ban_btn = icon_button("ban", "Bloquear este vídeo (lista negra) y saltarlo", self._block_current,
+        self._ban_btn = icon_button("ban", _("Block this video (blocklist) and skip it"), self._block_current,
                                     t.RED, 14, "iconBox")
         self._ban_btn.setFixedSize(BAN_SIZE, BAN_SIZE)
         self._ban_btn.hide()
         top = hbox(self._art, info, self._fav_btn, icon_label("audio-lines", t.ACCENT, 32), spacing=20)
         top.setStretchFactor(info, 1)
 
-        self._play = icon_button("play", "Reproducir / pausar", self._toggle_play, "#ffffff", 20, "playBtn")
+        self._play = icon_button("play", _("Play / pause"), self._toggle_play, "#ffffff", 20, "playBtn")
         self._play.setFixedSize(50, 50)
         self._play.setStyleSheet("border-radius: 25px;")
-        self._prev = icon_button("skip-back", "Canción anterior", lambda: self.svc.previous(), t.TEXT_2, 20)
-        nxt = icon_button("skip-forward", "Saltar", lambda: self.svc.skip(), t.TEXT_2, 20)
-        stop = icon_button("square", "Detener", lambda: self.svc.stop(), t.TEXT_2, 17)
+        self._prev = icon_button("skip-back", _("Previous song"), lambda: self.svc.previous(), t.TEXT_2, 20)
+        nxt = icon_button("skip-forward", _("Skip"), lambda: self.svc.skip(), t.TEXT_2, 20)
+        stop = icon_button("square", _("Stop"), lambda: self.svc.stop(), t.TEXT_2, 17)
         self._shuffle = icon_button("shuffle", "", lambda: self.svc.set_shuffle(not self._status.shuffle),
                                     t.TEXT_2, 18)
         self._repeat = icon_button("repeat", "", lambda: self.svc.set_repeat(not self._status.repeat),
@@ -400,11 +401,9 @@ class SongsTab(QWidget):
         self._vol_lbl = label(f"{service.config.volume}%", color=t.TEXT_2, size=11, mono=True)
         self._volume.valueChanged.connect(lambda v: self._vol_lbl.setText(f"{v}%"))
         self._volume.sliderReleased.connect(lambda: self.svc.set_volume(self._volume.value()))
-        obs = button("Overlay OBS", "monitor", "outlineAccent", self._overlay, icon_color=t.ACCENT_SOFT,
-                     tooltip="Tarjeta «Sonando ahora» con portada para OBS (Fuente de navegador): "
-                             "diseño, URL y activar/desactivar.")
-        self._video_btn = icon_button("eye-off", "Mostrar el vídeo (solo para verlo; se controla con estos botones. "
-                                      "Si YouTube pide aceptar las cookies, se puede responder ahí)",
+        obs = button(_("OBS overlay"), "monitor", "outlineAccent", self._overlay, icon_color=t.ACCENT_SOFT,
+                     tooltip=_("“Now playing” card with cover for OBS (browser source): design, link and on/off."))
+        self._video_btn = icon_button("eye-off", _("Show the video (only to watch; use these buttons to control it. If YouTube asks to accept cookies, you can answer there)"),
                                       self._toggle_video, t.TEXT_2, 17, "iconBox")
         # Ancho: todo en una fila. Estrecho: la barra de progreso baja a una segunda fila y el botón
         # de OBS queda solo con icono (ver _layout_controls)
@@ -426,25 +425,25 @@ class SongsTab(QWidget):
         self._now_card = now_card
 
         # -------------------------------------------- pestañas: cola | respaldo
-        self._tabs = ChipGroup([("Cola de reproducción", "queue", "list-music"),
-                                ("Playlist de respaldo", "backup", "history"),
-                                ("Lista negra", "blacklist", "ban")])
+        self._tabs = ChipGroup([(_("Song queue"), "queue", "list-music"),
+                                (_("Reserve list"), "backup", "history"),
+                                (_("Blocklist"), "blacklist", "ban")])
         self._tabs.set_value("queue")
         self._tabs.changed.connect(self._show_list)
 
         # ------------------------------------------------------------- cola
-        self._filter = SearchBox("Filtrar en cola…")
+        self._filter = SearchBox(_("Filter the queue…"))
         self._filter.setMinimumWidth(120)
         self._filter.setMaximumWidth(220)
         self._filter.textChanged.connect(self.reload)
         self._source = QComboBox()
-        self._source.addItem("Todas las fuentes", None)
+        self._source.addItem(_("All sources"), None)
         self._source.addItem(t.icon("tv", t.ACCENT), "Twitch", Platform.TWITCH)
         self._source.addItem(t.icon("zap", t.KICK), "Kick", Platform.KICK)
         self._source.currentIndexChanged.connect(self.reload)
         queue_head = hbox(add, clear, self._request_bar, None, self._filter, self._source, spacing=12)
         self._queue_list = vbox(spacing=10)
-        self._queue_empty = label("La cola está vacía. Los viewers piden canciones con !sr <enlace o nombre>.",
+        self._queue_empty = label(_("The queue is empty. Viewers ask for songs with !sr <link or name>."),
                                   color=t.TEXT_3, size=13, wrap=True)
         queue_page = QWidget()
         queue_page.setLayout(vbox(queue_head, self._req_msg, self._queue_list, self._queue_empty, None, spacing=12))
@@ -483,7 +482,7 @@ class SongsTab(QWidget):
         self._saved = label("", color=t.GREEN, size=11, mono=True)
         self._perm = QComboBox()
         for p in Permission:
-            self._perm.addItem("Todos los viewers" if p is Permission.EVERYONE else p.label, int(p))
+            self._perm.addItem(_("All viewers") if p is Permission.EVERYONE else p.label, int(p))
         self._perm.setCurrentIndex(cfg.permission)
         self._perm.currentIndexChanged.connect(self._save_rules)
 
@@ -501,18 +500,18 @@ class SongsTab(QWidget):
             s.valueChanged.connect(lambda _v, sl=s: None if sl.isSliderDown() else self._save_rules())
         self._update_rule_labels()
         body = vbox(
-            hbox(icon_label("settings", t.ACCENT_SOFT, 16), label("REGLAS DE SONG REQUESTS", "sectionTitle"), None,
+            hbox(icon_label("settings", t.ACCENT_SOFT, 16), label(_("SONG REQUEST RULES"), "sectionTitle"), None,
                  self._saved, spacing=8),
             8,
-            label("Permitir peticiones a:", color=t.TEXT_2, size=12, mono=True), self._perm,
+            label(_("Allow requests from:"), color=t.TEXT_2, size=12, mono=True), self._perm,
             6,
-            hbox(label("Máx. canciones / usuario", color=t.TEXT_2, size=12, mono=True), None, self._max_user_lbl),
+            hbox(label(_("Most songs per person"), color=t.TEXT_2, size=12, mono=True), None, self._max_user_lbl),
             self._max_user,
-            hbox(label("Duración máx. por vídeo", color=t.TEXT_2, size=12, mono=True), None, self._max_dur_lbl),
+            hbox(label(_("Longest video"), color=t.TEXT_2, size=12, mono=True), None, self._max_dur_lbl),
             self._max_dur,
-            hbox(label("Requerir Puntos de Canal (Twitch)", color=t.TEXT_3, size=12, mono=True), None,
-                 soon(Toggle(False), "puntos de canal")),
-            label("El streamer no tiene límite de duración ni de cola.", color=t.TEXT_3, size=11, wrap=True),
+            hbox(label(_("Require channel points (Twitch)"), color=t.TEXT_3, size=12, mono=True), None,
+                 soon(Toggle(False), _("channel points"))),
+            label(_("The streamer has no limit on length or queue."), color=t.TEXT_3, size=11, wrap=True),
             spacing=8, margins=(20, 18, 20, 18),
         )
         return frame("card", body)
@@ -521,27 +520,21 @@ class SongsTab(QWidget):
         """«Avanzado»: clave de API de YouTube (opcional), plegada. Sin ella !sr usa el método sin clave."""
         self._yt_key = QLineEdit(credentials.get_secret(API_KEY_SECRET) or "")
         self._yt_key.setEchoMode(QLineEdit.Password)
-        self._yt_key.setPlaceholderText("Pega aquí tu clave (opcional)")
+        self._yt_key.setPlaceholderText(_("Paste your key here (optional)"))
         self._yt_key.editingFinished.connect(self.save_youtube_key)
-        show = icon_button("eye-off", "Mostrar u ocultar la clave", None, t.TEXT_2, 16, "iconBox")
+        show = icon_button("eye-off", _("Show or hide the key"), None, t.TEXT_2, 16, "iconBox")
         show.setCheckable(True)
         show.toggled.connect(lambda on: self._yt_key.setEchoMode(QLineEdit.Normal if on else QLineEdit.Password))
         help_label = label(
-            "Es <b>opcional</b>: sin clave, !sr busca igualmente. Con ella la búsqueda usa la API oficial "
-            "(gratis, unas 100 búsquedas por texto al día) y, si falla, vuelve al método sin clave.<br>"
-            "1. <a href='https://console.cloud.google.com/apis/library/youtube.googleapis.com'>Habilita YouTube "
-            "Data API v3</a> en Google Cloud.<br>"
-            "2. En <a href='https://console.cloud.google.com/apis/credentials'>Credenciales</a>: "
-            "<b>Crear credenciales → Clave de API</b>.<br>"
-            "3. Recomendado: restringe la clave solo a <i>YouTube Data API v3</i> y pégala aquí.",
+            _("It is <b>optional</b>: without a key, !sr still searches. With one, the search uses the official YouTube service (free, about 100 text searches a day) and, if that fails, goes back to the no-key way.<br>1. <a href='https://console.cloud.google.com/apis/library/youtube.googleapis.com'>Turn on YouTube Data API v3</a> in Google Cloud.<br>2. In <a href='https://console.cloud.google.com/apis/credentials'>Credentials</a>: <b>Create credentials → API key</b>.<br>3. Recommended: limit the key to <i>YouTube Data API v3</i> only and paste it here."),
             color=t.TEXT_2, size=12, wrap=True)
         help_label.setOpenExternalLinks(True)
         card = frame("card", vbox(
-            hbox(icon_label("youtube", t.RED, 16), label("CLAVE DE API DE YOUTUBE", "sectionTitle"), None, spacing=8),
+            hbox(icon_label("youtube", t.RED, 16), label(_("YOUTUBE KEY"), "sectionTitle"), None, spacing=8),
             help_label, hbox(self._yt_key, show, spacing=8),
             spacing=10, margins=(20, 18, 20, 18)))
         fold = QToolButton()
-        fold.setText("Avanzado")
+        fold.setText(_("Advanced"))
         fold.setCheckable(True)
         fold.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
 
@@ -566,10 +559,8 @@ class SongsTab(QWidget):
     def _build_output_help(self) -> QFrame:
         """La salida del reproductor no se elige aquí: YouTube necesitaría permiso de micrófono."""
         return frame("card", vbox(
-            hbox(icon_label("volume-2", t.ACCENT_SOFT, 16), label("SALIDA DE AUDIO", "sectionTitle"), None, spacing=8),
-            label("Para enviar la música a otro canal o dispositivo, pon una canción y asigna "
-                  "<b>QtWebEngineProcess</b> en Wave Link o en Configuración de Windows → Sistema → Sonido → "
-                  "Mezclador de volumen.", color=t.TEXT_2, size=12, wrap=True),
+            hbox(icon_label("volume-2", t.ACCENT_SOFT, 16), label(_("AUDIO OUTPUT"), "sectionTitle"), None, spacing=8),
+            label(_("To send the music to another channel or device, play a song and set <b>QtWebEngineProcess</b> in Wave Link or in Windows Settings → System → Sound → Volume mixer."), color=t.TEXT_2, size=12, wrap=True),
             spacing=10, margins=(20, 18, 20, 18),
         ))
 
@@ -580,9 +571,9 @@ class SongsTab(QWidget):
 
     def _build_backup(self) -> QWidget:
         self._backup_input = QLineEdit()
-        self._backup_input.setPlaceholderText("Añadir: enlace de YouTube o nombre de la canción")
+        self._backup_input.setPlaceholderText(_("Add: YouTube link or song name"))
         self._backup_input.returnPressed.connect(self._add_backup)
-        self._backup_filter = SearchBox("Filtrar en respaldo…")
+        self._backup_filter = SearchBox(_("Filter the reserve list…"))
         self._backup_filter.setMinimumWidth(120)
         self._backup_filter.setMaximumWidth(220)
         self._backup_filter.textChanged.connect(self._reload_backup)
@@ -591,10 +582,9 @@ class SongsTab(QWidget):
         self._backup_empty = label("", color=t.TEXT_3, size=13, wrap=True)
         page = QWidget()
         page.setLayout(vbox(
-            hbox(self._backup_input, icon_button("plus", "Añadir al respaldo", self._add_backup, t.TEXT, 16, "iconBox"),
+            hbox(self._backup_input, icon_button("plus", _("Add to the reserve list"), self._add_backup, t.TEXT, 16, "iconBox"),
                  12, self._backup_filter, spacing=8),
-            label("Suena en bucle cuando no hay peticiones (solo si el reproductor está en marcha), en orden "
-                  "o al azar con el botón de aleatorio. La ★ de una petición también la añade aquí.",
+            label(_("It plays in a loop when nobody has asked for a song (only while the player is running), in order or shuffled with the shuffle button. The ★ on a request also adds it here."),
                   color=t.TEXT_3, size=12, wrap=True),
             self._backup_msg, self._backup_list, self._backup_empty, None,
             spacing=12,
@@ -606,18 +596,17 @@ class SongsTab(QWidget):
         for k, text in BLACKLIST_KINDS.items():
             self._bl_kind.addItem(text, k)
         self._bl_value = QLineEdit()
-        self._bl_value.setPlaceholderText("Enlace de vídeo, canal o palabra en el título")
+        self._bl_value.setPlaceholderText(_("Video link, channel or word in the title"))
         self._bl_value.returnPressed.connect(self._add_blacklist)
         self._bl_msg = label("", color=t.RED, size=11, wrap=True)
         self._bl_list = vbox(spacing=10)
-        self._bl_empty = label("La lista negra está vacía. Aquí aparece lo que bloquees; se quita con la papelera.",
+        self._bl_empty = label(_("The blocklist is empty. What you block shows up here; remove it with the trash can."),
                                color=t.TEXT_3, size=13, wrap=True)
         page = QWidget()
         page.setLayout(vbox(
             hbox(self._bl_kind, self._bl_value,
-                 icon_button("plus", "Bloquear", self._add_blacklist, t.TEXT, 16, "iconBox"), spacing=8),
-            label("Los vídeos, canales o palabras de esta lista no se aceptan como petición. El botón de la tarjeta "
-                  "de reproducción bloquea y salta lo que suena.", color=t.TEXT_3, size=12, wrap=True),
+                 icon_button("plus", _("Block"), self._add_blacklist, t.TEXT, 16, "iconBox"), spacing=8),
+            label(_("Videos, channels or words in this list are not accepted as requests. The button on the player card blocks and skips what is playing."), color=t.TEXT_3, size=12, wrap=True),
             self._bl_msg, self._bl_list, self._bl_empty, None,
             spacing=12,
         ))
@@ -659,7 +648,7 @@ class SongsTab(QWidget):
             self._controls.removeWidget(self._bar_row)
             self._controls_top.insertWidget(7, self._bar_row, 1)  # tras los 6 botones y el espacio de 12
         self._vol_lbl.setVisible(not narrow)
-        self._obs_btn.setText("" if narrow else "Overlay OBS")
+        self._obs_btn.setText("" if narrow else _("OBS overlay"))
 
     def _place_ban_button(self) -> None:
         card = self._now_card
@@ -703,12 +692,12 @@ class SongsTab(QWidget):
 
     def _update_rule_labels(self) -> None:
         mu, md = self._max_user.value(), self._max_dur.value()
-        self._max_user_lbl.setText(str(mu) if mu else "Sin límite")
-        self._max_dur_lbl.setText(f"{md:02d}:00 min" if md else "Sin límite")
+        self._max_user_lbl.setText(str(mu) if mu else _("No limit"))
+        self._max_dur_lbl.setText(f"{md:02d}:00 min" if md else _("No limit"))
 
     def _save_rules(self) -> None:
         self.svc.update_settings(Permission(self._perm.currentData()), self._max_dur.value(), self._max_user.value())
-        self._saved.setText("Guardado")
+        self._saved.setText(_("Saved"))
 
     def _add_backup(self) -> None:
         text = self._backup_input.text().strip()
@@ -716,7 +705,7 @@ class SongsTab(QWidget):
             spawn(self._do_add_backup(text))
 
     async def _do_add_backup(self, text: str) -> None:
-        self._backup_msg.setText(f"<span style='color:{t.TEXT_3}'>Buscando…</span>")
+        self._backup_msg.setText(_("<span style='color:{0}'>Searching…</span>").format(t.TEXT_3))
         try:
             info = await self.svc.find_video(text)
             self.svc.repo.backup_add(info)
@@ -724,7 +713,7 @@ class SongsTab(QWidget):
             self._backup_msg.setText(f"<span style='color:{t.RED}'>{exc}</span>")
             return
         self._backup_input.clear()
-        self._backup_msg.setText(f"<span style='color:{t.GREEN}'>Añadida: {info.title}</span>")
+        self._backup_msg.setText(_("<span style='color:{0}'>Added: {1}</span>").format(t.GREEN, info.title))
 
     def _add_blacklist(self) -> None:
         try:
@@ -741,7 +730,7 @@ class SongsTab(QWidget):
     async def _do_request(self, text: str) -> None:
         bar = self._request_bar
         bar.set_busy(True)
-        self._req_msg.setText(f"<span style='color:{t.TEXT_3}'>Buscando…</span>")
+        self._req_msg.setText(_("<span style='color:{0}'>Searching…</span>").format(t.TEXT_3))
         self._req_msg.show()
         try:
             await self.svc.add_from_app(text, self.owner_name(), self.default_platform())
@@ -759,8 +748,8 @@ class SongsTab(QWidget):
         repo = self.svc.repo
         pending = repo.queue_pending()
         backup = repo.backup_list()
-        self._tabs.set_text("queue", f"Cola de reproducción ({len(pending)})")
-        self._tabs.set_text("backup", f"Playlist de respaldo ({len(backup)})")
+        self._tabs.set_text("queue", _("Song queue ({0})").format(len(pending)))
+        self._tabs.set_text("backup", _("Reserve list ({0})").format(len(backup)))
         query = self._filter.text().strip().lower()
         source = self._source.currentData()
         cur = self._status.current
@@ -778,7 +767,7 @@ class SongsTab(QWidget):
         self._reload_backup(backup)
 
         blocked = repo.blacklist_list()
-        self._tabs.set_text("blacklist", f"Lista negra ({len(blocked)})")
+        self._tabs.set_text("blacklist", _("Blocklist ({0})").format(len(blocked)))
         clear_layout(self._bl_list)
         for e in blocked:
             self._bl_list.addWidget(BlacklistRow(self, e))
@@ -797,8 +786,8 @@ class SongsTab(QWidget):
             if not query or query in s.title.lower() or query in s.channel.lower():
                 self._backup_list.addWidget(BackupRow(self, s, i, s.id == playing_id))
                 shown += 1
-        self._backup_empty.setText("No hay coincidencias." if backup else
-                                   "Vacía. Añade canciones arriba o con la ★ de una petición.")
+        self._backup_empty.setText(_("No matches.") if backup else
+                                   _("Empty. Add songs above or with the ★ on a request."))
         self._backup_empty.setVisible(shown == 0)
 
     def _on_status(self, st: SongStatus) -> None:
@@ -811,29 +800,29 @@ class SongsTab(QWidget):
         self._update_favorite()
         s = st.current
         enabled = self.svc.config.enabled
-        self._req_btn.setText(f"Peticiones: {'ACTIVO' if enabled else 'CERRADO'}")
+        self._req_btn.setText(_("Requests: {0}").format('ACTIVO' if enabled else 'CERRADO'))
         self._req_btn.setObjectName("success" if enabled else "danger")
         self._req_btn.setIcon(t.icon("radio", t.GREEN if enabled else t.RED, 12))
         self._req_btn.style().unpolish(self._req_btn)
         self._req_btn.style().polish(self._req_btn)
         if s is None:
             self._state_pill.set("DETENIDO", t.TEXT_3)
-            self._set_title("Nada sonando")
-            self._by.setText("Pulsa reproducir o espera a la primera petición")
+            self._set_title(_("Nothing playing"))
+            self._by.setText(_("Press play or wait for the first request"))
             self._channel.setText("")
             self._src_pill.hide()
             self.set_progress(0, 0)
         else:
             if st.paused:
-                self._state_pill.set("EN PAUSA", t.AMBER, "pause")
+                self._state_pill.set(_("PAUSED"), t.AMBER, "pause")
             else:
-                self._state_pill.set("EN REPRODUCCIÓN", t.GREEN, "radio")
+                self._state_pill.set(_("PLAYING"), t.GREEN, "radio")
             self._set_title(s.title)
             if st.from_backup or not s.requested_by:
-                self._by.setText("Lista de respaldo")
+                self._by.setText(_("Reserve list"))
                 self._src_pill.hide()
             else:
-                self._by.setText(f"Solicitado por: <b style='color:{t.TEXT}'>{s.requested_by}</b>")
+                self._by.setText(_("Asked by: <b style='color:{0}'>{1}</b>").format(t.TEXT, s.requested_by))
                 if s.platform in _SOURCE:
                     self._src_pill.set(*_SOURCE[s.platform])
                     self._src_pill.show()
@@ -842,9 +831,9 @@ class SongsTab(QWidget):
         self._play.setIcon(t.icon("pause" if s is not None and not st.paused else "play", "#ffffff", 20))
         self._prev.setEnabled(st.has_previous)
         self._shuffle.setIcon(t.icon("shuffle", t.ACCENT if st.shuffle else t.TEXT_2, 18))
-        self._shuffle.setToolTip("Aleatorio en el respaldo: " + ("activado" if st.shuffle else "desactivado"))
+        self._shuffle.setToolTip(_("Shuffle in the reserve list: ") + ("activado" if st.shuffle else "desactivado"))
         self._repeat.setIcon(t.icon("repeat", t.ACCENT if st.repeat else t.TEXT_2, 18))
-        self._repeat.setToolTip("Repetir la canción actual: " + ("activado" if st.repeat else "desactivado"))
+        self._repeat.setToolTip(_("Repeat the current song: ") + ("activado" if st.repeat else "desactivado"))
         if not self._volume.isSliderDown():
             self._volume.setValue(st.volume)
 
@@ -873,11 +862,11 @@ class RequestBar(QWidget):
         self._open = False
         self._inner = QWidget(self)  # ancho fijo: al crecer la barra se descubre de izquierda a derecha
         self._input = QLineEdit()
-        self._input.setPlaceholderText("Enlace de YouTube o «artista - canción»")
+        self._input.setPlaceholderText(_("YouTube link or “artist - song”"))
         self._input.setMinimumHeight(36)
         self._input.returnPressed.connect(self._submit)
-        self._ok = button("Añadir", "plus", "primary", self._submit)
-        close = icon_button("x", "Cerrar (Esc)", self.collapse, t.TEXT_2, 16)
+        self._ok = button(_("Add"), "plus", "primary", self._submit)
+        close = icon_button("x", _("Close (Esc)"), self.collapse, t.TEXT_2, 16)
         self._inner.setLayout(hbox(self._input, self._ok, close, spacing=8))
         self._inner.setFixedWidth(self.WIDTH)
         self.setFixedHeight(max(36, self._inner.sizeHint().height()))
@@ -940,8 +929,7 @@ class SongSettingsDialog(ModalDialog):
 
     def __init__(self, parent: QWidget, rules: QWidget, youtube_key: QWidget, output_help: QWidget,
                  on_close=None) -> None:
-        super().__init__("Ajustes de Song Requests", "Quién puede pedir canciones, límites, clave de YouTube y "
-                         "salida de audio. Los cambios se guardan al momento.", "settings", parent, width=640)
+        super().__init__(_("Song request settings"), _("Who can ask for songs, limits, YouTube key and audio output. Changes are saved right away."), "settings", parent, width=640)
         self._on_close = on_close
         inner = QWidget()
         inner.setObjectName("srSettingsInner")
@@ -961,7 +949,7 @@ class SongSettingsDialog(ModalDialog):
         area.setFixedHeight(max(320, min(540, available - 300)))
         self.body.addWidget(area)
         self.footer.addStretch(1)
-        self.footer.addWidget(button("Cerrar", slot=self.accept))
+        self.footer.addWidget(button(_("Close"), slot=self.accept))
 
     def done(self, result: int) -> None:
         if self._on_close is not None:

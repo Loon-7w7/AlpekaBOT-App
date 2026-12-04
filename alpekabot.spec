@@ -1,7 +1,7 @@
 # Empaquetado con PyInstaller (carpeta, sin consola). Se ejecuta desde scripts/release.py.
 a = Analysis(
     ["main.py"],
-    datas=[("alpekabot/assets", "alpekabot/assets")],
+    datas=[("alpekabot/assets", "alpekabot/assets"), ("alpekabot/locales", "alpekabot/locales")],
     # keyring elige su backend en tiempo de ejecución: PyInstaller no lo detecta solo
     hiddenimports=["keyring.backends.Windows"],
     excludes=["pytest", "tests"],

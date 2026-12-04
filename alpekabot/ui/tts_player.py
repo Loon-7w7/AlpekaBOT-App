@@ -7,6 +7,7 @@ import logging
 
 from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QObject, QUrl
 from PySide6.QtMultimedia import QAudioDevice, QAudioOutput, QMediaDevices, QMediaPlayer
+from ..i18n import _
 
 log = logging.getLogger(__name__)
 
@@ -69,4 +70,4 @@ class QtTtsPlayer(QObject):
 
     def _on_error(self, _error, text: str) -> None:
         if self._done and not self._done.done():
-            self._done.set_exception(RuntimeError(text or "error de audio"))
+            self._done.set_exception(RuntimeError(text or _("audio error")))

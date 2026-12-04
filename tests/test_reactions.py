@@ -198,7 +198,7 @@ def test_guardar_y_leer_conserva_todo(h):
     (Reaction("a", EventKind.FOLLOW, (Step(WAIT),)), "duración"),
     (Reaction("a", EventKind.FOLLOW, (Step(WAIT, seconds=121),)), "duración"),
     (Reaction("a", EventKind.FOLLOW, message="x" * 501), "supera"),
-    (Reaction("a", EventKind.FOLLOW, (HK,), cooldown_s=-1), "cooldown"),
+    (Reaction("a", EventKind.FOLLOW, (HK,), cooldown_s=-1), "tiempo de espera"),
 ])
 def test_validacion(h, bad, error):
     with pytest.raises(ValueError, match=error):

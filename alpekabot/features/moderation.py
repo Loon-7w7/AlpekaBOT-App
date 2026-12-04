@@ -20,6 +20,7 @@ from collections import OrderedDict, deque
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Callable
 
+from ..i18n import _
 from ..config import ModerationConfig
 from ..core.event_bus import EventBus
 from ..core.models import ChatMessage, Permission, Platform
@@ -37,16 +38,16 @@ DEFAULT_TIMEOUT_S = 600
 MAX_HISTORY = 5000  # filas que se guardan en mod_actions; las más viejas se borran
 BAN_STEP = -1  # valor de un paso del escalado que significa "ban permanente"
 
-REASON_LINK = "no se permiten enlaces"
-REASON_WORD = "lenguaje no permitido"
+REASON_LINK = _("links are not allowed")
+REASON_WORD = _("language not allowed")
 
 ACTION_LABELS = {
-    "warn": "Aviso (borrado)",
-    "delete": "Borrado",
-    "timeout": "Timeout",
-    "ban": "Ban",
-    "unban": "Desbaneo",
-    "permit": "Permiso de enlace",
+    "warn": _("Warning (deleted)"),
+    "delete": _("Deleted"),
+    "timeout": _("Mute"),
+    "ban": _("Block"),
+    "unban": _("Unblock"),
+    "permit": _("Link permission"),
 }
 
 
@@ -84,7 +85,7 @@ def parse_duration(text: str) -> int | None:
 
 def format_escalation(steps: list[int]) -> str:
     """[0, 60, -1] -> 'aviso, 60, ban'."""
-    return ", ".join("aviso" if s == 0 else "ban" if s < 0 else str(s) for s in steps)
+    return ", ".join(_("warn") if s == 0 else "ban" if s < 0 else str(s) for s in steps)
 
 
 def parse_escalation(text: str) -> list[int]:
@@ -94,19 +95,19 @@ def parse_escalation(text: str) -> list[int]:
         token = raw.strip().lower()
         if not token:
             continue
-        if token == "aviso":
+        if token in ("aviso", "warn"):
             steps.append(0)
         elif token == "ban":
             steps.append(BAN_STEP)
         else:
             seconds = parse_duration(token)
             if seconds is None:
-                raise ValueError(f"«{raw.strip()}» no es válido: usa aviso, ban o una duración (60, 10m, 1h).")
+                raise ValueError(_("“{0}” is not valid: use warn, ban or a time (60, 10m, 1h).").format(raw.strip()))
             steps.append(seconds)
     if not steps:
-        raise ValueError("El escalado necesita al menos un paso.")
+        raise ValueError(_("The steps need at least one step."))
     if len(steps) > 10:
-        raise ValueError("Como máximo 10 pasos.")
+        raise ValueError(_("At most 10 steps."))
     return steps
 
 
@@ -192,10 +193,10 @@ def compile_word(pattern: str, is_regex: bool = False) -> re.Pattern:
         try:
             return re.compile(pattern, re.IGNORECASE)
         except re.error as exc:
-            raise ValueError(f"Expresión regular no válida: {exc}") from None
+            raise ValueError(_("Not a valid pattern: {0}").format(exc)) from None
     letters = [c for c in fold(pattern) if c.isalnum()]
     if not letters:
-        raise ValueError("La palabra debe tener al menos una letra o número.")
+        raise ValueError(_("The word needs at least one letter or number."))
     body = _SEP.join(f"[{re.escape(_LOOKALIKES.get(c, c))}]+" for c in letters)
     return re.compile(rf"(?<![^\W_]){body}(?:e?s)?(?![^\W_])")
 
@@ -244,9 +245,9 @@ class ModerationRepository:
     def word_add(self, pattern: str, is_regex: bool = False) -> None:
         pattern = pattern.strip()
         if not pattern:
-            raise ValueError("Escribe una palabra.")
+            raise ValueError(_("Type a word."))
         if len(pattern) > 200:
-            raise ValueError("Máximo 200 caracteres.")
+            raise ValueError(_("At most 200 characters."))
         compile_word(pattern, is_regex)  # valida
         stored = pattern if is_regex else fold(pattern)
         try:
@@ -256,7 +257,7 @@ class ModerationRepository:
                     (stored, int(is_regex), utc_now_iso()),
                 )
         except sqlite3.IntegrityError:
-            raise ValueError("Esa entrada ya está en la lista.") from None
+            raise ValueError(_("That entry is already in the list.")) from None
         self._words_changed()
 
     def word_remove(self, word_id: int) -> None:
@@ -454,7 +455,7 @@ class ModerationService:
         ))
         if self.config.announce and announce:
             if action == "timeout":
-                text = f"@{msg.user_name} {reason}: timeout de {format_duration(duration)}."
+                text = _("@{0} {1}: muted for {2}.").format(msg.user_name, reason, format_duration(duration))
             elif action == "ban":
                 text = f"@{msg.user_name} {reason}: baneado."
             else:
@@ -514,22 +515,22 @@ class ModerationService:
         """Busca a un usuario por su nombre (primero entre los que han escrito). Lanza PlatformError."""
         login = name.strip().lstrip("@").lower()
         if not re.fullmatch(r"[\w\-]{1,40}", login):
-            raise PlatformError("Nombre de usuario no válido.")
+            raise PlatformError(_("Not a valid user name."))
         known = self._chatters.get((platform, login))
         if known:
             return known
         client = self._bot.platforms.get(platform)
         found = await client.lookup_user(login) if client else None
         if not found:
-            raise PlatformError(f"No encuentro a «{login}» en {platform.label}.")
+            raise PlatformError(_("I cannot find “{0}” on {1}.").format(login, platform.label))
         return Chatter(found[0], found[1], ())
 
     def _check_target(self, platform: Platform, target: Chatter) -> None:
         client = self._bot.platforms.get(platform)
         if client is not None and target.user_id == client.bot_user_id:
-            raise PlatformError("No puedo sancionarme a mí mismo.")
+            raise PlatformError(_("I cannot punish myself."))
         if "broadcaster" in target.badges or "moderator" in target.badges:
-            raise PlatformError(f"{target.user_name} es moderador o el streamer: no se le puede sancionar.")
+            raise PlatformError(_("{0} is a moderator or the streamer: they cannot be penalized.").format(target.user_name))
 
     async def delete(self, msg: ChatMessage, moderator: str = "App") -> None:
         await self._bot.platforms[msg.platform].delete_message(msg.message_id)
@@ -564,35 +565,35 @@ class ModerationService:
 
     async def _cmd_timeout(self, msg: ChatMessage, args: list[str]) -> str | None:
         if not args:
-            return f"@{msg.user_name} Uso: !timeout usuario [duración: 600, 10m, 1h] [motivo]"
+            return _("@{0} Use: !timeout user [time: 600, 10m, 1h] [reason]").format(msg.user_name)
         seconds = parse_duration(args[1]) if len(args) > 1 else None
         rest = args[2:] if seconds is not None else args[1:]
         seconds = seconds or DEFAULT_TIMEOUT_S
         return await self._manual(
             msg, args[0], lambda t, r: self.timeout(msg.platform, t, seconds, r, msg.user_name),
-            " ".join(rest), f"timeout de {format_duration(seconds)}",
+            " ".join(rest), _("mute for {0}").format(format_duration(seconds)),
         )
 
     async def _cmd_ban(self, msg: ChatMessage, args: list[str]) -> str | None:
         if not args:
-            return f"@{msg.user_name} Uso: !ban usuario [motivo]"
+            return _("@{0} Use: !ban user [reason]").format(msg.user_name)
         return await self._manual(msg, args[0], lambda t, r: self.ban(msg.platform, t, r, msg.user_name),
                                   " ".join(args[1:]), "baneado")
 
     async def _cmd_unban(self, msg: ChatMessage, args: list[str]) -> str | None:
         if not args:
-            return f"@{msg.user_name} Uso: !unban usuario"
+            return _("@{0} Use: !unban user").format(msg.user_name)
         return await self._manual(msg, args[0], lambda t, _r: self.unban(msg.platform, t, msg.user_name),
                                   "", "desbaneado")
 
     async def _cmd_permit(self, msg: ChatMessage, args: list[str]) -> str | None:
         if not args:
-            return f"@{msg.user_name} Uso: !permit usuario"
+            return _("@{0} Use: !permit user").format(msg.user_name)
         login = args[0].lstrip("@")
         chatter = self.known_chatter(msg.platform, login)
         name = chatter.user_name if chatter else login
         seconds = self.permit(msg.platform, login, name, msg.user_name)
-        return f"@{name} puedes enviar un enlace durante {format_duration(seconds)}."
+        return _("@{0} you can send a link for {1}.").format(name, format_duration(seconds))
 
     async def _manual(self, msg: ChatMessage, name: str, action, reason: str, done: str) -> str:
         try:

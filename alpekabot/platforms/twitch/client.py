@@ -20,6 +20,7 @@ from twitchAPI.object.eventsub import (
 from twitchAPI.twitch import Twitch
 from twitchAPI.type import CustomRewardRedemptionStatus, TwitchAPIException
 
+from ...i18n import _
 from ...config import TwitchConfig
 from ...core.event_bus import EventBus
 from ...core.models import (
@@ -113,12 +114,12 @@ class TwitchClient(PlatformClient):
             log.error("Twitch devolvió un error al conectar (%s)", name)
             await self._cleanup()
             self._set_state(ConnectionState.ERROR, name)
-            raise PlatformError(f"Twitch devolvió un error al conectar ({name})") from None
+            raise PlatformError(_("Twitch returned an error while connecting ({0})").format(name)) from None
         except Exception as exc:
             log.exception("Error conectando a Twitch")
             await self._cleanup()
             self._set_state(ConnectionState.ERROR, str(exc))
-            raise PlatformError(f"No se pudo conectar a Twitch: {exc}") from exc
+            raise PlatformError(_("Could not connect to Twitch: {0}").format(exc)) from exc
 
         self._set_state(
             ConnectionState.CONNECTED,
@@ -147,7 +148,7 @@ class TwitchClient(PlatformClient):
         try:
             await self._poll_stream()
         except TwitchAPIException as exc:
-            raise PlatformError(f"Twitch no respondió ({type(exc).__name__})") from None
+            raise PlatformError(_("Twitch did not answer ({0})").format(type(exc).__name__)) from None
 
     async def _poll_stream(self) -> None:
         api, streamer = self._streamer_api, self.streamer
@@ -194,25 +195,25 @@ class TwitchClient(PlatformClient):
         if not text:
             return
         if not self.is_connected or self._bot_api is None:
-            raise PlatformError("Twitch no está conectado")
+            raise PlatformError(_("Twitch is not connected"))
         if len(text) > MAX_MESSAGE_LEN:
-            raise PlatformError(f"El mensaje supera {MAX_MESSAGE_LEN} caracteres")
+            raise PlatformError(_("The message is longer than {0} characters").format(MAX_MESSAGE_LEN))
         try:
             resp = await self._bot_api.send_chat_message(
                 self.streamer.user_id, self.bot.user_id, text, reply_parent_message_id=reply_to_id
             )
         except TwitchAPIException as exc:
             # Sin el texto de la excepción: twitchAPI puede incluir URLs con el client_secret
-            raise PlatformError(f"Twitch rechazó el mensaje ({type(exc).__name__})") from None
+            raise PlatformError(_("Twitch refused the message ({0})").format(type(exc).__name__)) from None
         if not resp.is_sent:
-            reason = resp.drop_reason.message if resp.drop_reason else "motivo desconocido"
-            raise PlatformError(f"Twitch descartó el mensaje: {reason}")
+            reason = resp.drop_reason.message if resp.drop_reason else _("unknown reason")
+            raise PlatformError(_("Twitch dropped the message: {0}").format(reason))
 
     # ------------------------------------------------------------ moderación
     def _mod_context(self) -> tuple[Twitch, str, str]:
         """(cliente del bot, id del canal, id del moderador = el bot)."""
         if not self.is_connected or self._bot_api is None or self.bot is None or self.streamer is None:
-            raise PlatformError("Twitch no está conectado")
+            raise PlatformError(_("Twitch is not connected"))
         return self._bot_api, self.streamer.user_id, self.bot.user_id
 
     async def _moderate(self, what: str, call) -> None:
@@ -221,21 +222,20 @@ class TwitchClient(PlatformClient):
         except TwitchAPIException as exc:
             name = type(exc).__name__
             log.warning("Twitch rechazó %s (%s)", what, name)
-            bot = self.bot.login if self.bot else "el bot"
+            bot = self.bot.login if self.bot else _("the bot")
             raise PlatformError(
-                f"Twitch no dejó {what} ({name}). Comprueba que {bot} es moderador del canal "
-                f"(escribe /mod {bot} en tu chat)."
+                _("Twitch did not let me {0} ({1}). Check that {2} is a moderator of the channel (type /mod {3} in your chat).").format(what, name, bot, bot)
             ) from None
 
     async def delete_message(self, message_id: str) -> None:
         api, channel, mod = self._mod_context()
-        await self._moderate("borrar el mensaje", api.delete_chat_message(channel, mod, message_id))
+        await self._moderate(_("delete the message"), api.delete_chat_message(channel, mod, message_id))
 
     async def timeout_user(self, user_id: str, seconds: int, reason: str = "") -> None:
         api, channel, mod = self._mod_context()
         seconds = max(1, min(int(seconds), MAX_TIMEOUT_S))
         await self._moderate(
-            "aplicar el timeout", api.ban_user(channel, mod, user_id, reason[:MAX_REASON_LEN], seconds)
+            _("mute the user"), api.ban_user(channel, mod, user_id, reason[:MAX_REASON_LEN], seconds)
         )
 
     async def ban_user(self, user_id: str, reason: str = "") -> None:
@@ -247,17 +247,17 @@ class TwitchClient(PlatformClient):
         await self._moderate("desbanear", api.unban_user(channel, mod, user_id))
 
     async def lookup_user(self, login: str) -> tuple[str, str] | None:
-        api, _, _ = self._mod_context()
+        api, _unused1, _unused2 = self._mod_context()
         try:
             user = await first(api.get_users(logins=[login]))
         except TwitchAPIException as exc:
             log.warning("Twitch: no se pudo buscar al usuario (%s)", type(exc).__name__)
-            raise PlatformError("Twitch no pudo buscar a ese usuario") from None
+            raise PlatformError(_("Twitch could not look up that user")) from None
         return (user.id, user.display_name) if user else None
 
     # ------------------------------------------- título y categoría
     async def search_categories(self, query: str, limit: int = 10) -> list[Category]:
-        api, _ = self._streamer_context()
+        api, _unused = self._streamer_context()
         query = query.strip()
         if not query:
             return []
@@ -273,7 +273,7 @@ class TwitchClient(PlatformClient):
                     break
         except TwitchAPIException as exc:
             log.warning("Twitch: no se pudo buscar la categoría (%s)", type(exc).__name__)
-            raise PlatformError("Twitch no pudo buscar la categoría") from None
+            raise PlatformError(_("Twitch could not search the category")) from None
         return found[:limit]
 
     async def update_stream(self, title: str | None = None, category: Category | None = None) -> None:
@@ -281,9 +281,9 @@ class TwitchClient(PlatformClient):
         if title is not None:
             title = title.strip()
             if not title:
-                raise PlatformError("El título no puede estar vacío")
+                raise PlatformError(_("The title cannot be empty"))
             if len(title) > MAX_TITLE_LEN:
-                raise PlatformError(f"El título de Twitch admite {MAX_TITLE_LEN} caracteres como máximo")
+                raise PlatformError(_("The Twitch title allows at most {0} characters").format(MAX_TITLE_LEN))
         if title is None and category is None:
             return
         try:
@@ -293,8 +293,7 @@ class TwitchClient(PlatformClient):
             name = type(exc).__name__
             log.warning("Twitch rechazó el cambio de título/categoría (%s)", name)
             raise PlatformError(
-                f"Twitch no dejó cambiar el título o la categoría ({name}). "
-                "Si sigue pasando, reconecta la cuenta del streamer de Twitch."
+                _("Twitch did not let the title or category change ({0}). If it keeps happening, connect the Twitch streamer account again.").format(name)
             ) from None
         try:
             await self._poll_stream()  # refresca lo que muestran la app y las variables
@@ -310,16 +309,16 @@ class TwitchClient(PlatformClient):
             name = type(exc).__name__
             log.warning("Twitch rechazó crear el clip (%s)", name)
             raise PlatformError(
-                f"Twitch no dejó crear el clip ({name}). Si sigue pasando, reconecta la cuenta del streamer."
+                _("Twitch did not let the clip be made ({0}). If it keeps happening, connect the streamer account again.").format(name)
             ) from None
-        for _ in range(CLIP_POLL_TRIES):
+        for _attempt in range(CLIP_POLL_TRIES):
             await asyncio.sleep(CLIP_POLL_S)
             try:
                 if [c async for c in api.get_clips(clip_id=[created.id])]:
                     return f"https://clips.twitch.tv/{created.id}"
             except TwitchAPIException:
                 log.debug("Twitch: aún no se puede consultar el clip", exc_info=True)
-        raise PlatformError("Twitch no llegó a guardar el clip")
+        raise PlatformError(_("Twitch did not finish saving the clip"))
 
     async def profile_image_url(self) -> str | None:
         api, streamer_id = self._streamer_context()
@@ -331,7 +330,7 @@ class TwitchClient(PlatformClient):
     # ----------------------------------------------- premios (fase 7)
     def _streamer_context(self) -> tuple[Twitch, str]:
         if not self.is_connected or self._streamer_api is None or self.streamer is None:
-            raise PlatformError("Twitch no está conectado")
+            raise PlatformError(_("Twitch is not connected"))
         return self._streamer_api, self.streamer.user_id
 
     async def _rewards_call(self, what: str, call):
@@ -341,30 +340,29 @@ class TwitchClient(PlatformClient):
             name = type(exc).__name__
             log.warning("Twitch rechazó %s (%s)", what, name)
             raise PlatformError(
-                f"Twitch no dejó {what} ({name}). Los puntos de canal requieren ser afiliado o partner, "
-                "y la cuenta del streamer debe estar reconectada con los permisos nuevos."
+                _("Twitch did not let me {0} ({1}). Channel points need an affiliate or partner account, and the streamer account must be connected again with the new permissions.").format(what, name)
             ) from None
 
     async def list_rewards(self) -> list[Reward]:
         api, channel = self._streamer_context()
-        rewards = await self._rewards_call("leer los premios", api.get_custom_reward(channel))
+        rewards = await self._rewards_call(_("read the rewards"), api.get_custom_reward(channel))
         return [Reward(Platform.TWITCH, r.id, r.title, r.cost) for r in rewards]
 
     async def create_reward(self, title: str, cost: int, prompt: str = "", input_required: bool = False) -> Reward:
         api, channel = self._streamer_context()
-        r = await self._rewards_call("crear el premio",
+        r = await self._rewards_call(_("create the reward"),
                                      api.create_custom_reward(channel, title[:45], max(1, int(cost)), prompt or None,
                                                               is_user_input_required=input_required))
         return Reward(Platform.TWITCH, r.id, r.title, r.cost, managed=True)
 
     async def delete_reward(self, reward_id: str) -> None:
         api, channel = self._streamer_context()
-        await self._rewards_call("borrar el premio", api.delete_custom_reward(channel, reward_id))
+        await self._rewards_call(_("delete the reward"), api.delete_custom_reward(channel, reward_id))
 
     async def complete_redemption(self, reward_id: str, redemption_id: str, refund: bool) -> None:
         api, channel = self._streamer_context()
         status = CustomRewardRedemptionStatus.CANCELED if refund else CustomRewardRedemptionStatus.FULFILLED
-        await self._rewards_call("actualizar el canje",
+        await self._rewards_call(_("update the redeem"),
                                  api.update_redemption_status(channel, reward_id, redemption_id, status))
 
     # ------------------------------------------- eventos del canal (fase 7)
@@ -379,11 +377,11 @@ class TwitchClient(PlatformClient):
         await self._qt_loop.run_in_executor(None, self._streamer_eventsub.start)
         es = self._streamer_eventsub
         subs = [
-            ("canjes de puntos", es.listen_channel_points_custom_reward_redemption_add(sid, self._on_redemption)),
+            (_("channel point rewards"), es.listen_channel_points_custom_reward_redemption_add(sid, self._on_redemption)),
             ("follows", es.listen_channel_follow_v2(sid, sid, self._on_follow)),
             ("subs", es.listen_channel_subscribe(sid, self._on_subscribe)),
             ("renovaciones", es.listen_channel_subscription_message(sid, self._on_resub)),
-            ("subs regaladas", es.listen_channel_subscription_gift(sid, self._on_gift)),
+            (_("gifted subs"), es.listen_channel_subscription_gift(sid, self._on_gift)),
             ("bits", es.listen_channel_cheer(sid, self._on_cheer)),
             ("raids", es.listen_channel_raid(self._on_raid, to_broadcaster_user_id=sid)),
         ]
@@ -427,12 +425,12 @@ class TwitchClient(PlatformClient):
 
     async def _on_gift(self, event: ChannelSubscriptionGiftEvent) -> None:
         e = event.event
-        name = "Anónimo" if e.is_anonymous else (e.user_name or "")
+        name = _("Anonymous") if e.is_anonymous else (e.user_name or "")
         self._emit_event(ChannelEvent(Platform.TWITCH, EventKind.GIFT, e.user_id or "", name, int(e.total or 0)))
 
     async def _on_cheer(self, event: ChannelCheerEvent) -> None:
         e = event.event
-        name = "Anónimo" if e.is_anonymous else (e.user_name or "")
+        name = _("Anonymous") if e.is_anonymous else (e.user_name or "")
         self._emit_event(ChannelEvent(Platform.TWITCH, EventKind.BITS, e.user_id or "", name, int(e.bits or 0)))
 
     async def _on_raid(self, event: ChannelRaidEvent) -> None:

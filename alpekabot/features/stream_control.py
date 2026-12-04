@@ -18,6 +18,7 @@ import time
 from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING
 
+from ..i18n import _
 from ..config import CommandsConfig
 from ..core.models import Category, ChatMessage, Permission, Platform
 from ..platforms.base import PlatformClient, PlatformError
@@ -49,7 +50,7 @@ def best_category(query: str, found: list[Category]) -> Category | None:
 
 
 def _names(platforms) -> str:
-    return " y ".join(p.label for p in platforms)
+    return _(" and ").join(p.label for p in platforms)
 
 
 class StreamControl:
@@ -73,7 +74,7 @@ class StreamControl:
     def _client(self, platform: Platform) -> PlatformClient:
         client = self._platforms.get(platform)
         if client is None or not client.is_connected:
-            raise PlatformError(f"{platform.label} no está conectado")
+            raise PlatformError(_("{0} is not connected").format(platform.label))
         return client
 
     # ------------------------------------------------------------- cambios
@@ -83,7 +84,7 @@ class StreamControl:
         async def one(p: Platform) -> None:
             await self._client(p).update_stream(title=title)
 
-        return await self._run(platforms, one, "el título", live_only)
+        return await self._run(platforms, one, _("the title"), live_only)
 
     async def set_category(self, query: str, platforms,
                            live_only: bool = False) -> tuple[Results, dict[Platform, Category]]:
@@ -94,11 +95,11 @@ class StreamControl:
             client = self._client(p)
             cat = best_category(query, await client.search_categories(query, SEARCH_LIMIT))
             if cat is None:
-                raise PlatformError(f"no encontré la categoría «{query.strip()}»")
+                raise PlatformError(_("I could not find the category “{0}”").format(query.strip()))
             await client.update_stream(category=cat)
             applied[p] = cat
 
-        return await self._run(platforms, one, "la categoría", live_only), applied
+        return await self._run(platforms, one, _("the category"), live_only), applied
 
     async def _require_live(self, p: Platform) -> None:
         """Error si la plataforma no está en directo. Antes de rechazar vuelve a consultar,
@@ -109,9 +110,9 @@ class StreamControl:
         try:
             await asyncio.wait_for(client.refresh_stream(), REFRESH_TIMEOUT_S)
         except (PlatformError, asyncio.TimeoutError):
-            raise PlatformError("no pude comprobar si está en directo") from None
+            raise PlatformError(_("I could not check if it is live")) from None
         if not client.stream_info.is_live:
-            raise PlatformError("no está en directo")
+            raise PlatformError(_("it is not live"))
 
     async def _run(self, platforms, fn, what: str, live_only: bool = False) -> Results:
         """Aplica ``fn`` en cada plataforma a la vez. ``live_only``: solo en las que están en directo."""
@@ -127,7 +128,7 @@ class StreamControl:
                 return str(exc)
             except Exception:
                 log.exception("%s: error cambiando %s", p.label, what)
-                return "error inesperado (mira la consola)"
+                return _("unexpected error (see the console)")
             log.info("%s: %s cambiado", p.label, what)
             return None
 
@@ -168,11 +169,11 @@ class StreamControl:
             url = await self._client(p).create_clip()
         except PlatformError as exc:
             log.warning("%s: no se pudo crear el clip: %s", p.label, exc)
-            return f"{at} No se pudo crear el clip: {exc}"
+            return _("{0} The clip could not be made: {1}").format(at, exc)
         finally:
             self._clip_busy = False
         self._clip_last = self._clock()  # el cooldown solo corre tras un clip creado
-        return f"{at} Clip creado: {url}"
+        return _("{0} Clip created: {1}").format(at, url)
 
     def _targets(self, msg: ChatMessage, args: list[str]) -> tuple[list[Platform], list[str], str | None]:
         """(plataformas, argumentos sin el prefijo, error). Sin prefijo = todas las conectadas."""
@@ -181,7 +182,7 @@ class StreamControl:
             if chosen is not None:
                 client = self._platforms.get(chosen)
                 if client is None or not client.is_connected:
-                    return [], args[1:], f"{chosen.label} no está conectado."
+                    return [], args[1:], _("{0} is not connected.").format(chosen.label)
                 return [chosen], args[1:], None
         return self.connected() or [msg.platform], args, None
 
@@ -196,11 +197,11 @@ class StreamControl:
         if not rest:
             p = self._shown(targets, msg)
             title = self._platforms[p].stream_info.title
-            return f"Título en {p.label}: {title}" if title else f"{p.label} no tiene título."
+            return _("Title on {0}: {1}").format(p.label, title) if title else _("{0} has no title.").format(p.label)
         if msg.permission < CHANGE_PERMISSION:
             return None
         results = await self.set_title(" ".join(rest), targets, live_only=True)
-        return self._summary(results, f"Título cambiado en {_names(p for p, e in results.items() if not e)}.")
+        return self._summary(results, _("Title changed on {0}.").format(_names((p for p, e in results.items() if not e))))
 
     async def _cmd_game(self, msg: ChatMessage, args: list[str]) -> str | None:
         targets, rest, error = self._targets(msg, args)
@@ -209,7 +210,7 @@ class StreamControl:
         if not rest:
             p = self._shown(targets, msg)
             game = self._platforms[p].stream_info.game
-            return f"Categoría en {p.label}: {game}" if game else f"{p.label} no tiene categoría."
+            return _("Category on {0}: {1}").format(p.label, game) if game else _("{0} has no category.").format(p.label)
         if msg.permission < CHANGE_PERMISSION:
             return None
         results, applied = await self.set_category(" ".join(rest), targets, live_only=True)
@@ -219,13 +220,13 @@ class StreamControl:
     def _summary(results: Results, ok_text: str) -> str:
         failed = [f"{p.label}: {e}" for p, e in results.items() if e]
         if len(failed) == len(results):
-            return "No se pudo cambiar. " + " · ".join(failed)
-        return ok_text + ("" if not failed else " No se pudo en " + " · ".join(failed))
+            return _("Could not change it. ") + " · ".join(failed)
+        return ok_text + ("" if not failed else _(" Could not do it on ") + " · ".join(failed))
 
 
 def category_text(applied: dict[Platform, Category]) -> str:
     """«Categoría: Minecraft (Twitch y Kick).» o, si el nombre difiere, una por plataforma."""
     names = {c.name for c in applied.values()}
     if len(names) == 1:
-        return f"Categoría: {names.pop()} ({_names(applied)})."
-    return "Categoría: " + " · ".join(f"{c.name} ({p.label})" for p, c in applied.items()) + "."
+        return _("Category: {0} ({1}).").format(names.pop(), _names(applied))
+    return _("Category: ") + " · ".join(f"{c.name} ({p.label})" for p, c in applied.items()) + "."

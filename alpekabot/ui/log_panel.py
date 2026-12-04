@@ -10,6 +10,7 @@ from collections import deque
 from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import QTextBrowser, QWidget
 
+from ..i18n import _
 from . import theme as t
 from .commands_tab import ElidedLabel
 from .widgets import ChipGroup, button, copy_text, hbox, label, vbox
@@ -21,7 +22,7 @@ _LEVELS = {  # nivel -> (etiqueta, color)
     logging.INFO: ("INFO", t.BLUE),
     logging.WARNING: ("AVISO", t.AMBER),
     logging.ERROR: ("ERROR", t.RED),
-    logging.CRITICAL: ("CRÍTICO", t.RED),
+    logging.CRITICAL: (_("CRITICAL"), t.RED),
 }
 
 
@@ -54,7 +55,7 @@ class QtLogHandler(logging.Handler):
 
 
 class LogPanel(QWidget):
-    title = "Consola & Logs"
+    title = _("Console & logs")
     icon = "terminal"
 
     def __init__(self, handler: QtLogHandler, parent=None) -> None:
@@ -63,12 +64,12 @@ class LogPanel(QWidget):
         self._records: deque[tuple[str, int, str]] = deque(maxlen=MAX_LINES)
         self._min_level = logging.INFO
 
-        self._levels = ChipGroup([("Todo", logging.INFO, None), ("Avisos", logging.WARNING, "triangle-alert"),
-                                  ("Errores", logging.ERROR, "circle-x")], stretch=False)
+        self._levels = ChipGroup([(_("All"), logging.INFO, None), (_("Warnings"), logging.WARNING, "triangle-alert"),
+                                  (_("Errors"), logging.ERROR, "circle-x")], stretch=False)
         self._levels.set_value(logging.INFO)
         self._levels.changed.connect(self._set_level)
-        copy = self._copy_btn = button("Copiar", "copy", slot=self._copy)
-        clear = self._clear_btn = button("Limpiar", "trash-2", slot=self._clear)
+        copy = self._copy_btn = button(_("Copy"), "copy", slot=self._copy)
+        clear = self._clear_btn = button(_("Clear"), "trash-2", slot=self._clear)
         self.actions = QWidget()
         self.actions.setLayout(hbox(self._levels, copy, clear, spacing=10))
 
@@ -79,11 +80,11 @@ class LogPanel(QWidget):
             f" padding: 12px; font-family: '{t.MONO}'; font-size: 12px; }}"
         )
         self._view.document().setMaximumBlockCount(MAX_LINES)
-        note = ElidedLabel("El log completo se guarda en data/logs/alpekabot.log")  # se recorta si falta sitio
+        note = ElidedLabel(_("The full log is saved in data/logs/alpekabot.log"))  # se recorta si falta sitio
         note.setStyleSheet(f"color: {t.TEXT_3}; font-size: 11px; font-family: '{t.MONO}';")
         note.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         head = hbox(label(">_", color=t.ACCENT_SOFT, bold=True, mono=True),
-                    label("CONSOLA DEL SISTEMA · LOGS DE EVENTOS", "sectionTitle"), 8, note, spacing=8)
+                    label(_("SYSTEM CONSOLE · EVENT LOG"), "sectionTitle"), 8, note, spacing=8)
         head.setStretchFactor(note, 1)
         self.setLayout(vbox(head, self._view, spacing=12, margins=(28, 20, 28, 24)))
         handler.emitter.record.connect(self._append)
@@ -93,7 +94,7 @@ class LogPanel(QWidget):
         if compact == getattr(self, "_compact", False):
             return
         self._compact = compact
-        for btn, text in ((self._copy_btn, "Copiar"), (self._clear_btn, "Limpiar")):
+        for btn, text in ((self._copy_btn, _("Copy")), (self._clear_btn, _("Clear"))):
             btn.setText("" if compact else text)
             btn.setToolTip(text if compact else "")
 

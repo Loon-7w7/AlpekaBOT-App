@@ -16,6 +16,7 @@ from pathlib import Path
 from aiohttp import WSMsgType, web
 
 from ..core.util import same_token, spawn
+from ..i18n import _
 from ..config import OverlayConfig
 from ..features import overlay as ov
 from ..features.songs import SongStatus
@@ -73,7 +74,7 @@ class OverlayServer:
             await web.TCPSite(runner, "127.0.0.1", self.config.port).start()  # solo este PC
         except OSError:
             await runner.cleanup()
-            self.last_error = f"El puerto {self.config.port} está ocupado por otro programa. Elige otro."
+            self.last_error = _("Port {0} is used by another program. Choose another.").format(self.config.port)
             log.error("Overlay de OBS: %s", self.last_error)
             return False
         self._runner = runner

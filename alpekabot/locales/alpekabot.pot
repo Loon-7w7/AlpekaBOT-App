@@ -1,0 +1,3736 @@
+# Translations template for AlpekaBOT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the AlpekaBOT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: AlpekaBOT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-04 00:53-0600\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: alpekabot/app.py:145
+msgid "Loading modules…"
+msgstr ""
+
+#: alpekabot/app.py:159
+msgid "Getting the bot ready…"
+msgstr ""
+
+#: alpekabot/app.py:161
+msgid "Building the screens…"
+msgstr ""
+
+#: alpekabot/app.py:166
+msgid "Ready"
+msgstr ""
+
+#: alpekabot/bot.py:227
+msgid "Set up Twitch or Kick in Settings to start."
+msgstr ""
+
+#: alpekabot/bot.py:245
+#, python-brace-format
+msgid "{0}: set up the account in Settings first."
+msgstr ""
+
+#: alpekabot/config.py:101 alpekabot/ui/chat_view.py:327 alpekabot/ui/overlay_dialog.py:179
+msgid "Now playing"
+msgstr ""
+
+#: alpekabot/core/models.py:42 alpekabot/ui/shell.py:369
+msgid "Disconnected"
+msgstr ""
+
+#: alpekabot/core/models.py:43
+msgid "Connecting…"
+msgstr ""
+
+#: alpekabot/core/models.py:44 alpekabot/integrations/vtube_studio.py:57
+msgid "Connected"
+msgstr ""
+
+#: alpekabot/core/models.py:97 alpekabot/ui/commands_tab.py:55
+msgid "Everyone"
+msgstr ""
+
+#: alpekabot/core/models.py:97 alpekabot/ui/commands_tab.py:447
+msgid "Subscribers"
+msgstr ""
+
+#: alpekabot/core/models.py:97 alpekabot/ui/commands_tab.py:449
+msgid "Moderators"
+msgstr ""
+
+#: alpekabot/core/models.py:138
+msgid "Reward redeem"
+msgstr ""
+
+#: alpekabot/core/models.py:138
+msgid "New sub"
+msgstr ""
+
+#: alpekabot/core/models.py:138
+msgid "Sub renewal"
+msgstr ""
+
+#: alpekabot/core/models.py:139
+msgid "Gifted subs"
+msgstr ""
+
+#: alpekabot/features/commands.py:69
+#, python-brace-format
+msgid "Not a valid other name: “{0}”. Only letters, numbers and _ (max 32)."
+msgstr ""
+
+#: alpekabot/features/commands.py:82 alpekabot/features/commands.py:153 alpekabot/features/commands.py:312
+#, python-brace-format
+msgid "At most {0} other names per command."
+msgstr ""
+
+#: alpekabot/features/commands.py:90 alpekabot/features/tts.py:258
+msgid "The name can only have letters, numbers and _ (max 32)."
+msgstr ""
+
+#: alpekabot/features/commands.py:92 alpekabot/features/commands.py:146
+#, python-brace-format
+msgid "!{0} is a built-in command and cannot be used."
+msgstr ""
+
+#: alpekabot/features/commands.py:144 alpekabot/features/commands.py:302
+#, python-brace-format
+msgid "!{0} is already the name of the command."
+msgstr ""
+
+#: alpekabot/features/commands.py:149
+#, python-brace-format
+msgid "!{0} is already used by the command !{1}."
+msgstr ""
+
+#: alpekabot/features/commands.py:156
+#, python-brace-format
+msgid "!{0} is already another name of the command !{1}."
+msgstr ""
+
+#: alpekabot/features/commands.py:173 alpekabot/features/commands.py:193
+#, python-brace-format
+msgid "There is already a command !{0}."
+msgstr ""
+
+#: alpekabot/features/commands.py:211
+msgid "The answer cannot be empty."
+msgstr ""
+
+#: alpekabot/features/commands.py:213 alpekabot/features/reactions.py:222
+msgid "The waiting time must be between 0 and 86400 seconds."
+msgstr ""
+
+#: alpekabot/features/commands.py:215 alpekabot/features/reactions.py:203 alpekabot/features/timers.py:109
+msgid "Choose at least one platform."
+msgstr ""
+
+#: alpekabot/features/commands.py:297
+#, python-brace-format
+msgid "!{0} is not a built-in command."
+msgstr ""
+
+#: alpekabot/features/commands.py:304
+#, python-brace-format
+msgid "!{0} is already another built-in command."
+msgstr ""
+
+#: alpekabot/features/commands.py:306
+#, python-brace-format
+msgid "!{0} is already another name of !{1}."
+msgstr ""
+
+#: alpekabot/features/commands.py:308
+#, python-brace-format
+msgid "!{0} is already used by a custom command."
+msgstr ""
+
+#: alpekabot/features/commands.py:435
+#, python-brace-format
+msgid "{0} Use: !delcmd !name"
+msgstr ""
+
+#: alpekabot/features/commands.py:439 alpekabot/features/commands.py:451
+#, python-brace-format
+msgid "{0} There is no command !{1}."
+msgstr ""
+
+#: alpekabot/features/commands.py:441
+#, python-brace-format
+msgid "{0} Command !{1} deleted."
+msgstr ""
+
+#: alpekabot/features/commands.py:444
+#, python-brace-format
+msgid "{0} Use: !{1} !name answer"
+msgstr ""
+
+#: alpekabot/features/commands.py:448
+#, python-brace-format
+msgid "{0} Command !{1} created."
+msgstr ""
+
+#: alpekabot/features/commands.py:453
+#, python-brace-format
+msgid "{0} Command !{1} updated."
+msgstr ""
+
+#: alpekabot/features/moderation.py:41
+msgid "links are not allowed"
+msgstr ""
+
+#: alpekabot/features/moderation.py:42
+msgid "language not allowed"
+msgstr ""
+
+#: alpekabot/features/moderation.py:45
+msgid "Warning (deleted)"
+msgstr ""
+
+#: alpekabot/features/moderation.py:46
+msgid "Deleted"
+msgstr ""
+
+#: alpekabot/features/moderation.py:47 alpekabot/ui/main_window.py:473 alpekabot/ui/main_window.py:483
+msgid "Mute"
+msgstr ""
+
+#: alpekabot/features/moderation.py:48 alpekabot/ui/main_window.py:483 alpekabot/ui/songs_tab.py:608
+msgid "Block"
+msgstr ""
+
+#: alpekabot/features/moderation.py:49
+msgid "Unblock"
+msgstr ""
+
+#: alpekabot/features/moderation.py:50
+msgid "Link permission"
+msgstr ""
+
+#: alpekabot/features/moderation.py:88
+msgid "warn"
+msgstr ""
+
+#: alpekabot/features/moderation.py:105
+#, python-brace-format
+msgid "“{0}” is not valid: use warn, ban or a time (60, 10m, 1h)."
+msgstr ""
+
+#: alpekabot/features/moderation.py:108
+msgid "The steps need at least one step."
+msgstr ""
+
+#: alpekabot/features/moderation.py:110
+msgid "At most 10 steps."
+msgstr ""
+
+#: alpekabot/features/moderation.py:196
+#, python-brace-format
+msgid "Not a valid pattern: {0}"
+msgstr ""
+
+#: alpekabot/features/moderation.py:199
+msgid "The word needs at least one letter or number."
+msgstr ""
+
+#: alpekabot/features/moderation.py:248
+msgid "Type a word."
+msgstr ""
+
+#: alpekabot/features/moderation.py:250
+msgid "At most 200 characters."
+msgstr ""
+
+#: alpekabot/features/moderation.py:260
+msgid "That entry is already in the list."
+msgstr ""
+
+#: alpekabot/features/moderation.py:458
+#, python-brace-format
+msgid "@{0} {1}: muted for {2}."
+msgstr ""
+
+#: alpekabot/features/moderation.py:518
+msgid "Not a valid user name."
+msgstr ""
+
+#: alpekabot/features/moderation.py:525
+#, python-brace-format
+msgid "I cannot find “{0}” on {1}."
+msgstr ""
+
+#: alpekabot/features/moderation.py:531
+msgid "I cannot punish myself."
+msgstr ""
+
+#: alpekabot/features/moderation.py:533
+#, python-brace-format
+msgid "{0} is a moderator or the streamer: they cannot be penalized."
+msgstr ""
+
+#: alpekabot/features/moderation.py:568
+#, python-brace-format
+msgid "@{0} Use: !timeout user [time: 600, 10m, 1h] [reason]"
+msgstr ""
+
+#: alpekabot/features/moderation.py:574
+#, python-brace-format
+msgid "mute for {0}"
+msgstr ""
+
+#: alpekabot/features/moderation.py:579
+#, python-brace-format
+msgid "@{0} Use: !ban user [reason]"
+msgstr ""
+
+#: alpekabot/features/moderation.py:585
+#, python-brace-format
+msgid "@{0} Use: !unban user"
+msgstr ""
+
+#: alpekabot/features/moderation.py:591
+#, python-brace-format
+msgid "@{0} Use: !permit user"
+msgstr ""
+
+#: alpekabot/features/moderation.py:596 alpekabot/ui/main_window.py:503
+#, python-brace-format
+msgid "@{0} you can send a link for {1}."
+msgstr ""
+
+#: alpekabot/features/overlay.py:22
+msgid "Slide"
+msgstr ""
+
+#: alpekabot/features/overlay.py:22
+msgid "Fade in"
+msgstr ""
+
+#: alpekabot/features/overlay.py:22
+msgid "No animation"
+msgstr ""
+
+#: alpekabot/features/overlay.py:41
+msgid "Example song title"
+msgstr ""
+
+#: alpekabot/features/overlay.py:41
+msgid "Channel name"
+msgstr ""
+
+#: alpekabot/features/overlay.py:42
+msgid "Viewer"
+msgstr ""
+
+#: alpekabot/features/reactions.py:71
+#, python-brace-format
+msgid "Hotkey “{0}”"
+msgstr ""
+
+#: alpekabot/features/reactions.py:74
+#, python-brace-format
+msgid "Remove expression “{0}”"
+msgstr ""
+
+#: alpekabot/features/reactions.py:75
+#, python-brace-format
+msgid "Expression “{0}”"
+msgstr ""
+
+#: alpekabot/features/reactions.py:76
+#, python-brace-format
+msgid "Wait {0}"
+msgstr ""
+
+#: alpekabot/features/reactions.py:163 alpekabot/features/reactions.py:179
+#, python-brace-format
+msgid "There is already a reaction called “{0}”."
+msgstr ""
+
+#: alpekabot/features/reactions.py:191
+#, python-brace-format
+msgid "The name is required (max {0} characters)."
+msgstr ""
+
+#: alpekabot/features/reactions.py:194
+msgid "Choose at least one reward that triggers the reaction."
+msgstr ""
+
+#: alpekabot/features/reactions.py:196
+msgid "Choose at most one reward per platform."
+msgstr ""
+
+#: alpekabot/features/reactions.py:205
+msgid "Raids only exist on Twitch."
+msgstr ""
+
+#: alpekabot/features/reactions.py:207
+msgid "Add at least one step or a chat message."
+msgstr ""
+
+#: alpekabot/features/reactions.py:209
+#, python-brace-format
+msgid "At most {0} steps."
+msgstr ""
+
+#: alpekabot/features/reactions.py:212
+msgid "Unknown step."
+msgstr ""
+
+#: alpekabot/features/reactions.py:214 alpekabot/ui/vtube_tab.py:101
+msgid "One step has no hotkey or expression chosen."
+msgstr ""
+
+#: alpekabot/features/reactions.py:216
+#, python-brace-format
+msgid "Each step must last between 0 and {0} s."
+msgstr ""
+
+#: alpekabot/features/reactions.py:218
+msgid "A wait needs a length of time."
+msgstr ""
+
+#: alpekabot/features/reactions.py:220
+#, python-brace-format
+msgid "The message is longer than {0} characters."
+msgstr ""
+
+#: alpekabot/features/reactions.py:411 alpekabot/platforms/kick/client.py:98
+#: alpekabot/platforms/twitch/client.py:428 alpekabot/platforms/twitch/client.py:433
+msgid "Anonymous"
+msgstr ""
+
+#: alpekabot/features/songs.py:29
+msgid "Video"
+msgstr ""
+
+#: alpekabot/features/songs.py:29
+msgid "Channel"
+msgstr ""
+
+#: alpekabot/features/songs.py:29
+msgid "Word in the title"
+msgstr ""
+
+#: alpekabot/features/songs.py:38
+msgid "not a valid link"
+msgstr ""
+
+#: alpekabot/features/songs.py:39
+msgid "player error"
+msgstr ""
+
+#: alpekabot/features/songs.py:40
+msgid "the video does not exist or is private"
+msgstr ""
+
+#: alpekabot/features/songs.py:41 alpekabot/features/songs.py:42 alpekabot/features/songs.py:43
+msgid "the author does not allow playing it outside YouTube"
+msgstr ""
+
+#: alpekabot/features/songs.py:44
+msgid "YouTube does not let it play here (age, region or sign-in)"
+msgstr ""
+
+#: alpekabot/features/songs.py:229
+msgid "That song is already in the reserve list."
+msgstr ""
+
+#: alpekabot/features/songs.py:248
+msgid "Not a valid block type."
+msgstr ""
+
+#: alpekabot/features/songs.py:253
+msgid "Type what you want to block."
+msgstr ""
+
+#: alpekabot/features/songs.py:261
+msgid "It is already in the blocklist."
+msgstr ""
+
+#: alpekabot/features/songs.py:356
+#, python-brace-format
+msgid "code {0}"
+msgstr ""
+
+#: alpekabot/features/songs.py:361
+#, python-brace-format
+msgid "@{0} “{1}” could not be played: {2}. It is skipped."
+msgstr ""
+
+#: alpekabot/features/songs.py:565
+msgid "I could not find that song."
+msgstr ""
+
+#: alpekabot/features/songs.py:567 alpekabot/features/songs.py:645
+msgid "Live streams are not accepted."
+msgstr ""
+
+#: alpekabot/features/songs.py:643
+msgid "That video could not be played before (YouTube limit). Try another version, e.g. “lyrics”."
+msgstr ""
+
+#: alpekabot/features/songs.py:648
+#, python-brace-format
+msgid "The song is {0} long; the most allowed is {1} min."
+msgstr ""
+
+#: alpekabot/features/songs.py:650
+msgid "That song is not allowed."
+msgstr ""
+
+#: alpekabot/features/songs.py:652
+msgid "That song is already in the queue."
+msgstr ""
+
+#: alpekabot/features/songs.py:659
+#, python-brace-format
+msgid "{0} Song requests are closed."
+msgstr ""
+
+#: alpekabot/features/songs.py:661
+#, python-brace-format
+msgid "{0} Requests are only for {1}."
+msgstr ""
+
+#: alpekabot/features/songs.py:664
+#, python-brace-format
+msgid "{0} Use: !sr <YouTube link or song name>"
+msgstr ""
+
+#: alpekabot/features/songs.py:667
+#, python-brace-format
+msgid "{0} You already have {1} songs in the queue. Wait for them to play."
+msgstr ""
+
+#: alpekabot/features/songs.py:674
+#, python-brace-format
+msgid "{0} I could not find that song."
+msgstr ""
+
+#: alpekabot/features/songs.py:682
+#, python-brace-format
+msgid "{0} 🎵 Playing now: {1}"
+msgstr ""
+
+#: alpekabot/features/songs.py:686
+#, python-brace-format
+msgid "{0} 🎵 Added: {1} — position #{2}"
+msgstr ""
+
+#: alpekabot/features/songs.py:709 alpekabot/features/songs.py:730
+#, python-brace-format
+msgid "@{0} Nothing is playing."
+msgstr ""
+
+#: alpekabot/features/songs.py:710
+#, python-brace-format
+msgid "asked by {0}"
+msgstr ""
+
+#: alpekabot/features/songs.py:710
+msgid "reserve list"
+msgstr ""
+
+#: alpekabot/features/songs.py:711
+#, python-brace-format
+msgid "🎵 Playing: {0} — {1}"
+msgstr ""
+
+#: alpekabot/features/songs.py:716
+#, python-brace-format
+msgid "@{0} The queue is empty. Ask for one with !sr!"
+msgstr ""
+
+#: alpekabot/features/songs.py:718
+#, python-brace-format
+msgid " … and {0} more"
+msgstr ""
+
+#: alpekabot/features/songs.py:719
+msgid "Next: "
+msgstr ""
+
+#: alpekabot/features/songs.py:724
+#, python-brace-format
+msgid "@{0} You have no songs waiting in the queue."
+msgstr ""
+
+#: alpekabot/features/songs.py:726
+#, python-brace-format
+msgid "@{0} Removed from the queue: {1}"
+msgstr ""
+
+#: alpekabot/features/songs.py:730
+#, python-brace-format
+msgid "⏭ Skipped: {0}"
+msgstr ""
+
+#: alpekabot/features/songs.py:734
+msgid "⏸ Music paused."
+msgstr ""
+
+#: alpekabot/features/songs.py:738
+msgid "▶ Music is on."
+msgstr ""
+
+#: alpekabot/features/songs.py:738
+#, python-brace-format
+msgid "@{0} There are no songs to play."
+msgstr ""
+
+#: alpekabot/features/songs.py:742 alpekabot/features/songs.py:747
+#, python-brace-format
+msgid "🔊 Volume: {0}"
+msgstr ""
+
+#: alpekabot/features/songs.py:746
+#, python-brace-format
+msgid "@{0} Use: !volume 0-100"
+msgstr ""
+
+#: alpekabot/features/songs.py:751
+#, python-brace-format
+msgid "🗑 Queue cleared ({0} songs)."
+msgstr ""
+
+#: alpekabot/features/stream_control.py:53 alpekabot/ui/stream_tab.py:268
+msgid " and "
+msgstr ""
+
+#: alpekabot/features/stream_control.py:77
+#, python-brace-format
+msgid "{0} is not connected"
+msgstr ""
+
+#: alpekabot/features/stream_control.py:87
+msgid "the title"
+msgstr ""
+
+#: alpekabot/features/stream_control.py:98
+#, python-brace-format
+msgid "I could not find the category “{0}”"
+msgstr ""
+
+#: alpekabot/features/stream_control.py:102
+msgid "the category"
+msgstr ""
+
+#: alpekabot/features/stream_control.py:113
+msgid "I could not check if it is live"
+msgstr ""
+
+#: alpekabot/features/stream_control.py:115
+msgid "it is not live"
+msgstr ""
+
+#: alpekabot/features/stream_control.py:131 alpekabot/integrations/vtube_studio.py:153
+msgid "unexpected error (see the console)"
+msgstr ""
+
+#: alpekabot/features/stream_control.py:172
+#, python-brace-format
+msgid "{0} The clip could not be made: {1}"
+msgstr ""
+
+#: alpekabot/features/stream_control.py:176
+#, python-brace-format
+msgid "{0} Clip created: {1}"
+msgstr ""
+
+#: alpekabot/features/stream_control.py:185
+#, python-brace-format
+msgid "{0} is not connected."
+msgstr ""
+
+#: alpekabot/features/stream_control.py:200
+#, python-brace-format
+msgid "Title on {0}: {1}"
+msgstr ""
+
+#: alpekabot/features/stream_control.py:200
+#, python-brace-format
+msgid "{0} has no title."
+msgstr ""
+
+#: alpekabot/features/stream_control.py:204 alpekabot/ui/stream_tab.py:268
+#, python-brace-format
+msgid "Title changed on {0}."
+msgstr ""
+
+#: alpekabot/features/stream_control.py:213
+#, python-brace-format
+msgid "Category on {0}: {1}"
+msgstr ""
+
+#: alpekabot/features/stream_control.py:213
+#, python-brace-format
+msgid "{0} has no category."
+msgstr ""
+
+#: alpekabot/features/stream_control.py:223
+msgid "Could not change it. "
+msgstr ""
+
+#: alpekabot/features/stream_control.py:224
+msgid " Could not do it on "
+msgstr ""
+
+#: alpekabot/features/stream_control.py:231
+#, python-brace-format
+msgid "Category: {0} ({1})."
+msgstr ""
+
+#: alpekabot/features/stream_control.py:232
+msgid "Category: "
+msgstr ""
+
+#: alpekabot/features/timers.py:73 alpekabot/features/timers.py:90
+#, python-brace-format
+msgid "There is already a timer called “{0}”."
+msgstr ""
+
+#: alpekabot/features/timers.py:101
+msgid "The timer needs a name."
+msgstr ""
+
+#: alpekabot/features/timers.py:103
+msgid "The message cannot be empty."
+msgstr ""
+
+#: alpekabot/features/timers.py:105
+msgid "The time must be between 1 and 1440 minutes."
+msgstr ""
+
+#: alpekabot/features/timers.py:107
+msgid "The least messages must be between 0 and 10000."
+msgstr ""
+
+#: alpekabot/features/tts.py:263
+#, python-brace-format
+msgid "!{0} is already another command."
+msgstr ""
+
+#: alpekabot/features/tts.py:284
+#, python-brace-format
+msgid "Unknown setting: {0}"
+msgstr ""
+
+#: alpekabot/features/tts.py:301
+#, python-brace-format
+msgid "Unknown mode: {0}"
+msgstr ""
+
+#: alpekabot/features/tts.py:308
+msgid "At least one mode must stay on."
+msgstr ""
+
+#: alpekabot/features/tts.py:353
+#, python-brace-format
+msgid "{0} Use: {1}{2} message"
+msgstr ""
+
+#: alpekabot/features/tts.py:355
+#, python-brace-format
+msgid "{0} The voice queue is full, try again in a while."
+msgstr ""
+
+#: alpekabot/features/tts.py:384
+msgid "text to voice is off"
+msgstr ""
+
+#: alpekabot/features/tts.py:385
+msgid "reward mode is off"
+msgstr ""
+
+#: alpekabot/features/tts.py:386
+msgid "the message has nothing readable"
+msgstr ""
+
+#: alpekabot/features/tts.py:387
+msgid "too many redeems are waiting"
+msgstr ""
+
+#: alpekabot/features/tts.py:531
+msgid "no player"
+msgstr ""
+
+#: alpekabot/features/tts.py:543
+#, python-brace-format
+msgid "A message could not be read ({0}). Check the internet and the chosen voice."
+msgstr ""
+
+#: alpekabot/features/updater.py:92 alpekabot/features/updater.py:101 alpekabot/features/updater.py:200
+msgid "The update information is not valid."
+msgstr ""
+
+#: alpekabot/features/updater.py:134
+msgid "This build has no key to check updates."
+msgstr ""
+
+#: alpekabot/features/updater.py:137
+#, python-brace-format
+msgid "The current version ({0}) does not have a valid format."
+msgstr ""
+
+#: alpekabot/features/updater.py:155
+msgid "Could not check for updates. Check your connection."
+msgstr ""
+
+#: alpekabot/features/updater.py:157
+msgid "Could not check for updates."
+msgstr ""
+
+#: alpekabot/features/updater.py:167
+msgid "The published update has no valid signature; it was ignored."
+msgstr ""
+
+#: alpekabot/features/updater.py:185
+msgid "The beta information does not match its tag."
+msgstr ""
+
+#: alpekabot/features/updater.py:194
+msgid "No version has been published yet."
+msgstr ""
+
+#: alpekabot/features/updater.py:219 alpekabot/features/updater.py:225
+msgid "The download does not match the published version."
+msgstr ""
+
+#: alpekabot/features/updater.py:228
+msgid "Could not download the update. Try again."
+msgstr ""
+
+#: alpekabot/features/updater.py:238
+msgid "The downloaded installer changed; it will not run."
+msgstr ""
+
+#: alpekabot/features/updater.py:242
+msgid "Could not open the installer."
+msgstr ""
+
+#: alpekabot/features/variables.py:78
+msgid "[readapi: too many calls]"
+msgstr ""
+
+#: alpekabot/features/variables.py:108
+msgid "no category"
+msgstr ""
+
+#: alpekabot/features/variables.py:110
+msgid "no title"
+msgstr ""
+
+#: alpekabot/features/variables.py:144
+msgid "[readapi: not a valid link]"
+msgstr ""
+
+#: alpekabot/features/variables.py:147
+msgid "[readapi: address not allowed]"
+msgstr ""
+
+#: alpekabot/features/variables.py:159
+msgid "[readapi: no answer]"
+msgstr ""
+
+#: alpekabot/features/youtube.py:159 alpekabot/features/youtube.py:262
+msgid "Could not reach YouTube."
+msgstr ""
+
+#: alpekabot/features/youtube.py:162 alpekabot/features/youtube.py:270
+msgid "YouTube returned an error."
+msgstr ""
+
+#: alpekabot/features/youtube.py:253
+msgid "The YouTube key is missing (Songs → Settings)."
+msgstr ""
+
+#: alpekabot/features/youtube.py:267
+msgid "The daily YouTube limit ran out. Use a link or try tomorrow."
+msgstr ""
+
+#: alpekabot/features/youtube.py:269
+msgid "The YouTube key is not valid or the service is not turned on."
+msgstr ""
+
+#: alpekabot/integrations/obs_overlay.py:77
+#, python-brace-format
+msgid "Port {0} is used by another program. Choose another."
+msgstr ""
+
+#: alpekabot/integrations/vtube_studio.py:56
+msgid "Off"
+msgstr ""
+
+#: alpekabot/integrations/vtube_studio.py:56
+msgid "Looking for VTube Studio…"
+msgstr ""
+
+#: alpekabot/integrations/vtube_studio.py:57
+msgid "Needs permission"
+msgstr ""
+
+#: alpekabot/integrations/vtube_studio.py:144
+msgid "VTube Studio closed"
+msgstr ""
+
+#: alpekabot/integrations/vtube_studio.py:148
+#, python-brace-format
+msgid "no answer on {0} (is it open and does it let other programs connect?)"
+msgstr ""
+
+#: alpekabot/integrations/vtube_studio.py:154
+#, python-brace-format
+msgid "{0}; trying again in {1} s"
+msgstr ""
+
+#: alpekabot/integrations/vtube_studio.py:172
+msgid "The connection with VTube Studio was lost"
+msgstr ""
+
+#: alpekabot/integrations/vtube_studio.py:196
+msgid "press “Allow” and accept the notice in VTube Studio"
+msgstr ""
+
+#: alpekabot/integrations/vtube_studio.py:203
+msgid "VTube Studio took the permission back: allow it again"
+msgstr ""
+
+#: alpekabot/integrations/vtube_studio.py:218
+#, python-brace-format
+msgid "VTube Studio is not open or does not let other programs connect ({0})."
+msgstr ""
+
+#: alpekabot/integrations/vtube_studio.py:225
+msgid "You refused the permission in VTube Studio."
+msgstr ""
+
+#: alpekabot/integrations/vtube_studio.py:229
+msgid "VTube Studio did not give the access key."
+msgstr ""
+
+#: alpekabot/integrations/vtube_studio.py:235
+msgid "VTube Studio did not accept the new key."
+msgstr ""
+
+#: alpekabot/integrations/vtube_studio.py:243
+msgid "VTube Studio is not connected."
+msgstr ""
+
+#: alpekabot/integrations/vtube_studio.py:255
+msgid "VTube Studio did not answer in time."
+msgstr ""
+
+#: alpekabot/integrations/vtube_studio.py:257
+msgid "The connection with VTube Studio was lost."
+msgstr ""
+
+#: alpekabot/integrations/vtube_studio.py:291
+msgid "VTube Studio returned an error."
+msgstr ""
+
+#: alpekabot/platforms/base.py:89
+#, python-brace-format
+msgid "{0} cannot delete messages"
+msgstr ""
+
+#: alpekabot/platforms/base.py:92
+#, python-brace-format
+msgid "{0} cannot mute people"
+msgstr ""
+
+#: alpekabot/platforms/base.py:95
+#, python-brace-format
+msgid "{0} cannot block people"
+msgstr ""
+
+#: alpekabot/platforms/base.py:98
+#, python-brace-format
+msgid "{0} cannot unblock people"
+msgstr ""
+
+#: alpekabot/platforms/base.py:114
+#, python-brace-format
+msgid "{0} cannot search categories"
+msgstr ""
+
+#: alpekabot/platforms/base.py:118
+#, python-brace-format
+msgid "{0} cannot change the title or category"
+msgstr ""
+
+#: alpekabot/platforms/base.py:122
+#, python-brace-format
+msgid "{0} cannot make clips from bots"
+msgstr ""
+
+#: alpekabot/platforms/base.py:127
+#, python-brace-format
+msgid "{0} has no rewards"
+msgstr ""
+
+#: alpekabot/platforms/base.py:130
+#, python-brace-format
+msgid "{0} cannot create rewards"
+msgstr ""
+
+#: alpekabot/platforms/base.py:133
+#, python-brace-format
+msgid "{0} cannot delete rewards"
+msgstr ""
+
+#: alpekabot/platforms/base.py:137
+#, python-brace-format
+msgid "{0} cannot manage redeems"
+msgstr ""
+
+#: alpekabot/platforms/kick/api.py:68 alpekabot/platforms/kick/auth.py:204
+msgid "Could not reach Kick."
+msgstr ""
+
+#: alpekabot/platforms/kick/api.py:71 alpekabot/platforms/kick/relay.py:101
+msgid "Kick refused the key (the session ran out)."
+msgstr ""
+
+#: alpekabot/platforms/kick/api.py:75
+#, python-brace-format
+msgid "Kick returned an error ({0}){1}"
+msgstr ""
+
+#: alpekabot/platforms/kick/api.py:82
+msgid "Kick did not return the account data."
+msgstr ""
+
+#: alpekabot/platforms/kick/api.py:179
+msgid "Kick did not return a valid public key."
+msgstr ""
+
+#: alpekabot/platforms/kick/api.py:187
+msgid "Not a valid Kick user ID."
+msgstr ""
+
+#: alpekabot/platforms/kick/auth.py:87
+msgid "The Kick Client ID or Client Secret is missing (Settings → Kick)."
+msgstr ""
+
+#: alpekabot/platforms/kick/auth.py:104
+#, python-brace-format
+msgid "The {0} Kick account is not connected"
+msgstr ""
+
+#: alpekabot/platforms/kick/auth.py:107
+msgid ". Connect it in Settings → Kick."
+msgstr ""
+
+#: alpekabot/platforms/kick/auth.py:169
+msgid "not a valid sign-in answer"
+msgstr ""
+
+#: alpekabot/platforms/kick/auth.py:171
+#, python-brace-format
+msgid "Kick cancelled the sign-in ({0})."
+msgstr ""
+
+#: alpekabot/platforms/kick/auth.py:172
+msgid "Sign-in cancelled"
+msgstr ""
+
+#: alpekabot/platforms/kick/auth.py:172
+msgid "You can close this tab."
+msgstr ""
+
+#: alpekabot/platforms/kick/auth.py:177
+msgid "✅ Account connected"
+msgstr ""
+
+#: alpekabot/platforms/kick/auth.py:177
+msgid "You can close this tab and go back to AlpekaBOT."
+msgstr ""
+
+#: alpekabot/platforms/kick/auth.py:188
+#, python-brace-format
+msgid "Port {0} is busy. Change the Redirect URL of Kick."
+msgstr ""
+
+#: alpekabot/platforms/kick/auth.py:208
+#, python-brace-format
+msgid "Kick refused the sign-in request ({0} {1})."
+msgstr ""
+
+#: alpekabot/platforms/kick/auth.py:248
+msgid "Tell the AlpekaBOT administrator."
+msgstr ""
+
+#: alpekabot/platforms/kick/auth.py:248
+msgid "Check the permissions of your app."
+msgstr ""
+
+#: alpekabot/platforms/kick/auth.py:249
+#, python-brace-format
+msgid "Kick did not give all the permissions ({0}). {1}"
+msgstr ""
+
+#: alpekabot/platforms/kick/auth.py:270 alpekabot/platforms/twitch/auth.py:282
+msgid "new permissions are needed"
+msgstr ""
+
+#: alpekabot/platforms/kick/auth.py:292 alpekabot/platforms/kick/auth.py:299
+#: alpekabot/platforms/twitch/auth.py:287 alpekabot/platforms/twitch/auth.py:291
+msgid "the session ran out"
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:205
+#, python-brace-format
+msgid "Could not connect to Kick ({0})."
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:219
+msgid "The Kick keys do not match the saved accounts. Connect them again."
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:356
+#, python-brace-format
+msgid "Kick could not search the category: {0}"
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:367 alpekabot/platforms/twitch/client.py:284
+msgid "The title cannot be empty"
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:374 alpekabot/platforms/kick/client.py:387
+#: alpekabot/platforms/kick/client.py:437
+msgid " Reconnect the Kick streamer account."
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:375
+#, python-brace-format
+msgid "Kick did not let the title or category change: {0}{1}"
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:388 alpekabot/platforms/kick/client.py:438
+#, python-brace-format
+msgid "Kick did not let me {0}: {1}{2}"
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:391 alpekabot/platforms/twitch/client.py:348
+msgid "read the rewards"
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:396 alpekabot/platforms/twitch/client.py:353
+msgid "create the reward"
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:398
+msgid "Kick did not return the reward that was made."
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:402 alpekabot/platforms/twitch/client.py:360
+msgid "delete the reward"
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:405 alpekabot/platforms/twitch/client.py:365
+msgid "update the redeem"
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:408
+#, python-brace-format
+msgid "Kick did not accept the change to the redeem ({0})"
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:416 alpekabot/platforms/kick/client.py:430
+msgid "Kick is not connected"
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:418 alpekabot/platforms/twitch/client.py:200
+#, python-brace-format
+msgid "The message is longer than {0} characters"
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:422
+#, python-brace-format
+msgid "Kick refused the message: {0}"
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:424
+msgid "Kick dropped the message."
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:442 alpekabot/platforms/twitch/client.py:232
+msgid "delete the message"
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:447 alpekabot/platforms/twitch/client.py:238
+msgid "mute the user"
+msgstr ""
+
+#: alpekabot/platforms/kick/client.py:465
+#, python-brace-format
+msgid "Kick could not look up that user: {0}"
+msgstr ""
+
+#: alpekabot/platforms/kick/relay.py:103
+msgid "your channel"
+msgstr ""
+
+#: alpekabot/platforms/kick/relay.py:105
+#, python-brace-format
+msgid "The AlpekaBOT server for Kick has not allowed {0}. Ask the AlpekaBOT administrator to add it."
+msgstr ""
+
+#: alpekabot/platforms/kick/relay.py:108
+#, python-brace-format
+msgid "The AlpekaBOT server for Kick answered with an error ({0})."
+msgstr ""
+
+#: alpekabot/platforms/kick/relay.py:111
+msgid "Could not reach the AlpekaBOT server for Kick."
+msgstr ""
+
+#: alpekabot/platforms/kick/tunnel.py:32
+msgid "The ngrok authtoken or domain is missing (Settings → Kick)."
+msgstr ""
+
+#: alpekabot/platforms/kick/tunnel.py:43
+#, python-brace-format
+msgid "ngrok could not open the tunnel: {0}"
+msgstr ""
+
+#: alpekabot/platforms/twitch/auth.py:81
+#, python-brace-format
+msgid "The {0} Twitch account is not connected"
+msgstr ""
+
+#: alpekabot/platforms/twitch/auth.py:84
+msgid ". Connect it in Settings."
+msgstr ""
+
+#: alpekabot/platforms/twitch/auth.py:170
+msgid "Twitch did not return the account data"
+msgstr ""
+
+#: alpekabot/platforms/twitch/auth.py:191
+msgid "Twitch did not give a sign-in code. Try again in a while."
+msgstr ""
+
+#: alpekabot/platforms/twitch/auth.py:223
+msgid "The authorization on Twitch was cancelled."
+msgstr ""
+
+#: alpekabot/platforms/twitch/auth.py:227
+msgid "Twitch returned an error during sign-in. Try again."
+msgstr ""
+
+#: alpekabot/platforms/twitch/auth.py:248
+msgid "Could not reach Twitch. Check your internet connection."
+msgstr ""
+
+#: alpekabot/platforms/twitch/auth.py:259
+msgid "Could not finish the Twitch sign-in."
+msgstr ""
+
+#: alpekabot/platforms/twitch/auth.py:286
+msgid "AlpekaBOT now uses its own Twitch app"
+msgstr ""
+
+#: alpekabot/platforms/twitch/auth.py:295
+#, python-brace-format
+msgid "Twitch returned an error when opening the session ({0})"
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:117
+#, python-brace-format
+msgid "Twitch returned an error while connecting ({0})"
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:122
+#, python-brace-format
+msgid "Could not connect to Twitch: {0}"
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:151
+#, python-brace-format
+msgid "Twitch did not answer ({0})"
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:198 alpekabot/platforms/twitch/client.py:216
+#: alpekabot/platforms/twitch/client.py:333
+msgid "Twitch is not connected"
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:207
+#, python-brace-format
+msgid "Twitch refused the message ({0})"
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:209
+msgid "unknown reason"
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:210
+#, python-brace-format
+msgid "Twitch dropped the message: {0}"
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:225
+msgid "the bot"
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:227
+#, python-brace-format
+msgid "Twitch did not let me {0} ({1}). Check that {2} is a moderator of the channel (type /mod {3} in your chat)."
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:255
+msgid "Twitch could not look up that user"
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:276
+msgid "Twitch could not search the category"
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:286
+#, python-brace-format
+msgid "The Twitch title allows at most {0} characters"
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:296
+#, python-brace-format
+msgid ""
+"Twitch did not let the title or category change ({0}). If it keeps happening, connect the Twitch streamer "
+"account again."
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:312
+#, python-brace-format
+msgid "Twitch did not let the clip be made ({0}). If it keeps happening, connect the streamer account again."
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:321
+msgid "Twitch did not finish saving the clip"
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:343
+#, python-brace-format
+msgid ""
+"Twitch did not let me {0} ({1}). Channel points need an affiliate or partner account, and the streamer "
+"account must be connected again with the new permissions."
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:380
+msgid "channel point rewards"
+msgstr ""
+
+#: alpekabot/platforms/twitch/client.py:384
+msgid "gifted subs"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:45
+msgid "Broadcaster"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:48
+msgid "Sub"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:49
+msgid "Founder"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:269 alpekabot/ui/chat_view.py:463 alpekabot/ui/commands_tab.py:76
+#: alpekabot/ui/commands_tab.py:77 alpekabot/ui/commands_tab.py:78 alpekabot/ui/commands_tab.py:79
+#: alpekabot/ui/commands_tab.py:85
+msgid "Moderation"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:322
+#, python-brace-format
+msgid "Length: {0}"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:327
+#, python-brace-format
+msgid "Queue position: #{0}"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:380
+msgid "Platform the message will be sent to"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:383
+msgid "Type a message as the bot…"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:387
+msgid "Send"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:408
+msgid "Twitch + Kick (both)"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:413
+msgid "Not connected"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:482
+msgid "Copy message"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:487
+msgid "Delete message"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:488
+msgid "Mute 1 min"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:489
+msgid "Mute 10 min"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:490
+msgid "Mute…"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:491
+msgid "Block…"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:492
+msgid "Unblock / remove mute"
+msgstr ""
+
+#: alpekabot/ui/chat_view.py:493
+msgid "Allow one link (!permit)"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:56
+msgid "Subs"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:64
+msgid "[link/text]"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:64
+msgid "Adds a YouTube song to the queue."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:65
+msgid "Says which song is playing and who asked for it."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:66
+msgid "Shows the next songs in the queue."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:67
+msgid "Removes your last song that is still waiting."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:68
+msgid "Skips the current song."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:69
+msgid "Pauses the music."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:70
+msgid "Resumes the music."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:71
+msgid "Shows or changes the music volume."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:72
+msgid "Empties the song queue."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:73 alpekabot/ui/commands_tab.py:74
+msgid "!name answer"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:73
+msgid "Creates a command from chat."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:73 alpekabot/ui/commands_tab.py:74 alpekabot/ui/commands_tab.py:75
+#: alpekabot/ui/commands_tab.py:85
+msgid "Management"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:74
+msgid "Changes what a command answers."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:75
+msgid "!name"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:75
+msgid "Deletes a command."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:76
+msgid "user [10m] [reason]"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:76
+msgid "Mutes a user for a while (10 minutes if you give no time)."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:77
+msgid "user [reason]"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:77
+msgid "Blocks a user for good."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:78 alpekabot/ui/commands_tab.py:79
+msgid "user"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:78
+msgid "Removes the block or mute from a user."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:79
+msgid "Lets a user send one link for one minute."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:80
+msgid "Stops the voice message that is playing."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:81
+msgid "[twitch|kick] [title]"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:81
+msgid "Shows the stream title; mods can change it."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:81 alpekabot/ui/commands_tab.py:82 alpekabot/ui/commands_tab.py:83
+#: alpekabot/ui/commands_tab.py:86 alpekabot/ui/shell.py:241
+msgid "Live"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:82
+msgid "Makes a clip of the Twitch stream (only while live; 30 seconds between clips)."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:83
+msgid "[twitch|kick] [category]"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:83
+msgid "Shows the category; mods can change it."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:117
+msgid "Click a variable to copy it"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:192 alpekabot/ui/timers_tab.py:51 alpekabot/ui/vtube_tab.py:144
+msgid "Turn on / pause"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:194 alpekabot/ui/timers_tab.py:53 alpekabot/ui/vtube_tab.py:148
+msgid "Edit"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:195 alpekabot/ui/commands_tab.py:509
+msgid "test the command"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:210
+msgid "Built-in command."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:210
+msgid "System"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:221
+msgid " · turned off: the bot ignores it"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:222
+#, python-brace-format
+msgid "Other names: {0}"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:222
+msgid "No other names"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:223
+#, python-brace-format
+msgid "{0} · Built into AlpekaBOT{1}"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:229
+msgid "Turn this command on or off in chat"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:232
+msgid "Edit other names"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:244
+msgid "Commands (!commands)"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:262
+msgid "Search commands…"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:266
+msgid "import / export commands"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:267
+msgid "New command"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:272 alpekabot/ui/log_panel.py:67
+msgid "All"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:272
+msgid "Custom"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:273
+msgid "Built-in"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:290
+msgid "Your commands & community"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:293
+msgid "Built-in commands: music, moderation and more"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:295
+msgid "No commands match. Create one with “New command” or in chat with !addcmd !name answer."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:337
+#, python-brace-format
+msgid "All  {0}"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:338
+#, python-brace-format
+msgid "Custom  {0}"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:339
+#, python-brace-format
+msgid "Built-in  {0}"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:340 alpekabot/ui/timers_tab.py:94
+#, python-brace-format
+msgid "{0} On"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:340 alpekabot/ui/timers_tab.py:94
+#, python-brace-format
+msgid "{0} Paused"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:390
+#, python-brace-format
+msgid "Other names for !{0}"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:390
+msgid "Other names the chat can use for this command."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:399
+msgid "Other names"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:399
+msgid "separated by commas, no '!'"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:404 alpekabot/ui/commands_tab.py:506 alpekabot/ui/settings_dialog.py:108
+#: alpekabot/ui/settings_dialog.py:490 alpekabot/ui/timers_tab.py:166 alpekabot/ui/update_dialog.py:58
+#: alpekabot/ui/vtube_tab.py:620 alpekabot/ui/vtube_tab.py:802
+msgid "Cancel"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:406 alpekabot/ui/settings_dialog.py:179
+msgid "Save"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:421
+msgid "Edit command"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:421
+msgid "Create new command"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:422
+msgid "Choose the answer, who can use it, the platforms and the waiting time."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:436
+msgid "Command name"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:436
+msgid "no '!' or spaces"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:437
+msgid "Extra names"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:437
+msgid "separated by commas"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:442 alpekabot/ui/timers_tab.py:123
+msgid "Active platforms"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:446
+msgid "Everyone (public)"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:450
+msgid "Streamer only"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:453
+msgid "Who can use this command?"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:457
+#, python-brace-format
+msgid "<b>Message / bot answer</b> <span style='color:{0}'>*</span>"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:461
+msgid " joined the giveaway! Good luck 🎉"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:464 alpekabot/ui/timers_tab.py:129 alpekabot/ui/vtube_tab.py:596
+msgid "Insert:"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:480
+msgid "Waiting time (everyone)"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:482
+msgid "Least time between uses (for everyone, mods too)."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:484 alpekabot/ui/commands_tab.py:485
+msgid "waiting time per person"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:487
+msgid "Waiting time per person"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:488
+msgid "coming soon"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:490
+msgid "Stops one person from repeating it again and again."
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:494
+msgid "Command is on"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:496
+msgid "Whisper only / private message to the user"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:496
+msgid "replies by private message"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:505 alpekabot/ui/commands_tab.py:558 alpekabot/ui/timers_tab.py:165
+#: alpekabot/ui/timers_tab.py:201 alpekabot/ui/vtube_tab.py:619 alpekabot/ui/vtube_tab.py:769
+msgid "Delete"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:508
+msgid "Test command"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:510
+msgid "Save command"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:526
+#, python-brace-format
+msgid "<span style='color:{0}'>{1} / {2} chars</span>"
+msgstr ""
+
+#: alpekabot/ui/commands_tab.py:558
+#, python-brace-format
+msgid "Delete the command !{0}?"
+msgstr ""
+
+#: alpekabot/ui/connections_dialog.py:43
+msgid "Connections"
+msgstr ""
+
+#: alpekabot/ui/connections_dialog.py:43
+msgid "Connect or disconnect each platform on its own."
+msgstr ""
+
+#: alpekabot/ui/connections_dialog.py:52 alpekabot/ui/frameless.py:246 alpekabot/ui/overlay_dialog.py:110
+#: alpekabot/ui/settings_dialog.py:177 alpekabot/ui/songs_tab.py:952 alpekabot/ui/tts_tab.py:136
+msgid "Close"
+msgstr ""
+
+#: alpekabot/ui/connections_dialog.py:74
+#, python-brace-format
+msgid "{0}: unexpected error (see the console)."
+msgstr ""
+
+#: alpekabot/ui/connections_dialog.py:87
+msgid "Disconnect"
+msgstr ""
+
+#: alpekabot/ui/connections_dialog.py:87 alpekabot/ui/settings_dialog.py:96
+msgid "Connect"
+msgstr ""
+
+#: alpekabot/ui/connections_dialog.py:91
+msgid "Set up the account in Settings first."
+msgstr ""
+
+#: alpekabot/ui/frameless.py:244
+msgid "Minimize"
+msgstr ""
+
+#: alpekabot/ui/frameless.py:245 alpekabot/ui/frameless.py:260
+msgid "Maximize"
+msgstr ""
+
+#: alpekabot/ui/frameless.py:260
+msgid "Restore"
+msgstr ""
+
+#: alpekabot/ui/log_panel.py:25
+msgid "CRITICAL"
+msgstr ""
+
+#: alpekabot/ui/log_panel.py:58 alpekabot/ui/shell.py:249 alpekabot/ui/shell.py:428
+msgid "Console & logs"
+msgstr ""
+
+#: alpekabot/ui/log_panel.py:67
+msgid "Warnings"
+msgstr ""
+
+#: alpekabot/ui/log_panel.py:68
+msgid "Errors"
+msgstr ""
+
+#: alpekabot/ui/log_panel.py:71 alpekabot/ui/log_panel.py:97 alpekabot/ui/settings_dialog.py:289
+msgid "Copy"
+msgstr ""
+
+#: alpekabot/ui/log_panel.py:72 alpekabot/ui/log_panel.py:97
+msgid "Clear"
+msgstr ""
+
+#: alpekabot/ui/log_panel.py:83
+msgid "The full log is saved in data/logs/alpekabot.log"
+msgstr ""
+
+#: alpekabot/ui/log_panel.py:87
+msgid "SYSTEM CONSOLE · EVENT LOG"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:123
+msgid "Loading commands…"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:126
+msgid "Reads the message out loud (text to voice)."
+msgstr ""
+
+#: alpekabot/ui/main_window.py:132
+msgid "Loading songs…"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:137
+msgid "Loading text to voice and moderation…"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:144
+msgid "Search messages or users…"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:148
+msgid "Clear the app chat"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:152
+msgid "Building the window…"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:154
+msgid "Live chat (Twitch + Kick)"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:350
+msgid "Welcome to AlpekaBOT. Set up Twitch or Kick in “Settings” to start."
+msgstr ""
+
+#: alpekabot/ui/main_window.py:357
+msgid "Press the power button (bottom left) to connect to the chat."
+msgstr ""
+
+#: alpekabot/ui/main_window.py:398
+#, python-brace-format
+msgid "AlpekaBOT {0} is available: Settings → Updates."
+msgstr ""
+
+#: alpekabot/ui/main_window.py:455
+#, python-brace-format
+msgid "{0}: error sending the message"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:473
+#, python-brace-format
+msgid "Minutes to mute {0}:"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:482
+#, python-brace-format
+msgid "Reason (optional) for blocking {0}:"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:482
+#, python-brace-format
+msgid "Reason (optional) for muting {0}:"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:509
+msgid "Unexpected error while moderating (see the console)"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:556
+#, python-brace-format
+msgid "{0}: error while connecting ({1})"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:588
+msgid "no account"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:612
+msgid "No streamer account is connected yet"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:45
+msgid "Only moderators and the streamer"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:53 alpekabot/ui/shell.py:246
+msgid "Moderation & filters"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:65
+msgid "Filters"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:66 alpekabot/ui/moderation_tab.py:140
+msgid "Banned words"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:67
+msgid "History"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:81
+msgid "Automatic filters are on"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:83
+msgid "Tell the chat about each automatic penalty"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:87
+msgid ""
+"What happens on the 1st, 2nd, 3rd… break, separated by commas.\n"
+"warn = delete the message and warn · 60, 10m, 1h = mute for that long · ban = blocked for good.\n"
+"After the last step, the last one repeats."
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:91
+#, python-brace-format
+msgid "<span style='color:{0}'>warn = delete + warn · 60, 10m, 1h = mute · ban</span>"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:98 alpekabot/ui/settings_dialog.py:166
+msgid "General"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:102
+msgid "Steps:"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:104
+msgid "Forget broken rules after:"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:106
+#, python-brace-format
+msgid ""
+"<span style='color:{0}'>Broken rules are counted for each person and platform, adding up all filters. "
+"Moderators and the streamer are never filtered.</span>"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:111
+msgid "Delete links"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:115
+msgid "One website per line, e.g. youtube.com"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:117
+msgid "Save allowed list"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:124
+msgid "Links"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:127
+msgid "Who can post links:"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:128
+msgid "Allowed websites:"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:130
+msgid "!permit time:"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:132
+#, python-brace-format
+msgid ""
+"<span style='color:{0}'>Other pages of the same website also count (www.youtube.com, m.youtube.com). "
+"<b>!permit user</b> lets them send just one link.</span>"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:137
+msgid "Delete messages with banned words"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:143
+msgid "Not affected:"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:153
+#, python-brace-format
+msgid ""
+"<span style='color:{0}'>Commands for mods (Twitch and Kick): <b>!timeout user [600 | 10m | 1h] "
+"[reason]</b>, <b>!ban user [reason]</b>, <b>!unban user</b>, <b>!permit user</b>. You can also right-click "
+"someone's name in the chat.</span>"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:188
+msgid "<span style='color:#3FB950'>Saved</span>"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:203
+msgid "Banned word or phrase"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:205
+msgid "Pattern (advanced)"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:206 alpekabot/ui/songs_tab.py:868
+msgid "Add"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:213 alpekabot/ui/moderation_tab.py:243
+msgid "Word"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:213
+msgid "Type"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:215
+#, python-brace-format
+msgid ""
+"<span style='color:{0}'>The whole word (and its plural) is searched, ignoring capital letters and accents, "
+"and it catches tricks like “puuuta”, “p.u.t.a” or “pvt4”; “computadora” does not trigger. Patterns are "
+"applied to the text in lowercase and without accents.</span>"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:223 alpekabot/ui/vtube_tab.py:331
+msgid "Remove"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:243
+msgid "Pattern"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:247
+msgid "Date"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:247
+msgid "Platform"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:247
+msgid "User"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:247
+msgid "Action"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:247
+msgid "Reason"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:247
+msgid "By"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:247 alpekabot/ui/timers_tab.py:130
+msgid "Message"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:250 alpekabot/ui/moderation_tab.py:264
+msgid "Clear history"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:252
+#, python-brace-format
+msgid "<span style='color:{0}'>The 500 most recent actions are shown.</span>"
+msgstr ""
+
+#: alpekabot/ui/moderation_tab.py:264
+msgid "Clear all the moderation history?"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:45
+msgid "Header (“Now playing”)"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:46
+msgid "Cover"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:47
+msgid "YouTube channel"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:48
+msgid "Who asked for it"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:49
+msgid "Platform (Twitch / Kick)"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:50
+msgid "Progress bar"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:51
+msgid "Time (1:23 / 3:40)"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:54
+msgid "Main color"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:55
+msgid "Background"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:56
+msgid "Text"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:57
+msgid "Small text"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:60
+msgid "Text size"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:61
+msgid "Card width"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:62
+msgid "Background see-through"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:63
+msgid "Rounded corners"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:64
+msgid "Cover size"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:65
+msgid "Cover roundness"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:68
+msgid "Border in the main color"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:69
+msgid "Shadow"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:70
+msgid "Blurred background with the cover"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:73
+msgid "Hide when nothing is playing"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:74
+msgid "Hide when paused"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:75
+msgid "Show the reserve list songs"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:81 alpekabot/ui/songs_tab.py:404 alpekabot/ui/songs_tab.py:651
+msgid "OBS overlay"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:81
+msgid "“Now playing” card with cover. It shows in OBS as a browser source and every change is applied right away."
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:108
+msgid "Reset design"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:125
+msgid "The OBS overlay is off."
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:137 alpekabot/ui/overlay_dialog.py:307 alpekabot/ui/settings_dialog.py:69
+msgid "Copy link"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:142
+msgid "Change port"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:146
+msgid "<b>OBS overlay is on</b>"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:149
+msgid "PREVIEW"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:151
+msgid "If nothing is playing, the preview shows an example song."
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:153
+msgid "LINK FOR OBS"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:155
+msgid ""
+"In OBS: <b>+</b> → <b>Browser</b> → paste the link. Recommended size: the card width + 40 px and 200 px "
+"high. It only works on this PC and with the app open."
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:157 alpekabot/ui/vtube_tab.py:189
+msgid "Port"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:158
+msgid "If you change the port, the link changes: paste it again in OBS."
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:181
+msgid "Header text"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:190
+msgid "Font"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:218
+msgid "Animation when it changes"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:221
+msgid "YOUR OWN CSS (ADVANCED)"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:228
+msgid "Parts: #card, #cover, #header, #title, #channel, #who, #platform, #track, #fill, #time."
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:293
+#, python-brace-format
+msgid "<span style='color:{0}'>Working on port {1}.</span>"
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:297
+msgid "Off: OBS will not show the card."
+msgstr ""
+
+#: alpekabot/ui/overlay_dialog.py:306
+msgid "Copied!"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:43
+msgid ""
+"You will get news before anyone else, but:<br>• <b>It may fail or close</b>: it is a test version with no "
+"promises.<br>• <b>It uses your same data</b> (commands, songs, accounts): if the beta changes something, "
+"the stable version may not understand it.<br>• <b>You cannot go back from the app</b>: if you turn it off "
+"you will stay on the beta until the stable version passes it.<br>• Sometimes there is no beta available: "
+"then you only get the stable version."
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:49
+msgid ""
+"Just sign in with your two accounts: when you press <b>Connect</b>, <b>twitch.tv/activate</b> opens with a "
+"code. Check that it matches the one here and press <b>Activate</b>."
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:74
+msgid "Forget"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:93
+msgid "Change account"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:95
+msgid "<span style='color:#6b7280'>Not connected</span>"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:111
+#, python-brace-format
+msgid "🌐 Sign in in the browser with the <b>{0}</b> account…"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:118
+#, python-brace-format
+msgid "Reconnect {0} to use the new account."
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:123
+msgid "Sign-in took too long."
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:130
+#, python-brace-format
+msgid "Unexpected error ({0})."
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:136
+#, python-brace-format
+msgid ""
+"Code: <b style='font-size:15px; letter-spacing:2px'>{0}</b><br>Confirm it at <a "
+"href='{1}'>twitch.tv/activate</a> with the <b>{2}</b> account. Another account shows up? Copy the link into"
+" a private window."
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:142
+msgid "Forget account"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:142
+#, python-brace-format
+msgid "Remove the saved sign-in of the {0} account?"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:158 alpekabot/ui/shell.py:248 alpekabot/ui/songs_tab.py:349
+#: alpekabot/ui/tts_tab.py:157
+msgid "Settings"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:158
+msgid "Twitch and Kick accounts, general options and updates."
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:165
+msgid "Accounts"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:167
+msgid "Updates"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:216
+msgid "Automatic (same as Windows)"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:223
+msgid "Restart now"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:226
+msgid "Language"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:237
+msgid "The new language is used the next time you open AlpekaBOT."
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:252
+msgid "The account that writes in the chat"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:253
+msgid "Your account: the channel where the bot works"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:262
+msgid ""
+"<span style='color:#6b7280'>Twitch uses the account you have open in the browser. Before connecting the "
+"<b>bot</b> one, switch account on twitch.tv or open the link in a private window; check the name that shows"
+" up here. Make the bot a moderator: /mod bot_name.</span>"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:267
+msgid "Connect automatically when AlpekaBOT opens"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:299
+msgid ""
+"<b>1. ngrok</b> (free): sign up at <a href='https://dashboard.ngrok.com/signup'>ngrok.com</a>, copy your <a"
+" href='https://dashboard.ngrok.com/get-started/your-authtoken'>Authtoken</a> and claim your <b>free static "
+"domain</b> in <a href='https://dashboard.ngrok.com/domains'>Domains</a>."
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:302
+msgid ""
+"<b>2. Kick app</b>: at <a href='https://kick.com/settings/developer'>kick.com → Settings → Developer</a> "
+"create an app with your streamer account:<br>• <b>Redirect URL</b> and <b>Webhook URL</b>: copy the ones "
+"below and turn on <i>Enable Webhooks</i>.<br>• <b>Scopes</b>: user:read, channel:read, chat:write, "
+"events:subscribe, moderation:ban, moderation:chat_message:manage.<br>• Copy the <b>Client ID</b> and the "
+"<b>Client Secret</b> here."
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:321
+msgid "Connecting to Kick"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:324
+msgid "ngrok Authtoken:"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:325
+msgid "ngrok domain:"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:333
+msgid "The Kick account that writes in the chat"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:334
+msgid "Your Kick account: the channel where the bot works"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:342
+msgid ""
+"<span style='color:#6b7280'>Kick signs in with the account you have open in the browser. Before connecting "
+"the <b>bot</b> one, sign out of kick.com (or sign in with the bot account); check the name that shows up "
+"here. Make the bot a moderator of your channel.</span>"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:348
+#, python-brace-format
+msgid ""
+"<b style='color:{0}'>White list only.</b> Just sign in with your two accounts: AlpekaBOT uses its own Kick "
+"app and server, with no ngrok or keys. Your channel must be on the administrator's <b>white list</b>: if it"
+" says it is not when you connect, send them your channel name."
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:351
+msgid "Use my own Kick app and ngrok"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:369 alpekabot/ui/songs_tab.py:537
+msgid "Advanced"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:397 alpekabot/ui/settings_dialog.py:418
+msgid "Reconnect Kick to apply the changes."
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:405
+msgid "ngrok Authtoken"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:405
+msgid "ngrok domain"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:407
+msgid "Missing: "
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:410
+msgid "The Redirect URL must look like http://localhost:PORT/callback"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:423
+msgid "Check for updates"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:428
+msgid "Running from the source code: it updates with git."
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:431
+#, python-brace-format
+msgid "Installed version: <b>{0}</b>"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:432
+msgid "The app looks for new versions when it opens and always asks before installing them."
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:443
+#, python-brace-format
+msgid "<span style='font-size:15px;font-weight:700;color:{0}'>Beta versions</span>"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:444
+msgid "BETA ON"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:485
+msgid "⚠ Turn on beta versions"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:486
+msgid "<b style='font-size:15px'>Beta versions are tests.</b><br><br>"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:489
+msgid "Yes, I want the beta"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:498
+msgid "Searching…"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:508
+msgid "Unexpected error while checking for updates (see the console)."
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:516
+msgid "You have the latest version. No beta is available right now."
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:518
+msgid "You have the latest version."
+msgstr ""
+
+#: alpekabot/ui/shell.py:240
+msgid "MAIN SECTION"
+msgstr ""
+
+#: alpekabot/ui/shell.py:240
+msgid "Live chat"
+msgstr ""
+
+#: alpekabot/ui/shell.py:242
+msgid "Commands"
+msgstr ""
+
+#: alpekabot/ui/shell.py:243
+msgid "Timers"
+msgstr ""
+
+#: alpekabot/ui/shell.py:244 alpekabot/ui/songs_tab.py:325
+msgid "Songs & requests"
+msgstr ""
+
+#: alpekabot/ui/shell.py:245 alpekabot/ui/tts_tab.py:140
+msgid "Text to voice"
+msgstr ""
+
+#: alpekabot/ui/shell.py:246
+msgid "AUTOMATION"
+msgstr ""
+
+#: alpekabot/ui/shell.py:269 alpekabot/ui/shell.py:350
+msgid "No account"
+msgstr ""
+
+#: alpekabot/ui/shell.py:274
+msgid "Connections: connect or disconnect Twitch and Kick"
+msgstr ""
+
+#: alpekabot/ui/shell.py:283 alpekabot/ui/shell.py:343
+msgid "Click to choose which account is shown (Twitch or Kick)"
+msgstr ""
+
+#: alpekabot/ui/shell.py:342 alpekabot/ui/shell.py:352
+#, python-brace-format
+msgid "{0}: click to choose the account that is shown"
+msgstr ""
+
+#: alpekabot/ui/shell.py:369
+msgid "Online"
+msgstr ""
+
+#: alpekabot/ui/shell.py:395 alpekabot/ui/shell.py:465 alpekabot/ui/tts_tab.py:519
+msgid "WAITING"
+msgstr ""
+
+#: alpekabot/ui/shell.py:397 alpekabot/ui/shell.py:398 alpekabot/ui/shell.py:467 alpekabot/ui/songs_tab.py:366
+#: alpekabot/ui/songs_tab.py:810
+msgid "Nothing playing"
+msgstr ""
+
+#: alpekabot/ui/shell.py:407 alpekabot/ui/songs_tab.py:384
+msgid "Previous song"
+msgstr ""
+
+#: alpekabot/ui/shell.py:408 alpekabot/ui/songs_tab.py:381
+msgid "Play / pause"
+msgstr ""
+
+#: alpekabot/ui/shell.py:410 alpekabot/ui/songs_tab.py:385 alpekabot/ui/tts_tab.py:191
+msgid "Skip"
+msgstr ""
+
+#: alpekabot/ui/shell.py:411 alpekabot/ui/songs_tab.py:386
+msgid "Stop"
+msgstr ""
+
+#: alpekabot/ui/shell.py:472 alpekabot/ui/songs_tab.py:817
+msgid "PAUSED"
+msgstr ""
+
+#: alpekabot/ui/shell.py:472
+msgid "NOW PLAYING"
+msgstr ""
+
+#: alpekabot/ui/shell.py:473 alpekabot/ui/songs_tab.py:429 alpekabot/ui/songs_tab.py:822
+msgid "Reserve list"
+msgstr ""
+
+#: alpekabot/ui/shell.py:474
+#, python-brace-format
+msgid "Asked by: <span style='color:{0}'>{1}</span>"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:158
+msgid "Remove from favorites (it leaves the reserve list)"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:159
+msgid "Add to favorites (it goes to the reserve list)"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:185
+msgid "Click or drag to jump ahead"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:243 alpekabot/ui/songs_tab.py:825
+#, python-brace-format
+msgid "Asked by: <b style='color:{0}'>{1}</b>"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:258
+msgid "Play now (the one playing goes back to the queue)"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:260 alpekabot/ui/songs_tab.py:291 alpekabot/ui/vtube_tab.py:339
+msgid "Move up"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:261 alpekabot/ui/songs_tab.py:292 alpekabot/ui/vtube_tab.py:340
+msgid "Move down"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:262 alpekabot/ui/tts_tab.py:108
+msgid "Remove from the queue"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:290
+msgid "Play now"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:293
+msgid "Remove from the reserve list"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:317
+msgid "Remove from the blocklist"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:342 alpekabot/ui/tts_tab.py:192
+msgid "Clear queue"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:345
+msgid "Request / link"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:350
+msgid "Song request rules and audio output"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:374
+msgid "Block this video (blocklist) and skip it"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:405
+msgid "“Now playing” card with cover for OBS (browser source): design, link and on/off."
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:406
+msgid ""
+"Show the video (only to watch; use these buttons to control it. If YouTube asks to accept cookies, you can "
+"answer there)"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:428
+msgid "Song queue"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:430
+msgid "Blocklist"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:435
+msgid "Filter the queue…"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:440
+msgid "All sources"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:446
+msgid "The queue is empty. Viewers ask for songs with !sr <link or name>."
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:485 alpekabot/ui/stream_tab.py:132 alpekabot/ui/tts_tab.py:246
+msgid "All viewers"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:503
+msgid "SONG REQUEST RULES"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:506
+msgid "Allow requests from:"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:508
+msgid "Most songs per person"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:510
+msgid "Longest video"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:512
+msgid "Require channel points (Twitch)"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:513
+msgid "channel points"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:514
+msgid "The streamer has no limit on length or queue."
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:523
+msgid "Paste your key here (optional)"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:525
+msgid "Show or hide the key"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:529
+msgid ""
+"It is <b>optional</b>: without a key, !sr still searches. With one, the search uses the official YouTube "
+"service (free, about 100 text searches a day) and, if that fails, goes back to the no-key way.<br>1. <a "
+"href='https://console.cloud.google.com/apis/library/youtube.googleapis.com'>Turn on YouTube Data API v3</a>"
+" in Google Cloud.<br>2. In <a href='https://console.cloud.google.com/apis/credentials'>Credentials</a>: "
+"<b>Create credentials → API key</b>.<br>3. Recommended: limit the key to <i>YouTube Data API v3</i> only "
+"and paste it here."
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:533
+msgid "YOUTUBE KEY"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:562 alpekabot/ui/tts_tab.py:201 alpekabot/ui/tts_tab.py:418
+msgid "AUDIO OUTPUT"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:563
+msgid ""
+"To send the music to another channel or device, play a song and set <b>QtWebEngineProcess</b> in Wave Link "
+"or in Windows Settings → System → Sound → Volume mixer."
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:574
+msgid "Add: YouTube link or song name"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:576
+msgid "Filter the reserve list…"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:585
+msgid "Add to the reserve list"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:587
+msgid ""
+"It plays in a loop when nobody has asked for a song (only while the player is running), in order or "
+"shuffled with the shuffle button. The ★ on a request also adds it here."
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:599
+msgid "Video link, channel or word in the title"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:603
+msgid "The blocklist is empty. What you block shows up here; remove it with the trash can."
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:609
+msgid ""
+"Videos, channels or words in this list are not accepted as requests. The button on the player card blocks "
+"and skips what is playing."
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:695 alpekabot/ui/songs_tab.py:696
+msgid "No limit"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:700
+msgid "Saved"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:708 alpekabot/ui/songs_tab.py:733
+#, python-brace-format
+msgid "<span style='color:{0}'>Searching…</span>"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:716
+#, python-brace-format
+msgid "<span style='color:{0}'>Added: {1}</span>"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:751
+#, python-brace-format
+msgid "Song queue ({0})"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:752
+#, python-brace-format
+msgid "Reserve list ({0})"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:770
+#, python-brace-format
+msgid "Blocklist ({0})"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:789
+msgid "No matches."
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:790
+msgid "Empty. Add songs above or with the ★ on a request."
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:803
+#, python-brace-format
+msgid "Requests: {0}"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:811
+msgid "Press play or wait for the first request"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:819
+msgid "PLAYING"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:834
+msgid "Shuffle in the reserve list: "
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:836
+msgid "Repeat the current song: "
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:865
+msgid "YouTube link or “artist - song”"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:869 alpekabot/ui/widgets.py:590
+msgid "Close (Esc)"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:932
+msgid "Song request settings"
+msgstr ""
+
+#: alpekabot/ui/songs_tab.py:932
+msgid "Who can ask for songs, limits, YouTube key and audio output. Changes are saved right away."
+msgstr ""
+
+#: alpekabot/ui/splash.py:32
+msgid "Starting…"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:76
+msgid "NOT CONNECTED"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:78
+#, python-brace-format
+msgid "LIVE · {0}"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:81
+msgid "Connect the platform to see it"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:82
+#, python-brace-format
+msgid "Category: {0}"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:82
+msgid "No category"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:86
+msgid "Live (title and category)"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:98
+msgid "CURRENT STATUS"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:104
+msgid "Stream title"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:110
+msgid "Search a category (for example Just Chatting, Minecraft)"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:123
+msgid "Apply title"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:124
+msgid "Apply category"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:125
+msgid "Use current"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:126
+msgid "Copies the current title and category into the fields"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:138
+msgid "Apply on"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:139 alpekabot/ui/vtube_tab.py:787
+msgid "Title"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:141
+msgid "Category"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:145
+msgid "Who can use !clip (makes a clip of your stream)"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:147
+msgid "In chat: !title and !game (mods can change them; “!title twitch …” changes just one platform)."
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:187
+msgid "Connect Twitch or Kick first"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:219
+#, python-brace-format
+msgid "Searching on {0}…"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:229
+#, python-brace-format
+msgid "{0} results on {1}"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:230
+#, python-brace-format
+msgid "No results on {0}"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:245
+#, python-brace-format
+msgid "Type {0}."
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:249
+msgid "Choose at least one connected platform."
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:255
+msgid "a title"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:261
+msgid "a category"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:279
+msgid "Applying…"
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:45
+#, python-brace-format
+msgid ""
+"Every <b style='color:{0}'>{1} min</b> &nbsp;·&nbsp; at least {2} messages in the chat &nbsp;·&nbsp; only "
+"while live"
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:61
+msgid "Timers (automatic messages)"
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:70
+msgid "New timer"
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:75
+msgid ""
+"They are sent only while live, when the time has passed <b>and</b> other people have written that many "
+"messages since the last one. At most one per platform each time."
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:77
+msgid "Automatic messages"
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:79
+msgid "No timers yet. Create one with “New timer”."
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:110
+msgid "Edit timer"
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:110
+msgid "Create new timer"
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:111
+msgid "A message the bot sends by itself every so often while you are live."
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:118
+msgid "Social media"
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:120
+msgid "Timer name"
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:127
+msgid "Follow me on social media! We have been live for $uptime playing $game"
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:149
+msgid "Time between messages"
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:151
+msgid "Least time between two sends."
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:152
+msgid "Chat activity needed"
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:154
+msgid "Messages from other people since the last send."
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:157
+msgid "Timer is on"
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:168
+msgid "Save timer"
+msgstr ""
+
+#: alpekabot/ui/timers_tab.py:201
+#, python-brace-format
+msgid "Delete the timer “{0}”?"
+msgstr ""
+
+#: alpekabot/ui/tts_player.py:73
+msgid "audio error"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:65
+#, python-brace-format
+msgid "Command (!{command} message)"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:66
+msgid "Channel points reward"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:67
+msgid "Read the whole chat (works alone)"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:70
+msgid ""
+"With this mode ANY chat message is read out loud (except !something commands).\n"
+"\n"
+"Any viewer, even a troll or a hostile raid, can make the bot talk on your stream. The moderation filters "
+"still work and mods can silence it with !skiptts, but whatever the filters do not block will be heard.\n"
+"\n"
+"Turn on “Read all chat”?"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:72
+msgid ""
+"A channel points reward for text to voice: the viewer types the message when redeeming it. If it is never "
+"read, the app gives the points back."
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:74
+msgid "Hello, this is a test of text to voice."
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:103 alpekabot/ui/tts_tab.py:399 alpekabot/ui/vtube_tab.py:622
+msgid "Test"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:118
+msgid "Text to voice settings"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:118
+msgid "What is read, limits, voice and audio output. Changes are saved right away."
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:158
+msgid "Modes, limits, voice and audio output"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:200
+msgid "HOW IT TURNS ON"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:210
+msgid "Change in Settings"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:226
+msgid "The whole chat"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:232
+msgid "Points reward"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:236
+msgid "Default"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:275
+msgid "Command on Twitch and Kick:"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:276
+msgid "Who can use it:"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:278
+msgid ""
+"⚠ The whole chat is read out loud except commands (!something). Anyone can make the bot talk: keep an eye "
+"on the chat."
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:280
+msgid "Waiting time per person:"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:283
+msgid "MODE AND LIMITS"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:284
+msgid "What is read:"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:287
+msgid "Longest message:"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:288
+msgid "Most waiting:"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:289
+msgid "Read who wrote it (“Pepe says: …”)"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:290
+msgid "Do not read Twitch and Kick emotes"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:291
+#, python-brace-format
+msgid ""
+"Moderators can skip the message with !{0}. Links are not read, nor messages that the filters block; if "
+"someone is penalized, their message leaves the queue."
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:304
+msgid "Rewards are not available."
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:312 alpekabot/ui/vtube_tab.py:551
+msgid "Reload the rewards"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:316
+msgid "Reward that starts the voice:"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:317
+msgid ""
+"Create the reward with + so it asks for the message and the points are given back if it is not read (empty "
+"text, penalty, failure or too many redemptions waiting). Redemptions do not count toward the queue limit. "
+"With an existing reward only the text is read; the reward must ask the viewer for text."
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:325
+msgid "Read the whole chat"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:356
+msgid "⚠ Reward mode is on, but no reward is chosen."
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:358
+#, python-brace-format
+msgid "⚠ !{0} is turned off in Commands → System commands: nobody will be able to use it."
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:373
+msgid "Voice message"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:374
+msgid "Type what the bot will say"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:396
+msgid "Speed"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:397
+msgid "Volume"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:398
+msgid "Test:"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:400
+msgid "The voices come from the Microsoft Edge service: free, but they need internet."
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:420
+msgid ""
+"Pick a Wave Link channel or a virtual cable to keep the voice apart in OBS. It applies from the next "
+"message."
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:435
+#, python-brace-format
+msgid "<span style='color:{0}'>Saved: now !{1} is used</span>"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:458
+msgid "Type something readable to test the voice."
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:466
+msgid "Windows default"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:471
+msgid "Device not connected (it plays on the default one)"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:490
+msgid "Could not load the list of voices. Is there internet?"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:511
+#, python-brace-format
+msgid "Voice: {0}"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:524
+msgid "The whole chat is read (except commands)"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:526
+#, python-brace-format
+msgid "with !{0} message"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:526
+msgid "redeeming the voice reward"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:527
+msgid "Viewers use it "
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:527
+msgid " or "
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:535
+#, python-brace-format
+msgid "WAITING ({0})"
+msgstr ""
+
+#: alpekabot/ui/tts_tab.py:540
+msgid "No messages waiting. When someone uses text to voice, it will show here."
+msgstr ""
+
+#: alpekabot/ui/update_dialog.py:23
+#, python-brace-format
+msgid "AlpekaBOT {0} is available"
+msgstr ""
+
+#: alpekabot/ui/update_dialog.py:23
+#, python-brace-format
+msgid "You have version {0}."
+msgstr ""
+
+#: alpekabot/ui/update_dialog.py:30
+msgid "No notes for this version."
+msgstr ""
+
+#: alpekabot/ui/update_dialog.py:34
+msgid "The app will close and open again when it finishes."
+msgstr ""
+
+#: alpekabot/ui/update_dialog.py:36
+msgid "It will disconnect from the chat and stop the music. "
+msgstr ""
+
+#: alpekabot/ui/update_dialog.py:47 alpekabot/ui/update_dialog.py:82
+msgid "Later"
+msgstr ""
+
+#: alpekabot/ui/update_dialog.py:48
+msgid "Update now"
+msgstr ""
+
+#: alpekabot/ui/update_dialog.py:72
+msgid "Something went wrong while downloading (see the console)."
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:68
+msgid "Fewest subs in the gift"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:69
+msgid "Fewest bits or kicks"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:70
+msgid "Fewest viewers"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:83
+msgid "Redeem: "
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:84
+#, python-brace-format
+msgid "Redeem of “{0}”"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:86
+#, python-brace-format
+msgid "{0}: {1} or more"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:91
+msgid "Chat message only"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:97
+msgid "This reaction has no steps: it only sends a chat message, and the test does not send it."
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:99
+msgid "To test it, VTube Studio must be connected and allowed."
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:138
+msgid "with chat message"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:146
+msgid "Try it on the avatar (no chat message)"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:167
+msgid "New reaction"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:176 alpekabot/ui/vtube_tab.py:271
+msgid "Allow"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:177
+msgid "VTube Studio will show a notice to allow the AlpekaBOT plugin"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:183
+msgid "VTube Studio port (8001 by default)"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:186
+msgid "Connect to VTube Studio (it tries again by itself if it is closed)"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:190
+msgid "Turn on"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:199
+msgid "Reactions"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:200
+msgid ""
+"They run one after another, with reward redeems, follows, subs, bits, kicks and raids. If VTube Studio is "
+"closed they are dropped (a reward made by the app gives the points back)."
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:202
+msgid "No reactions yet. Create one with “New reaction”."
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:222
+msgid "Turn on the connection so your avatar reacts to the channel."
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:223
+msgid "Your avatar can react now."
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:255
+msgid "Could not save the settings (see the console)."
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:264
+msgid "Accept the notice in VTube Studio…"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:276
+msgid "reaction"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:294
+#, python-brace-format
+msgid "Trying “{0}”: watch your avatar. If nothing happens, check “Console & logs”."
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:318 alpekabot/ui/vtube_tab.py:578
+msgid "Expression"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:319 alpekabot/ui/vtube_tab.py:579
+msgid "Wait"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:330
+msgid "Set"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:335
+msgid "How long the expression lasts. 0 = it stays on"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:341
+msgid "Remove step"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:353
+#, python-brace-format
+msgid "{0} (not available now)"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:381
+#, python-brace-format
+msgid "No reward on {0}"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:384
+#, python-brace-format
+msgid "Delete this reward from {0}"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:428
+#, python-brace-format
+msgid "Create a reward on {0}"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:429
+#, python-brace-format
+msgid "Connect {0} to create rewards"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:456
+msgid "Connect Twitch or Kick to see their rewards."
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:458
+msgid "Loading rewards…"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:463
+msgid "Unexpected error while loading the rewards (see the console)."
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:470
+msgid "No rewards yet: create one with the + button."
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:484
+msgid "Delete reward"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:485
+#, python-brace-format
+msgid "Delete the reward “{0}” from {1}?{2}"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:517
+msgid "Rewards made by the app give the points back if VTube Studio is closed."
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:518
+msgid "Reactions that use it will stop firing on that platform."
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:521
+msgid "Edit reaction"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:521
+msgid "Create new reaction"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:522
+msgid "What your avatar does when a redeem or a channel event arrives."
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:535
+msgid "Hello when redeemed"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:537
+msgid "Name"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:544
+msgid "When it fires"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:556
+msgid "Rewards"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:573
+msgid "Platforms"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:584
+msgid "Avatar steps"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:584
+msgid "Add:"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:594
+msgid "Optional. Thanks $user for redeeming $reward!"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:597
+msgid "Chat message"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:605
+msgid "Reaction is on"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:623
+msgid "Runs the steps on the avatar without saving or writing in the chat"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:624
+msgid "Save reaction"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:657
+msgid "VTube Studio is not connected: open it and allow the app to choose hotkeys and expressions from your model."
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:685
+msgid "Your model has no hotkeys or VTube Studio is not connected"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:687
+msgid "Your model has no expressions or VTube Studio is not connected"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:766
+msgid "no name"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:769
+#, python-brace-format
+msgid "Delete the reaction “{0}”?"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:779
+#, python-brace-format
+msgid "Create reward on {0}"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:779
+msgid "A channel points reward managed by the app: if VTube Studio is closed, it gives the points back."
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:785
+msgid "Avatar greeting"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:794
+msgid "Cost"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:796
+msgid "Optional. Shown when it is redeemed"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:798
+msgid "Description"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:804
+msgid "Create reward"
+msgstr ""
+
+#: alpekabot/ui/vtube_tab.py:810
+msgid "Type a title."
+msgstr ""
+
+#: alpekabot/ui/widgets.py:338
+#, python-brace-format
+msgid "Coming soon{0}"
+msgstr ""
+
+#: alpekabot/ui/widgets.py:373
+msgid "Search…"
+msgstr ""
+
+#: alpekabot/ui/widgets.py:436
+msgid "Both (synced)"
+msgstr ""
+
+#: alpekabot/ui/widgets.py:483
+msgid "Both (Twitch + Kick)"
+msgstr ""
+
+#: alpekabot/ui/widgets.py:485
+msgid "Twitch only"
+msgstr ""
+
+#: alpekabot/ui/widgets.py:487
+msgid "Kick only"
+msgstr ""
+
+#: alpekabot/ui/widgets.py:488
+msgid "No platform"
+msgstr ""
+

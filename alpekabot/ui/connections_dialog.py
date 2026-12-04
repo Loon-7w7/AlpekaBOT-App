@@ -6,6 +6,7 @@ import asyncio
 import logging
 
 from ..core.util import spawn
+from ..i18n import _
 from ..bot import AlpekaBot
 from ..core.models import ConnectionState, Platform
 from . import theme as t
@@ -39,7 +40,7 @@ class _Row:
 
 class ConnectionsDialog(ModalDialog):
     def __init__(self, bot: AlpekaBot, parent=None) -> None:
-        super().__init__("Conexiones", "Conecta o desconecta cada plataforma por separado.", "power", parent,
+        super().__init__(_("Connections"), _("Connect or disconnect each platform on its own."), "power", parent,
                          width=540)
         self._bot = bot
         self._rows = {p: _Row(self, p) for p in bot.platforms}
@@ -48,7 +49,7 @@ class ConnectionsDialog(ModalDialog):
         self._msg = label("", color=t.RED, size=12, wrap=True)
         self.body.addWidget(self._msg)
         self.footer.addStretch(1)
-        self.footer.addWidget(button("Cerrar", slot=self.accept))
+        self.footer.addWidget(button(_("Close"), slot=self.accept))
         bot.bus.connection_state.connect(self._refresh)
         self._refresh()
 
@@ -70,7 +71,7 @@ class ConnectionsDialog(ModalDialog):
                 await self._bot.disconnect_platform(platform)
         except Exception:
             log.exception("Error al cambiar la conexión de %s", platform.label)
-            self._msg.setText(f"{platform.label}: error inesperado (mira la consola).")
+            self._msg.setText(_("{0}: unexpected error (see the console).").format(platform.label))
         finally:
             row.busy = False
             self._refresh()
@@ -83,8 +84,8 @@ class ConnectionsDialog(ModalDialog):
             row.pill.set(text, color)
             row.dot.set_color(t.PLATFORM_COLORS[platform.value] if state is ConnectionState.CONNECTED else t.TEXT_4)
             on = state not in _OFF
-            row.button.setText("Desconectar" if on else "Conectar")
+            row.button.setText(_("Disconnect") if on else _("Connect"))
             row.button.setIcon(t.icon("unplug" if on else "plug", t.TEXT_2, 16))
             row.button.setEnabled(not row.busy and state is not ConnectionState.CONNECTING
                                   and (on or client.is_configured))
-            row.button.setToolTip("" if client.is_configured else "Configura la cuenta en Configuración primero.")
+            row.button.setToolTip("" if client.is_configured else _("Set up the account in Settings first."))

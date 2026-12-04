@@ -72,7 +72,7 @@ def _error(status, reason):
 
 
 @pytest.mark.parametrize("status,reason,expected", [
-    (403, "quotaExceeded", "cuota"),
+    (403, "quotaExceeded", "límite"),
     (400, "keyInvalid", "no es válida"),
     (500, "backendError", "YouTube devolvió un error"),
 ])

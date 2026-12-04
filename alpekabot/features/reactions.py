@@ -34,6 +34,7 @@ from ..core.models import (
 from ..integrations.vtube_studio import VTSError
 from ..platforms.base import PlatformError
 from ..storage.database import Database, utc_now_iso
+from ..i18n import _
 from .variables import RenderContext, render
 
 log = logging.getLogger(__name__)
@@ -67,12 +68,12 @@ class Step:
     def describe(self) -> str:
         label = self.name or self.ref
         if self.kind == HOTKEY:
-            return f"Hotkey «{label}»"
+            return _("Hotkey “{0}”").format(label)
         if self.kind == EXPRESSION:
             if not self.active:
-                return f"Quitar expresión «{label}»"
-            return f"Expresión «{label}»" + (f" durante {_secs(self.seconds)}" if self.seconds else "")
-        return f"Esperar {_secs(self.seconds)}"
+                return _("Remove expression “{0}”").format(label)
+            return _("Expression “{0}”").format(label) + (f" durante {_secs(self.seconds)}" if self.seconds else "")
+        return _("Wait {0}").format(_secs(self.seconds))
 
 
 def _secs(value: float) -> str:
@@ -159,7 +160,7 @@ class ReactionRepository:
                     (*self._values(r), now, now),
                 )
         except sqlite3.IntegrityError:
-            raise ValueError(f"Ya existe una reacción llamada «{r.name}».") from None
+            raise ValueError(_("There is already a reaction called “{0}”.").format(r.name)) from None
         self._bus.reactions_changed.emit()
         return replace(r, id=cur.lastrowid)
 
@@ -175,7 +176,7 @@ class ReactionRepository:
                     (*self._values(r), utc_now_iso(), r.id),
                 )
         except sqlite3.IntegrityError:
-            raise ValueError(f"Ya existe una reacción llamada «{r.name}».") from None
+            raise ValueError(_("There is already a reaction called “{0}”.").format(r.name)) from None
         self._bus.reactions_changed.emit()
 
     def delete(self, reaction_id: int) -> None:
@@ -187,38 +188,38 @@ class ReactionRepository:
     def _validate(r: Reaction) -> Reaction:
         name = r.name.strip()
         if not name or len(name) > MAX_NAME_LEN:
-            raise ValueError(f"El nombre es obligatorio (máx. {MAX_NAME_LEN} caracteres).")
+            raise ValueError(_("The name is required (max {0} characters).").format(MAX_NAME_LEN))
         if r.trigger is EventKind.REWARD:
             if not r.rewards or not all(link.id for link in r.rewards):
-                raise ValueError("Elige al menos un premio que dispare la reacción.")
+                raise ValueError(_("Choose at least one reward that triggers the reaction."))
             if len({link.platform for link in r.rewards}) != len(r.rewards):
-                raise ValueError("Elige como máximo un premio por plataforma.")
+                raise ValueError(_("Choose at most one reward per platform."))
             order = list(Platform)
             links = sorted(r.rewards, key=lambda link: order.index(link.platform))
             r = replace(r, rewards=tuple(links), platforms=frozenset(link.platform for link in links))
         else:
             r = replace(r, rewards=())
         if not r.platforms:
-            raise ValueError("Elige al menos una plataforma.")
+            raise ValueError(_("Choose at least one platform."))
         if r.trigger is EventKind.RAID and Platform.TWITCH not in r.platforms:
-            raise ValueError("Los raids solo existen en Twitch.")
+            raise ValueError(_("Raids only exist on Twitch."))
         if not r.steps and not r.message.strip():
-            raise ValueError("Añade al menos un paso o un mensaje para el chat.")
+            raise ValueError(_("Add at least one step or a chat message."))
         if len(r.steps) > MAX_STEPS:
-            raise ValueError(f"Máximo {MAX_STEPS} pasos.")
+            raise ValueError(_("At most {0} steps.").format(MAX_STEPS))
         for s in r.steps:
             if s.kind not in STEP_KINDS:
-                raise ValueError("Paso desconocido.")
+                raise ValueError(_("Unknown step."))
             if s.kind in (HOTKEY, EXPRESSION) and not s.ref:
-                raise ValueError("Hay un paso sin hotkey o expresión elegida.")
+                raise ValueError(_("One step has no hotkey or expression chosen."))
             if not 0 <= s.seconds <= MAX_STEP_S:
-                raise ValueError(f"La duración de cada paso debe estar entre 0 y {MAX_STEP_S} s.")
+                raise ValueError(_("Each step must last between 0 and {0} s.").format(MAX_STEP_S))
             if s.kind == WAIT and s.seconds <= 0:
-                raise ValueError("Una espera necesita una duración.")
+                raise ValueError(_("A wait needs a length of time."))
         if len(r.message) > MAX_MESSAGE_LEN:
-            raise ValueError(f"El mensaje supera {MAX_MESSAGE_LEN} caracteres.")
+            raise ValueError(_("The message is longer than {0} characters.").format(MAX_MESSAGE_LEN))
         if not 0 <= r.cooldown_s <= 86_400:
-            raise ValueError("El cooldown debe estar entre 0 y 86400 segundos.")
+            raise ValueError(_("The waiting time must be between 0 and 86400 seconds."))
         return replace(r, name=name)
 
     # ---------------------------------------------- premios creados por la app
@@ -407,7 +408,7 @@ class ReactionService:
     async def _say(self, r: Reaction, ev: ChannelEvent) -> None:
         channel, stream = self._context(ev.platform)
         ctx = RenderContext(
-            platform=ev.platform, channel=channel, user_name=ev.user_name or "Anónimo", stream=stream,
+            platform=ev.platform, channel=channel, user_name=ev.user_name or _("Anonymous"), stream=stream,
             extra={"amount": str(ev.amount), "reward": ev.reward_title, "input": ev.user_input},
         )
         try:

@@ -13,6 +13,7 @@ from PySide6.QtCore import QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
+from .i18n import _
 from . import APP_NAME, __version__
 from .paths import LOG_DIR, ensure_dirs
 
@@ -94,7 +95,7 @@ def _install_sigint_handler() -> QTimer:
     Python solo atiende las señales cuando ejecuta código Python; el temporizador
     le da esa oportunidad aunque Qt esté esperando eventos.
     """
-    signal.signal(signal.SIGINT, lambda *_: _request_close())
+    signal.signal(signal.SIGINT, lambda *_args: _request_close())
     wakeup = QTimer()
     wakeup.timeout.connect(lambda: None)
     wakeup.start(250)
@@ -117,6 +118,10 @@ def _quiet_qt_noise() -> None:
 
 def run() -> int:
     _quiet_qt_noise()
+    # El idioma se fija ANTES de importar la interfaz: los textos fijos de cada módulo se traducen al importarlo
+    from . import i18n
+
+    i18n.set_language(i18n.saved_language())
     # El reproductor de canciones debe poder sonar sin que hagas clic en la página
     # Menos memoria de Chromium (el vídeo está oculto y solo importa el audio): sin GPU, un solo proceso de
     # render y sin funciones que no usamos. Medido: unos 100 MB menos sonando, a cambio de ~3 puntos de CPU.
@@ -137,7 +142,7 @@ def run() -> int:
     splash = Splash()
     splash.start()
 
-    splash.step("Cargando módulos…", 0.1)
+    splash.step(_("Loading modules…"), 0.1)
     ui_handler = _setup_logging()
     log.info("Iniciando %s %s", APP_NAME, __version__)
     import asyncio
@@ -151,14 +156,14 @@ def run() -> int:
     loop = qasync.QEventLoop(app)
     asyncio.set_event_loop(loop)
 
-    splash.step("Preparando el bot…", 0.45)
+    splash.step(_("Getting the bot ready…"), 0.45)
     bot = AlpekaBot(AppConfig.load())
-    splash.step("Construyendo la interfaz…", 0.55)
+    splash.step(_("Building the screens…"), 0.55)
     window = MainWindow(bot, ui_handler, progress=splash.step)
     global _window
     _window = window
     sigint_wakeup = _install_sigint_handler()  # noqa: F841 (debe seguir vivo)
-    splash.step("Listo", 1.0)
+    splash.step(_("Ready"), 1.0)
     window.show()
     app.processEvents()  # la ventana ya está pintada: la pantalla de carga se va sin dejar hueco
     splash.close()

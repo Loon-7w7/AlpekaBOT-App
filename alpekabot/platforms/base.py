@@ -9,6 +9,7 @@ from abc import ABC, abstractmethod
 
 from ..core.event_bus import EventBus
 from ..core.models import Category, ConnectionState, Platform, Reward, StreamInfo
+from ..i18n import _
 
 log = logging.getLogger(__name__)
 
@@ -85,16 +86,16 @@ class PlatformClient(ABC):
     # Las plataformas que lo soporten las sobrescriben. Lanzan PlatformError con
     # un mensaje apto para el usuario.
     async def delete_message(self, message_id: str) -> None:
-        raise PlatformError(f"{self.platform.label} no permite borrar mensajes")
+        raise PlatformError(_("{0} cannot delete messages").format(self.platform.label))
 
     async def timeout_user(self, user_id: str, seconds: int, reason: str = "") -> None:
-        raise PlatformError(f"{self.platform.label} no permite timeouts")
+        raise PlatformError(_("{0} cannot mute people").format(self.platform.label))
 
     async def ban_user(self, user_id: str, reason: str = "") -> None:
-        raise PlatformError(f"{self.platform.label} no permite banear")
+        raise PlatformError(_("{0} cannot block people").format(self.platform.label))
 
     async def unban_user(self, user_id: str) -> None:
-        raise PlatformError(f"{self.platform.label} no permite desbanear")
+        raise PlatformError(_("{0} cannot unblock people").format(self.platform.label))
 
     async def lookup_user(self, login: str) -> tuple[str, str] | None:
         """Busca un usuario por su nombre: (user_id, nombre visible) o None si no existe."""
@@ -110,27 +111,27 @@ class PlatformClient(ABC):
 
     async def search_categories(self, query: str, limit: int = 10) -> list[Category]:
         """Categorías cuyo nombre se parece a ``query`` (la más parecida primero)."""
-        raise PlatformError(f"{self.platform.label} no permite buscar categorías")
+        raise PlatformError(_("{0} cannot search categories").format(self.platform.label))
 
     async def update_stream(self, title: str | None = None, category: Category | None = None) -> None:
         """Cambia el título y/o la categoría del canal (con la cuenta del streamer)."""
-        raise PlatformError(f"{self.platform.label} no permite cambiar el título ni la categoría")
+        raise PlatformError(_("{0} cannot change the title or category").format(self.platform.label))
 
     async def create_clip(self) -> str:
         """Crea un clip del directo y devuelve su enlace. Errores: ``PlatformError``."""
-        raise PlatformError(f"{self.platform.label} no permite crear clips desde bots")
+        raise PlatformError(_("{0} cannot make clips from bots").format(self.platform.label))
 
     # -------------------------------------------------- premios (fase 7)
     async def list_rewards(self) -> list[Reward]:
         """Premios de puntos de canal del streamer (``managed`` lo rellena quien llama)."""
-        raise PlatformError(f"{self.platform.label} no tiene premios")
+        raise PlatformError(_("{0} has no rewards").format(self.platform.label))
 
     async def create_reward(self, title: str, cost: int, prompt: str = "", input_required: bool = False) -> Reward:
-        raise PlatformError(f"{self.platform.label} no permite crear premios")
+        raise PlatformError(_("{0} cannot create rewards").format(self.platform.label))
 
     async def delete_reward(self, reward_id: str) -> None:
-        raise PlatformError(f"{self.platform.label} no permite borrar premios")
+        raise PlatformError(_("{0} cannot delete rewards").format(self.platform.label))
 
     async def complete_redemption(self, reward_id: str, redemption_id: str, refund: bool) -> None:
         """Marca un canje como hecho o lo cancela devolviendo los puntos (solo premios de la app)."""
-        raise PlatformError(f"{self.platform.label} no permite gestionar canjes")
+        raise PlatformError(_("{0} cannot manage redeems").format(self.platform.label))

@@ -198,7 +198,7 @@ def test_alias_de_comando_personalizado(service, repo, bot):
     assert run(service.handle(msg("!giveaway"))) == "entras"
     with pytest.raises(ValueError, match="ya lo usa"):
         repo.add(Command(name="otro", response="x", aliases=("rifa",)))
-    with pytest.raises(ValueError, match="alias"):
+    with pytest.raises(ValueError, match="otro nombre"):
         repo.add(Command(name="rifa", response="x"))
 
 
@@ -219,5 +219,5 @@ def test_alias_de_comando_del_sistema(bot, repo, clock):
     with pytest.raises(ValueError, match="ya es otro comando"):
         svc.set_aliases("ping", ["addcmd"], save=False)
     repo.add(Command(name="rifa", response="x"))
-    with pytest.raises(ValueError, match="personalizado"):
+    with pytest.raises(ValueError, match="propio"):
         svc.set_aliases("ping", ["rifa"], save=False)

@@ -23,6 +23,7 @@ from PySide6.QtCore import QEvent, QPoint, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QCursor, QPainter
 from PySide6.QtWidgets import QAbstractButton, QComboBox, QLineEdit, QWidget
 
+from ..i18n import _
 from . import theme as t
 from .widgets import hbox, icon_button
 
@@ -240,9 +241,9 @@ class WindowButtons(QWidget):
     def __init__(self, window: QWidget) -> None:
         super().__init__()
         self._win = window
-        self._min = icon_button("minus", "Minimizar", window.showMinimized, t.TEXT_2, 16, "winBtn")
-        self._max = icon_button("square", "Maximizar", self._toggle_max, t.TEXT_2, 13, "winBtn")
-        self._close = icon_button("x", "Cerrar", window.close, t.TEXT_2, 16, "winClose")
+        self._min = icon_button("minus", _("Minimize"), window.showMinimized, t.TEXT_2, 16, "winBtn")
+        self._max = icon_button("square", _("Maximize"), self._toggle_max, t.TEXT_2, 13, "winBtn")
+        self._close = icon_button("x", _("Close"), window.close, t.TEXT_2, 16, "winClose")
         for b in (self._min, self._max, self._close):
             b.setFixedSize(QSize(40, 32))
         self.setLayout(hbox(self._min, self._max, self._close, spacing=2))
@@ -256,4 +257,4 @@ class WindowButtons(QWidget):
     def update_state(self) -> None:
         maximized = self._win.isMaximized()
         self._max.setIcon(t.icon("copy" if maximized else "square", t.TEXT_2, 13))
-        self._max.setToolTip("Restaurar" if maximized else "Maximizar")
+        self._max.setToolTip(_("Restore") if maximized else _("Maximize"))

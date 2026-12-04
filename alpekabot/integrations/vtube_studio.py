@@ -22,6 +22,7 @@ from typing import Callable
 
 import aiohttp
 
+from ..i18n import _
 from .. import credentials
 from ..config import VTubeStudioConfig
 
@@ -52,8 +53,8 @@ class VTSState(str, Enum):
 
     @property
     def label(self) -> str:
-        return {"off": "Desactivado", "connecting": "Buscando VTube Studio…",
-                "needs_auth": "Falta autorizar", "connected": "Conectado"}[self.value]
+        return {"off": _("Off"), "connecting": _("Looking for VTube Studio…"),
+                "needs_auth": _("Needs permission"), "connected": _("Connected")}[self.value]
 
 
 @dataclass(frozen=True)
@@ -140,17 +141,17 @@ class VTubeStudioClient:
         while True:
             try:
                 await self._session()
-                detail = "VTube Studio se cerró"
+                detail = _("VTube Studio closed")
             except asyncio.CancelledError:
                 raise
             except (aiohttp.ClientError, OSError, asyncio.TimeoutError):
-                detail = f"no responde en {self.url} (¿está abierto con la API activada?)"
+                detail = _("no answer on {0} (is it open and does it let other programs connect?)").format(self.url)
             except VTSError as exc:
                 detail = str(exc)
             except Exception:
                 log.exception("VTube Studio: error inesperado")
-                detail = "error inesperado (mira la consola)"
-            self._set(VTSState.CONNECTING, f"{detail}; reintento en {RECONNECT_S} s", model="")
+                detail = _("unexpected error (see the console)")
+            self._set(VTSState.CONNECTING, _("{0}; trying again in {1} s").format(detail, RECONNECT_S), model="")
             await asyncio.sleep(RECONNECT_S)
 
     async def _session(self) -> None:
@@ -168,7 +169,7 @@ class VTubeStudioClient:
                     self._ws = None
                     for fut in self._pending.values():
                         if not fut.done():
-                            fut.set_exception(VTSError("Se perdió la conexión con VTube Studio"))
+                            fut.set_exception(VTSError(_("The connection with VTube Studio was lost")))
                     self._pending.clear()
 
     async def _read(self, ws: aiohttp.ClientWebSocketResponse) -> None:
@@ -192,14 +193,14 @@ class VTubeStudioClient:
     async def _authenticate(self) -> None:
         token = self._get_token()
         if not token:
-            self._set(VTSState.NEEDS_AUTH, "pulsa «Autorizar» y acepta el aviso en VTube Studio")
+            self._set(VTSState.NEEDS_AUTH, _("press “Allow” and accept the notice in VTube Studio"))
             return
         resp = await self.request("AuthenticationRequest", {
             "pluginName": PLUGIN_NAME, "pluginDeveloper": PLUGIN_DEVELOPER, "authenticationToken": token,
         })
         if not resp.get("authenticated"):
             self._set_token(None)  # revocado en VTube Studio
-            self._set(VTSState.NEEDS_AUTH, "VTube Studio retiró el permiso: vuelve a autorizar")
+            self._set(VTSState.NEEDS_AUTH, _("VTube Studio took the permission back: allow it again"))
             return
         await self._connected()
 
@@ -214,24 +215,24 @@ class VTubeStudioClient:
     async def authorize(self) -> None:
         """Pide permiso a VTube Studio (sale una ventana allí). Lanza VTSError si no se concede."""
         if self._ws is None:
-            raise VTSError(f"VTube Studio no está abierto o no tiene la API activada ({self.url}).")
+            raise VTSError(_("VTube Studio is not open or does not let other programs connect ({0}).").format(self.url))
         try:
             resp = await self.request("AuthenticationTokenRequest", {
                 "pluginName": PLUGIN_NAME, "pluginDeveloper": PLUGIN_DEVELOPER,
             }, timeout=AUTH_TIMEOUT_S)
         except VTSError as exc:
             if exc.error_id == ERROR_USER_DENIED:
-                raise VTSError("Rechazaste el permiso en VTube Studio.", exc.error_id) from None
+                raise VTSError(_("You refused the permission in VTube Studio."), exc.error_id) from None
             raise
         token = str(resp.get("authenticationToken", ""))
         if not token:
-            raise VTSError("VTube Studio no devolvió un token.")
+            raise VTSError(_("VTube Studio did not give the access key."))
         self._set_token(token)
         auth = await self.request("AuthenticationRequest", {
             "pluginName": PLUGIN_NAME, "pluginDeveloper": PLUGIN_DEVELOPER, "authenticationToken": token,
         })
         if not auth.get("authenticated"):
-            raise VTSError("VTube Studio no aceptó el token nuevo.")
+            raise VTSError(_("VTube Studio did not accept the new key."))
         await self._connected()
 
     # ------------------------------------------------------------ peticiones
@@ -239,7 +240,7 @@ class VTubeStudioClient:
                       timeout: float = REQUEST_TIMEOUT_S, need_auth: bool = False) -> dict:
         ws = self._ws
         if ws is None or ws.closed or (need_auth and not self.is_connected):
-            raise VTSError("VTube Studio no está conectado.")
+            raise VTSError(_("VTube Studio is not connected."))
         rid = uuid.uuid4().hex[:16]
         fut = asyncio.get_running_loop().create_future()
         self._pending[rid] = fut
@@ -251,9 +252,9 @@ class VTubeStudioClient:
             await ws.send_str(json.dumps(msg))
             return await asyncio.wait_for(fut, timeout)
         except asyncio.TimeoutError:
-            raise VTSError("VTube Studio no respondió a tiempo.") from None
+            raise VTSError(_("VTube Studio did not answer in time.")) from None
         except (aiohttp.ClientError, ConnectionError):
-            raise VTSError("Se perdió la conexión con VTube Studio.") from None
+            raise VTSError(_("The connection with VTube Studio was lost.")) from None
         finally:
             self._pending.pop(rid, None)
 
@@ -287,4 +288,4 @@ def _store_token(token: str | None) -> None:
 
 def _error_text(body: dict) -> str:
     text = str(body.get("message", "")).strip()[:200]
-    return f"VTube Studio: {text}" if text else "VTube Studio devolvió un error."
+    return f"VTube Studio: {text}" if text else _("VTube Studio returned an error.")

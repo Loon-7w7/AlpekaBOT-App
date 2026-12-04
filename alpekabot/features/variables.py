@@ -27,6 +27,7 @@ from urllib.parse import urlparse
 import aiohttp
 
 from ..core.models import Platform, StreamInfo
+from ..i18n import _
 
 log = logging.getLogger(__name__)
 
@@ -74,7 +75,7 @@ async def render(template: str, ctx: RenderContext, fetch: Fetcher | None = None
         if fn == "readapi":
             readapi_calls += 1
             if readapi_calls > READAPI_MAX_PER_MESSAGE:
-                out.append("[readapi: demasiadas llamadas]")
+                out.append(_("[readapi: too many calls]"))
             else:
                 out.append(await fetch(m.group("arg")))
         elif fn == "random":
@@ -104,9 +105,9 @@ def _variable(name: str, ctx: RenderContext) -> str:
     if name == "uptime":
         return stream.uptime_text
     if name == "game":
-        return stream.game or "sin categoría"
+        return stream.game or _("no category")
     if name == "title":
-        return stream.title or "sin título"
+        return stream.title or _("no title")
     return ctx.extra.get(name, "")
 
 
@@ -140,10 +141,10 @@ async def read_api(url: str) -> str:
     url = url.strip()
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
-        return "[readapi: URL no válida]"
+        return _("[readapi: not a valid link]")
     port = parsed.port or (443 if parsed.scheme == "https" else 80)
     if not await _is_public_host(parsed.hostname, port):
-        return "[readapi: dirección no permitida]"
+        return _("[readapi: address not allowed]")
     try:
         timeout = aiohttp.ClientTimeout(total=READAPI_TIMEOUT_S)
         async with aiohttp.ClientSession(timeout=timeout) as session:
@@ -155,6 +156,6 @@ async def read_api(url: str) -> str:
                 charset = resp.charset or "utf-8"
     except (aiohttp.ClientError, asyncio.TimeoutError) as exc:
         log.info("$readapi falló para %s (%s)", parsed.hostname, type(exc).__name__)
-        return "[readapi: sin respuesta]"
+        return _("[readapi: no answer]")
     text = " ".join(data.decode(charset, errors="replace").split())
     return text[:READAPI_MAX_CHARS]

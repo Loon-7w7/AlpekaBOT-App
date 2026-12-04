@@ -23,6 +23,7 @@ import aiohttp
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
+from ..i18n import _
 from .. import __version__
 from ..paths import UPDATE_DIR
 from ..update_key import UPDATE_PUBLIC_KEY
@@ -88,7 +89,7 @@ def parse_manifest(raw: bytes, tag: str = "") -> UpdateInfo:
         version, notes, file = data["version"], data.get("notes", ""), data["file"]
         size, sha256 = data["size"], data["sha256"]
     except (ValueError, KeyError, TypeError, AttributeError):
-        raise UpdateError("El manifiesto de la actualización no es válido.") from None
+        raise UpdateError(_("The update information is not valid.")) from None
     valid = (
         parse_version(version) is not None
         and isinstance(notes, str)
@@ -97,7 +98,7 @@ def parse_manifest(raw: bytes, tag: str = "") -> UpdateInfo:
         and isinstance(sha256, str) and _SHA256_RE.match(sha256) is not None
     )
     if not valid:
-        raise UpdateError("El manifiesto de la actualización no es válido.")
+        raise UpdateError(_("The update information is not valid."))
     return UpdateInfo(version, notes, file, size, sha256, tag)
 
 
@@ -130,10 +131,10 @@ class Updater:
     async def check(self) -> UpdateInfo | None:
         """Devuelve la versión publicada si es más nueva que la actual; si no, ``None``."""
         if not self._key:
-            raise UpdateError("Esta compilación no tiene clave para verificar actualizaciones.")
+            raise UpdateError(_("This build has no key to check updates."))
         current = parse_version(self.current)
         if current is None:
-            raise UpdateError(f"La versión actual ({self.current}) no tiene un formato válido.")
+            raise UpdateError(_("The current version ({0}) does not have a valid format.").format(self.current))
         timeout = aiohttp.ClientTimeout(total=CHECK_TIMEOUT_S)
         stable_error: UpdateError | None = None
         self.beta_published = None
@@ -151,9 +152,9 @@ class Updater:
                     if beta is not None:
                         candidates.append(beta)
         except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
-            raise UpdateError("No se pudo consultar si hay actualizaciones. Revisa tu conexión.") from None
+            raise UpdateError(_("Could not check for updates. Check your connection.")) from None
         if not candidates:
-            raise stable_error or UpdateError("No se pudo consultar si hay actualizaciones.")
+            raise stable_error or UpdateError(_("Could not check for updates."))
         best = max(candidates, key=lambda i: parse_version(i.version))
         # Solo hacia delante: una versión antigua firmada no puede volver a instalarse
         return best if parse_version(best.version) > current else None
@@ -163,7 +164,7 @@ class Updater:
         signature = await self._fetch(http, f"{base}/{SIGNATURE_NAME}", SIGNATURE_BYTES)
         if not verify_signature(raw, signature, self._key):
             log.warning("Se rechazó un manifiesto de actualización con la firma incorrecta")
-            raise UpdateError("La actualización publicada no tiene una firma válida; se ha ignorado.")
+            raise UpdateError(_("The published update has no valid signature; it was ignored."))
         return parse_manifest(raw, tag)
 
     async def _latest_beta(self, http: aiohttp.ClientSession) -> UpdateInfo | None:
@@ -181,7 +182,7 @@ class Updater:
             version, tag = max(tags)
             info = await self._manifest_at(http, f"{self._url}/download/{tag}", tag)
             if parse_version(info.version) != version:  # el manifiesto firmado debe ser el de esa etiqueta
-                raise UpdateError("El manifiesto de la beta no coincide con su etiqueta.")
+                raise UpdateError(_("The beta information does not match its tag."))
             return info
         except (UpdateError, ValueError, KeyError, TypeError, AttributeError, aiohttp.ClientError) as exc:
             log.info("No se pudo comprobar la beta: %s", type(exc).__name__)
@@ -190,13 +191,13 @@ class Updater:
     async def _fetch(self, http: aiohttp.ClientSession, url: str, limit: int) -> bytes:
         async with http.get(url) as response:
             if response.status == 404:
-                raise UpdateError("Todavía no hay ninguna versión publicada.")
+                raise UpdateError(_("No version has been published yet."))
             response.raise_for_status()
             data = b""
             while len(data) <= limit and (more := await response.content.read(limit + 1 - len(data))):
                 data += more
         if len(data) > limit:
-            raise UpdateError("El manifiesto de la actualización no es válido.")
+            raise UpdateError(_("The update information is not valid."))
         return data
 
     async def download(self, info: UpdateInfo, progress: Callable[[int, int], None] | None = None) -> Path:
@@ -215,16 +216,16 @@ class Updater:
                     async for chunk in response.content.iter_chunked(CHUNK_BYTES):
                         received += len(chunk)
                         if received > info.size:
-                            raise UpdateError("La descarga no coincide con la versión publicada.")
+                            raise UpdateError(_("The download does not match the published version."))
                         digest.update(chunk)
                         handle.write(chunk)
                         if progress is not None:
                             progress(received, info.size)
             if received != info.size or digest.hexdigest() != info.sha256:
-                raise UpdateError("La descarga no coincide con la versión publicada.")
+                raise UpdateError(_("The download does not match the published version."))
             part.replace(target)
         except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
-            raise UpdateError("No se pudo descargar la actualización. Inténtalo de nuevo.") from None
+            raise UpdateError(_("Could not download the update. Try again.")) from None
         finally:
             part.unlink(missing_ok=True)  # también si se cancela
         return target
@@ -234,11 +235,11 @@ class Updater:
         loop = asyncio.get_running_loop()
         try:
             if await loop.run_in_executor(None, _sha256_of, path) != info.sha256:
-                raise UpdateError("El instalador descargado ha cambiado; no se ejecutará.")
+                raise UpdateError(_("The downloaded installer changed; it will not run."))
             # En un hilo aparte: las llamadas de Windows que lanzan procesos no deben frenar qasync
             await loop.run_in_executor(None, _start_installer, path)
         except OSError:
-            raise UpdateError("No se pudo abrir el instalador.") from None
+            raise UpdateError(_("Could not open the installer.")) from None
 
     def cleanup(self) -> None:
         """Borra los instaladores de actualizaciones anteriores."""

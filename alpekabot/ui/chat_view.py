@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..core.models import ChatMessage, Platform
+from ..i18n import _
 from . import theme as t
 from .widgets import button, copy_text, frame, hbox, initials, vbox
 
@@ -41,11 +42,11 @@ MAX_ENTRIES = 1000
 ECHO_WINDOW_S = 20  # el eco de un mensaje del bot sustituido por una tarjeta se ignora durante este tiempo
 
 _ROLE_PILLS = {
-    "broadcaster": ("Broadcaster", t.GOLD),
+    "broadcaster": (_("Broadcaster"), t.GOLD),
     "moderator": ("MOD", t.BLUE),
     "vip": ("VIP", t.PINK),
-    "subscriber": ("Sub", t.ACCENT_SOFT),
-    "founder": ("Founder", t.ACCENT_SOFT),
+    "subscriber": (_("Sub"), t.ACCENT_SOFT),
+    "founder": (_("Founder"), t.ACCENT_SOFT),
 }
 _PLATFORM_PILL = {Platform.TWITCH: ("Twitch", "tv", t.ACCENT_SOFT), Platform.KICK: ("Kick", "zap", t.KICK)}
 _SYSTEM_STYLE = {  # nivel -> (icono, color)
@@ -265,7 +266,7 @@ class ChatDelegate(QStyledItemDelegate):
             x += _pill(p, x, y, msg.user_name if msg else "AlpekaBot", t.ACCENT_SOFT) + 8
             x += _pill(p, x, y + 2, "BOT", t.GREEN, size=9, h=16) + 10
         elif e.kind == "mod":
-            x += _pill(p, x, y, "Moderación", t.ORANGE, "shield") + 10
+            x += _pill(p, x, y, _("Moderation"), t.ORANGE, "shield") + 10
         else:
             for b in msg.badges:
                 if b in _ROLE_PILLS:
@@ -318,12 +319,12 @@ class ChatDelegate(QStyledItemDelegate):
         p.setFont(t.font(12, mono=True))
         meta_y = y + 40
         p.setPen(QColor(t.TEXT_3))
-        dur = f"Duración: {s.get('duration', '--:--')}"
+        dur = _("Length: {0}").format(s.get('duration', '--:--'))
         p.drawText(QRectF(tx, meta_y, tw, 20), Qt.AlignVCenter, dur)
         dx = tx + QFontMetrics(p.font()).horizontalAdvance(dur) + 10
         p.drawText(QRectF(dx, meta_y, 14, 20), Qt.AlignVCenter, "·")
         p.setPen(QColor(t.ACCENT_SOFT))
-        pos = "Sonando ahora" if playing else f"Posición en cola: #{s.get('position', '?')}"
+        pos = _("Now playing") if playing else _("Queue position: #{0}").format(s.get('position', '?'))
         p.drawText(QRectF(dx + 16, meta_y, tw, 20), Qt.AlignVCenter, pos)
         _pill(p, box.right() - pill_w - 14, y + 26, pill_text, t.GREEN if playing else t.ACCENT_SOFT)
 
@@ -376,14 +377,14 @@ class ChatView(QWidget):
         # ------------------------------------------------ caja de envío
         self._target = QComboBox()
         self._target.setMinimumWidth(220)
-        self._target.setToolTip("Plataforma donde se enviará el mensaje")
+        self._target.setToolTip(_("Platform the message will be sent to"))
         self._input = QLineEdit()
         self._input.setObjectName("composer")
-        self._input.setPlaceholderText("Escribe un mensaje como el bot…")
+        self._input.setPlaceholderText(_("Type a message as the bot…"))
         self._input.setMaxLength(500)
         self._input.addAction(t.icon("smile", t.TEXT_3, 18), QLineEdit.TrailingPosition)
         self._input.returnPressed.connect(self._emit_send)
-        self._send = button("Enviar", "send", "primary", self._emit_send)
+        self._send = button(_("Send"), "send", "primary", self._emit_send)
         self._send.setLayoutDirection(Qt.RightToLeft)  # icono a la derecha, como en el diseño
         self._send.setMinimumHeight(44)
         self._target.setMinimumHeight(44)
@@ -404,12 +405,12 @@ class ChatView(QWidget):
         self._target.blockSignals(True)
         self._target.clear()
         if len(platforms) > 1:
-            self._target.addItem(t.icon("radio", t.ACCENT_SOFT), "Twitch + Kick (Ambos)", None)
+            self._target.addItem(t.icon("radio", t.ACCENT_SOFT), _("Twitch + Kick (both)"), None)
         for p in platforms:
             color = t.PLATFORM_COLORS[p.value]
             self._target.addItem(t.icon("tv" if p is Platform.TWITCH else "zap", color), p.label, p)
         if not platforms:
-            self._target.addItem(t.icon("plug", t.TEXT_3), "Sin conexión", None)
+            self._target.addItem(t.icon("plug", t.TEXT_3), _("Not connected"), None)
         idx = self._target.findData(current)
         self._target.setCurrentIndex(idx if idx >= 0 else 0)
         self._target.blockSignals(False)
@@ -459,7 +460,7 @@ class ChatView(QWidget):
         self.model.append(ChatEntry("mod" if kind == "mod" else "system", text=text, level=kind))
 
     def add_mod_action(self, platform: Platform, text: str) -> None:
-        fake = ChatMessage(platform, "", "", "", "", "Moderación", text)
+        fake = ChatMessage(platform, "", "", "", "", _("Moderation"), text)
         self.model.append(ChatEntry("mod", fake, text=text, level="mod"))
 
     # ------------------------------------------------------- menú de moderación
@@ -478,22 +479,22 @@ class ChatView(QWidget):
         title = menu.addAction(t.icon("user", t.TEXT_3), f"{msg.user_name} ({msg.platform.label})")
         title.setEnabled(False)
         menu.addSeparator()
-        copy = menu.addAction(t.icon("copy"), "Copiar mensaje")
+        copy = menu.addAction(t.icon("copy"), _("Copy message"))
         copy.triggered.connect(lambda: copy_text(msg.text))
         menu.addSeparator()
         protected = msg.is_moderator
         for icon, text, action, allowed in (
-            ("trash-2", "Borrar mensaje", "delete", True),
-            ("timer", "Timeout 1 min", "timeout:60", not protected),
-            ("timer", "Timeout 10 min", "timeout:600", not protected),
-            ("clock", "Timeout…", "timeout:custom", not protected),
-            ("ban", "Banear…", "ban", not protected),
-            ("circle-check", "Desbanear / quitar timeout", "unban", not protected),
-            ("link", "Permitir un enlace (!permit)", "permit", not protected),
+            ("trash-2", _("Delete message"), "delete", True),
+            ("timer", _("Mute 1 min"), "timeout:60", not protected),
+            ("timer", _("Mute 10 min"), "timeout:600", not protected),
+            ("clock", _("Mute…"), "timeout:custom", not protected),
+            ("ban", _("Block…"), "ban", not protected),
+            ("circle-check", _("Unblock / remove mute"), "unban", not protected),
+            ("link", _("Allow one link (!permit)"), "permit", not protected),
         ):
             act = menu.addAction(t.icon(icon, t.RED if action == "ban" else t.TEXT_2), text)
             act.setEnabled(allowed)
-            act.triggered.connect(lambda _=False, a=action, m=msg: self.moderation_requested.emit(a, m))
+            act.triggered.connect(lambda _checked=False, a=action, m=msg: self.moderation_requested.emit(a, m))
         menu.setAttribute(Qt.WA_DeleteOnClose)
         menu.popup(self._list.viewport().mapToGlobal(pos))  # popup y no exec: sin bucle anidado
 

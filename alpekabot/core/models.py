@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum, IntEnum
+from ..i18n import _
 
 
 class Platform(str, Enum):
@@ -38,9 +39,9 @@ class ConnectionState(str, Enum):
     @property
     def label(self) -> str:
         return {
-            "disconnected": "Desconectado",
-            "connecting": "Conectando…",
-            "connected": "Conectado",
+            "disconnected": _("Disconnected"),
+            "connecting": _("Connecting…"),
+            "connected": _("Connected"),
             "error": "Error",
         }[self.value]
 
@@ -93,7 +94,7 @@ class Permission(IntEnum):
 
     @property
     def label(self) -> str:
-        return ("Todos", "Suscriptores", "VIP", "Moderadores", "Streamer")[self.value]
+        return (_("Everyone"), _("Subscribers"), "VIP", _("Moderators"), "Streamer")[self.value]
 
     @classmethod
     def of_badges(cls, badges: tuple[str, ...]) -> "Permission":
@@ -134,8 +135,8 @@ class EventKind(str, Enum):
     @property
     def label(self) -> str:
         return {
-            "reward": "Canje de premio", "follow": "Follow", "sub": "Sub nueva", "resub": "Renovación de sub",
-            "gift": "Subs regaladas", "bits": "Bits / Kicks", "raid": "Raid",
+            "reward": _("Reward redeem"), "follow": "Follow", "sub": _("New sub"), "resub": _("Sub renewal"),
+            "gift": _("Gifted subs"), "bits": "Bits / Kicks", "raid": "Raid",
         }[self.value]
 
 

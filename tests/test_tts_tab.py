@@ -50,9 +50,9 @@ def test_ajustes_van_en_una_ventana(bot):
 
 def test_boton_activar_como_el_de_sr(bot):
     page = TtsTab(bot.tts, bot.bus, bot)
-    assert page._enable_btn.text() == "TTS: APAGADO" and page._enable_btn.objectName() == "danger"
+    assert page._enable_btn.text() == "Voz: APAGADO" and page._enable_btn.objectName() == "danger"
     page._enable_btn.click()
-    assert bot.config.tts.enabled and page._enable_btn.text() == "TTS: ACTIVO"
+    assert bot.config.tts.enabled and page._enable_btn.text() == "Voz: ACTIVO"
     assert page._enable_btn.objectName() == "success"
     layout = page.actions.layout()
     assert layout.itemAt(0).widget() is page._enable_btn and layout.itemAt(1).widget() is page._settings_btn

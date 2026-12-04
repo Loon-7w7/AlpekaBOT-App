@@ -12,6 +12,7 @@ import re
 from collections import OrderedDict
 from datetime import datetime, timezone
 
+from ...i18n import _
 from ... import credentials
 from ...config import KickConfig
 from ...core.event_bus import EventBus
@@ -94,7 +95,7 @@ def _user(obj) -> tuple[str, str]:
     """(user_id, nombre) de un objeto de usuario de Kick; anónimo si no hay datos."""
     obj = obj or {}
     if obj.get("is_anonymous") or obj.get("user_id") is None:
-        return "", "Anónimo"
+        return "", _("Anonymous")
     return str(obj.get("user_id")), str(obj.get("username") or "")
 
 
@@ -201,7 +202,7 @@ class KickClient(PlatformClient):
             log.exception("Error conectando a Kick")
             await self._cleanup()
             self._set_state(ConnectionState.ERROR, type(exc).__name__)
-            raise PlatformError(f"No se pudo conectar a Kick ({type(exc).__name__}).") from None
+            raise PlatformError(_("Could not connect to Kick ({0}).").format(type(exc).__name__)) from None
         self._set_state(ConnectionState.CONNECTED, f"canal {self._slug or self.streamer.login} como {self.bot.display_name}")
         self._poll_task = asyncio.ensure_future(self._poll_stream())
 
@@ -215,7 +216,7 @@ class KickClient(PlatformClient):
         self.bot = self._tokens[AccountRole.BOT].info
         self.streamer = self._tokens[AccountRole.STREAMER].info
         if str(bot_user.get("user_id")) != self.bot.user_id or str(streamer_user.get("user_id")) != self.streamer.user_id:
-            raise PlatformError("Los tokens de Kick no coinciden con las cuentas guardadas. Vuelve a conectarlas.")
+            raise PlatformError(_("The Kick keys do not match the saved accounts. Connect them again."))
 
         verifier = SignatureVerifier(self._api.public_key)
         await verifier.load()
@@ -352,7 +353,7 @@ class KickClient(PlatformClient):
         try:
             data = await self._call(AccountRole.STREAMER, self._api.search_categories, query)
         except KickAPIError as exc:
-            raise PlatformError(f"Kick no pudo buscar la categoría: {exc}") from None
+            raise PlatformError(_("Kick could not search the category: {0}").format(exc)) from None
         found = [Category(Platform.KICK, str(c["id"]), str(c.get("name", ""))) for c in data]
         # El nombre exacto primero (la búsqueda de Kick no siempre lo pone el primero)
         found.sort(key=lambda c: c.name.casefold() != query.casefold())
@@ -363,15 +364,15 @@ class KickClient(PlatformClient):
         if title is not None:
             title = title.strip()
             if not title:
-                raise PlatformError("El título no puede estar vacío")
+                raise PlatformError(_("The title cannot be empty"))
         if title is None and category is None:
             return
         try:
             await self._call(AccountRole.STREAMER, self._api.update_channel, title,
                              category.id if category else None)
         except KickAPIError as exc:
-            hint = " Reconecta la cuenta del streamer de Kick." if exc.status in (401, 403) else ""
-            raise PlatformError(f"Kick no dejó cambiar el título o la categoría: {exc}{hint}") from None
+            hint = _(" Reconnect the Kick streamer account.") if exc.status in (401, 403) else ""
+            raise PlatformError(_("Kick did not let the title or category change: {0}{1}").format(exc, hint)) from None
         try:
             await self.refresh_stream()  # refresca lo que muestran la app y las variables
         except Exception:
@@ -383,28 +384,28 @@ class KickClient(PlatformClient):
         try:
             return await self._call(AccountRole.STREAMER, fn, *args)
         except KickAPIError as exc:
-            hint = " Reconecta la cuenta del streamer de Kick." if exc.status in (401, 403) else ""
-            raise PlatformError(f"Kick no dejó {what}: {exc}{hint}") from None
+            hint = _(" Reconnect the Kick streamer account.") if exc.status in (401, 403) else ""
+            raise PlatformError(_("Kick did not let me {0}: {1}{2}").format(what, exc, hint)) from None
 
     async def list_rewards(self) -> list[Reward]:
-        data = await self._rewards("leer los premios", self._api.list_rewards)
+        data = await self._rewards(_("read the rewards"), self._api.list_rewards)
         return [Reward(Platform.KICK, str(r["id"]), str(r.get("title", "")), _int(r.get("cost")))
                 for r in data if isinstance(r, dict) and r.get("id")]
 
     async def create_reward(self, title: str, cost: int, prompt: str = "", input_required: bool = False) -> Reward:
-        r = await self._rewards("crear el premio", self._api.create_reward, title, cost, prompt, input_required)
+        r = await self._rewards(_("create the reward"), self._api.create_reward, title, cost, prompt, input_required)
         if not r.get("id"):
-            raise PlatformError("Kick no devolvió el premio creado.")
+            raise PlatformError(_("Kick did not return the reward that was made."))
         return Reward(Platform.KICK, str(r["id"]), str(r.get("title", title)), _int(r.get("cost"), cost), True)
 
     async def delete_reward(self, reward_id: str) -> None:
-        await self._rewards("borrar el premio", self._api.delete_reward, reward_id)
+        await self._rewards(_("delete the reward"), self._api.delete_reward, reward_id)
 
     async def complete_redemption(self, reward_id: str, redemption_id: str, refund: bool) -> None:
-        failed = await self._rewards("actualizar el canje", self._api.decide_redemptions,
+        failed = await self._rewards(_("update the redeem"), self._api.decide_redemptions,
                                      [redemption_id], not refund)
         if failed:
-            raise PlatformError(f"Kick no aceptó el cambio del canje ({failed[0].get('reason', 'UNKNOWN')})")
+            raise PlatformError(_("Kick did not accept the change to the redeem ({0})").format(failed[0].get('reason', 'UNKNOWN')))
 
     # --------------------------------------------------------------- chat
     async def send_message(self, text: str, reply_to_id: str | None = None) -> None:
@@ -412,38 +413,38 @@ class KickClient(PlatformClient):
         if not text:
             return
         if not self.is_connected or self.streamer is None:
-            raise PlatformError("Kick no está conectado")
+            raise PlatformError(_("Kick is not connected"))
         if len(text) > MAX_MESSAGE_LEN:
-            raise PlatformError(f"El mensaje supera {MAX_MESSAGE_LEN} caracteres")
+            raise PlatformError(_("The message is longer than {0} characters").format(MAX_MESSAGE_LEN))
         try:
             data = await self._call(AccountRole.BOT, self._api.send_chat, self.streamer.user_id, text, reply_to_id)
         except KickAPIError as exc:
-            raise PlatformError(f"Kick rechazó el mensaje: {exc}") from None
+            raise PlatformError(_("Kick refused the message: {0}").format(exc)) from None
         if data and data.get("is_sent") is False:
-            raise PlatformError("Kick descartó el mensaje.")
+            raise PlatformError(_("Kick dropped the message."))
 
     # --------------------------------------------------------- moderación
     # Modera la cuenta del streamer (tiene moderation:ban y moderation:chat_message:manage).
     def _channel_id(self) -> str:
         if not self.is_connected or self.streamer is None:
-            raise PlatformError("Kick no está conectado")
+            raise PlatformError(_("Kick is not connected"))
         return self.streamer.user_id
 
     async def _moderate(self, what: str, fn, *args) -> None:
         try:
             await self._call(AccountRole.STREAMER, fn, *args)
         except KickAPIError as exc:
-            hint = " Reconecta la cuenta del streamer de Kick." if exc.status in (401, 403) else ""
-            raise PlatformError(f"Kick no dejó {what}: {exc}{hint}") from None
+            hint = _(" Reconnect the Kick streamer account.") if exc.status in (401, 403) else ""
+            raise PlatformError(_("Kick did not let me {0}: {1}{2}").format(what, exc, hint)) from None
 
     async def delete_message(self, message_id: str) -> None:
         self._channel_id()
-        await self._moderate("borrar el mensaje", self._api.delete_chat_message, message_id)
+        await self._moderate(_("delete the message"), self._api.delete_chat_message, message_id)
 
     async def timeout_user(self, user_id: str, seconds: int, reason: str = "") -> None:
         # Kick usa minutos: se redondea hacia arriba
         minutes = max(1, min(-(-int(seconds) // 60), MAX_TIMEOUT_MIN))
-        await self._moderate("aplicar el timeout", self._api.ban, self._channel_id(), user_id, minutes, reason)
+        await self._moderate(_("mute the user"), self._api.ban, self._channel_id(), user_id, minutes, reason)
 
     async def ban_user(self, user_id: str, reason: str = "") -> None:
         await self._moderate("banear", self._api.ban, self._channel_id(), user_id, None, reason)
@@ -461,7 +462,7 @@ class KickClient(PlatformClient):
             except KickAPIError as exc:
                 if exc.status in (400, 404):
                     continue
-                raise PlatformError(f"Kick no pudo buscar a ese usuario: {exc}") from None
+                raise PlatformError(_("Kick could not look up that user: {0}").format(exc)) from None
             if ch and ch.get("broadcaster_user_id") is not None:
                 return str(ch["broadcaster_user_id"]), login
         return None

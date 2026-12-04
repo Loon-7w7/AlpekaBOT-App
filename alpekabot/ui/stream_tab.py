@@ -18,6 +18,7 @@ from ..core.models import ConnectionState, Permission, Platform, StreamInfo
 from ..features.stream_control import category_text
 from ..platforms.base import PlatformError
 from ..platforms.twitch.client import MAX_TITLE_LEN
+from ..i18n import _
 from . import theme as t
 from .commands_tab import scroll_page
 from .widgets import FlexWidth, Pill, PlatformPicker, button, frame, hbox, icon_label, label, vbox
@@ -72,17 +73,17 @@ class PlatformStatus(QFrame):
 
     def show_info(self, connected: bool, info: StreamInfo) -> None:
         if not connected:
-            self._pill.set("SIN CONECTAR", t.TEXT_3)
+            self._pill.set(_("NOT CONNECTED"), t.TEXT_3)
         elif info.is_live:
-            self._pill.set(f"EN DIRECTO · {info.uptime_text}", t.RED)
+            self._pill.set(_("LIVE · {0}").format(info.uptime_text), t.RED)
         else:
             self._pill.set("OFFLINE", t.TEXT_2)
-        self.title_label.set_full(info.title or ("—" if connected else "Conecta la plataforma para verlo"))
-        self.game_label.set_full(f"Categoría: {info.game}" if info.game else "Sin categoría")
+        self.title_label.set_full(info.title or ("—" if connected else _("Connect the platform to see it")))
+        self.game_label.set_full(_("Category: {0}").format(info.game) if info.game else _("No category"))
 
 
 class StreamTab(QWidget):
-    title = "Directo (título y categoría)"
+    title = _("Live (title and category)")
     icon = "radio"
 
     def __init__(self, bot, parent=None) -> None:
@@ -94,19 +95,19 @@ class StreamTab(QWidget):
         self.actions = None
 
         self._status = {p: PlatformStatus(p) for p in Platform}
-        status_card = frame("card", vbox(label("ESTADO ACTUAL", "sectionTitle"), *self._status.values(),
+        status_card = frame("card", vbox(label(_("CURRENT STATUS"), "sectionTitle"), *self._status.values(),
                                          spacing=12, margins=(20, 16, 20, 18)))
 
         self._picker = PlatformPicker(frozenset(bot.stream.connected() or Platform))
 
         self._title_edit = QLineEdit()
-        self._title_edit.setPlaceholderText("Título del directo")
+        self._title_edit.setPlaceholderText(_("Stream title"))
         self._title_edit.setMaxLength(MAX_TITLE_LEN)
         self._title_count = label("", color=t.TEXT_3, size=11, mono=True)
         self._title_edit.textChanged.connect(self._update_count)
 
         self._game_edit = QLineEdit()
-        self._game_edit.setPlaceholderText("Busca una categoría (p. ej. Just Chatting, Minecraft)")
+        self._game_edit.setPlaceholderText(_("Search a category (for example Just Chatting, Minecraft)"))
         self._game_model = QStringListModel(self)
         completer = QCompleter(self._game_model, self)
         completer.setCaseSensitivity(Qt.CaseInsensitive)
@@ -119,32 +120,31 @@ class StreamTab(QWidget):
         self._game_edit.textEdited.connect(lambda _t: self._search_timer.start())
         self._search_hint = label("", color=t.TEXT_3, size=11)
 
-        self._apply_title = button("Aplicar título", "check", "primary", self._on_apply_title)
-        self._apply_game = button("Aplicar categoría", "check", "primary", self._on_apply_game)
-        current = button("Usar lo actual", "refresh-cw", slot=self._fill_current,
-                         tooltip="Copia el título y la categoría actuales en los campos")
+        self._apply_title = button(_("Apply title"), "check", "primary", self._on_apply_title)
+        self._apply_game = button(_("Apply category"), "check", "primary", self._on_apply_game)
+        current = button(_("Use current"), "refresh-cw", slot=self._fill_current,
+                         tooltip=_("Copies the current title and category into the fields"))
         self._result = label("", size=12, wrap=True)
         self._result.setTextFormat(Qt.PlainText)
 
         self._clip_perm = QComboBox()
         for p in Permission:
-            self._clip_perm.addItem("Todos los viewers" if p is Permission.EVERYONE else p.label, int(p))
+            self._clip_perm.addItem(_("All viewers") if p is Permission.EVERYONE else p.label, int(p))
         self._clip_perm.setCurrentIndex(self._clip_perm.findData(int(bot.stream.clip_permission)))
         self._clip_perm.currentIndexChanged.connect(self._on_clip_permission)
 
         edit_card = frame("cardHi", vbox(
             hbox(label("CAMBIAR", "sectionTitle"), None, current),
-            label("Aplicar en", color=t.TEXT_2, size=12), self._picker,
-            label("Título", color=t.TEXT_2, size=12),
+            label(_("Apply on"), color=t.TEXT_2, size=12), self._picker,
+            label(_("Title"), color=t.TEXT_2, size=12),
             hbox(self._title_edit, self._title_count, self._apply_title, spacing=10),
-            label("Categoría", color=t.TEXT_2, size=12),
+            label(_("Category"), color=t.TEXT_2, size=12),
             hbox(self._game_edit, self._apply_game, spacing=10),
             self._search_hint,
             self._result,
-            label("Quién puede usar !clip (crea un clip del directo en tu canal)", color=t.TEXT_2, size=12),
+            label(_("Who can use !clip (makes a clip of your stream)"), color=t.TEXT_2, size=12),
             self._clip_perm,
-            label("En el chat: !title y !game (los mods pueden cambiarlos; «!title twitch …» cambia solo una "
-                  "plataforma).", color=t.TEXT_3, size=11, wrap=True),
+            label(_("In chat: !title and !game (mods can change them; “!title twitch …” changes just one platform)."), color=t.TEXT_3, size=11, wrap=True),
             spacing=10, margins=(22, 18, 22, 20)))
 
         right = self._right = FlexWidth(STATUS_COL_W, 280)
@@ -157,7 +157,7 @@ class StreamTab(QWidget):
         self.setLayout(vbox(scroll_page(vbox(columns, None, margins=(28, 22, 28, 24))), spacing=0))
 
         bot.bus.stream_status.connect(lambda _info: self.refresh())
-        bot.bus.connection_state.connect(lambda *_: self.refresh())
+        bot.bus.connection_state.connect(lambda *_args: self.refresh())
         self._update_count()
         self.refresh()
 
@@ -184,7 +184,7 @@ class StreamTab(QWidget):
         any_on = bool(self._bot.stream.connected())
         for b in (self._apply_title, self._apply_game):
             b.setEnabled(any_on and not self._busy)
-            b.setToolTip("" if any_on else "Conecta Twitch o Kick primero")
+            b.setToolTip("" if any_on else _("Connect Twitch or Kick first"))
 
     def showEvent(self, event) -> None:  # noqa: N802 (Qt)
         super().showEvent(event)
@@ -216,7 +216,7 @@ class StreamTab(QWidget):
         self._search_task = asyncio.ensure_future(self._search(targets[0], query))
 
     async def _search(self, platform: Platform, query: str) -> None:
-        self._search_hint.setText(f"Buscando en {platform.label}…")
+        self._search_hint.setText(_("Searching on {0}…").format(platform.label))
         try:
             found = await self._bot.stream.search(platform, query)
         except PlatformError as exc:
@@ -226,8 +226,8 @@ class StreamTab(QWidget):
             return  # ya escribió otra cosa
         names = list(dict.fromkeys(c.name for c in found))
         self._game_model.setStringList(names)
-        self._search_hint.setText(f"{len(names)} resultados en {platform.label}" if names
-                                  else f"Sin resultados en {platform.label}")
+        self._search_hint.setText(_("{0} results on {1}").format(len(names), platform.label) if names
+                                  else _("No results on {0}").format(platform.label))
         if names and self._game_edit.hasFocus():
             self._game_edit.completer().complete()
 
@@ -242,30 +242,30 @@ class StreamTab(QWidget):
 
     def _check(self, value: str, what: str) -> list[Platform] | None:
         if not value.strip():
-            self._show_result(f"Escribe {what}.", False)
+            self._show_result(_("Type {0}.").format(what), False)
             return None
         targets = self._targets()
         if not targets:
-            self._show_result("Elige al menos una plataforma conectada.", False)
+            self._show_result(_("Choose at least one connected platform."), False)
             return None
         return targets
 
     def _on_apply_title(self) -> None:
         text = self._title_edit.text()
-        targets = self._check(text, "un título")
+        targets = self._check(text, _("a title"))
         if targets:
             spawn(self.apply_title(text, targets))
 
     def _on_apply_game(self) -> None:
         text = self._game_edit.text()
-        targets = self._check(text, "una categoría")
+        targets = self._check(text, _("a category"))
         if targets:
             spawn(self.apply_category(text, targets))
 
     async def apply_title(self, text: str, targets: list[Platform]) -> None:
         results = await self._busy_while(self._bot.stream.set_title(text, targets))
         done = [p.label for p, e in results.items() if not e]
-        self._report(results, f"Título cambiado en {' y '.join(done)}." if done else "")
+        self._report(results, _("Title changed on {0}.").format(_(" and ").join(done)) if done else "")
 
     async def apply_category(self, text: str, targets: list[Platform]) -> None:
         results, applied = await self._busy_while(self._bot.stream.set_category(text, targets))
@@ -276,7 +276,7 @@ class StreamTab(QWidget):
     async def _busy_while(self, coro):
         self._busy = True
         self._set_enabled()
-        self._show_result("Aplicando…", True)
+        self._show_result(_("Applying…"), True)
         try:
             return await coro
         finally:

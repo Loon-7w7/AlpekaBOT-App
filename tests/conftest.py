@@ -13,6 +13,10 @@ from PySide6.QtWidgets import QApplication
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")  # los tests de widgets no abren ventanas
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from alpekabot import i18n  # noqa: E402
+
+i18n.set_language("es")  # los tests comprueban los textos en español; se fija ANTES de importar el resto
+
 from alpekabot.core.event_bus import EventBus  # noqa: E402
 from alpekabot.core.models import ChatMessage, Platform, StreamInfo  # noqa: E402
 from alpekabot.storage.database import Database  # noqa: E402

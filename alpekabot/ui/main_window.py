@@ -9,6 +9,9 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
+import subprocess
+import sys
 from typing import Callable
 
 from PySide6.QtCore import QEvent, QPoint, Qt, QTimer
@@ -25,6 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..core.util import spawn
+from ..i18n import _
 from .. import APP_NAME, __version__
 from ..bot import AlpekaBot
 from ..core.models import AccountRole, ChatMessage, ConnectionState, Platform, StreamInfo
@@ -102,6 +106,7 @@ class MainWindow(QMainWindow):
         self._settings: SettingsDialog | None = None
         self._update_dialog: UpdateDialog | None = None
         self._pending_update: tuple[UpdateInfo, object] | None = None
+        self._pending_restart = False
         self._fit_margins = (0, 0, 0, 0)
 
         self.setWindowTitle(f"{APP_NAME} {__version__}")
@@ -116,38 +121,38 @@ class MainWindow(QMainWindow):
         self.chat.moderation_requested.connect(self._on_moderation_requested)
         self.player = WebPlayer(self)
         bot.songs.attach_player(self.player)
-        step("Cargando comandos…", 0.62)
+        step(_("Loading commands…"), 0.62)
         self.commands_page = CommandsTab(
             bot.commands, bot.bus, lambda: bot.builtin_commands,
-            builtin_info=lambda: {bot.tts.config.command: ("mensaje", "Lee el mensaje en voz alta (texto a voz).", "TTS")},
+            builtin_info=lambda: {bot.tts.config.command: ("mensaje", _("Reads the message out loud (text to voice)."), "TTS")},
             builtin_enabled=bot.builtin_enabled, set_builtin_enabled=bot.set_builtin_enabled,
             builtin_aliases=bot.builtin_aliases, set_builtin_aliases=bot.set_builtin_aliases,
         )
         self.stream_page = StreamTab(bot)
         self.timers_page = TimersTab(bot.timers, bot.bus)
-        step("Cargando canciones…", 0.72)
+        step(_("Loading songs…"), 0.72)
         self.songs_page = SongsTab(bot.songs, bot.bus, self.player, self._owner_name, self._default_platform,
                                    open_overlay=self.open_overlay_editor)
         self.tts_player = QtTtsPlayer(self)
         bot.tts.attach_player(self.tts_player)
-        step("Cargando texto a voz y moderación…", 0.82)
+        step(_("Loading text to voice and moderation…"), 0.82)
         self.tts_page = TtsTab(bot.tts, bot.bus, bot)
         self.moderation_page = ModerationTab(bot.moderation, bot.bus)
         self.vtube_page = VTubeTab(bot)
         self.console_page = LogPanel(log_handler)
 
         # acciones de la cabecera del chat
-        self._chat_filter = SearchBox("Filtrar mensajes o usuarios…")
+        self._chat_filter = SearchBox(_("Search messages or users…"))
         self._chat_filter.setMinimumWidth(130)
         self._chat_filter.setMaximumWidth(300)
         self._chat_filter.textChanged.connect(self.chat.set_filter)
-        clear_chat = icon_button("trash-2", "Limpiar el chat de la app", self.chat.clear, t.TEXT_2, 16, "iconBox")
+        clear_chat = icon_button("trash-2", _("Clear the app chat"), self.chat.clear, t.TEXT_2, 16, "iconBox")
         chat_actions = QWidget()
         chat_actions.setLayout(hbox(self._chat_filter, clear_chat, spacing=10))
 
-        step("Montando la ventana…", 0.92)
+        step(_("Building the window…"), 0.92)
         self._pages: dict[str, tuple[QWidget, str, str, QWidget | None]] = {
-            "chat": (self.chat, "Chat en Vivo (Twitch + Kick)", "message-square", chat_actions),
+            "chat": (self.chat, _("Live chat (Twitch + Kick)"), "message-square", chat_actions),
             "stream": (self.stream_page, StreamTab.title, StreamTab.icon, None),
             "commands": (self.commands_page, CommandsTab.title, CommandsTab.icon, self.commands_page.actions),
             "timers": (self.timers_page, TimersTab.title, TimersTab.icon, self.timers_page.actions),
@@ -159,7 +164,7 @@ class MainWindow(QMainWindow):
         }
         self._stack = QStackedWidget()
         self._stack.setObjectName("pages")
-        for page, *_ in self._pages.values():
+        for page, *_rest in self._pages.values():
             self._stack.addWidget(page)
 
         # ----------------------------------------------------------- cabecera
@@ -224,7 +229,7 @@ class MainWindow(QMainWindow):
         bus.commands_changed.connect(self._update_counters)
         bus.timers_changed.connect(self._update_counters)
         bus.tts_changed.connect(self._update_counters)
-        bus.account_changed.connect(lambda *_: self._refresh_accounts())
+        bus.account_changed.connect(lambda *_args: self._refresh_accounts())
         bus.vts_status.connect(self._on_vts_status)
         self.chat.count_changed.connect(lambda n: self.sidebar.items["chat"].set_badge(str(n), t.TEXT_2))
 
@@ -343,14 +348,14 @@ class MainWindow(QMainWindow):
             spawn(self._auto_check_updates())
         cfg = self.bot.config.twitch
         if not any(c.is_configured for c in self.bot.platforms.values()):
-            self.chat.add_system("Bienvenido a AlpekaBOT. Configura Twitch o Kick en «Configuración» para empezar.")
+            self.chat.add_system(_("Welcome to AlpekaBOT. Set up Twitch or Kick in “Settings” to start."))
             # Se espera a que la ventana termine de abrirse (reproductor incluido):
             # si no, Windows la trae al frente después y la Configuración queda detrás.
             QTimer.singleShot(FIRST_RUN_SETTINGS_DELAY_MS, self._open_first_run_settings)
         elif cfg.auto_connect:
             spawn(self._connect())
         else:
-            self.chat.add_system("Pulsa el botón de apagado (abajo a la izquierda) para conectar al chat.")
+            self.chat.add_system(_("Press the power button (bottom left) to connect to the chat."))
 
     def _open_first_run_settings(self) -> None:
         if self._closing:
@@ -391,13 +396,18 @@ class MainWindow(QMainWindow):
         if self._closing or self._update_dialog is not None:
             return
         if self._settings is not None:  # no apilar ventanas modales
-            self.chat.add_system(f"AlpekaBOT {info.version} disponible: Configuración → Actualizaciones.")
+            self.chat.add_system(_("AlpekaBOT {0} is available: Settings → Updates.").format(info.version))
             return
         dialog = UpdateDialog(self.bot.updater, info, self.bot.any_connected, self)
         dialog.install_requested.connect(self._install_update)
-        dialog.finished.connect(lambda _: setattr(self, "_update_dialog", None))
+        dialog.finished.connect(lambda _result: setattr(self, "_update_dialog", None))
         self._update_dialog = dialog
         dialog.open()
+
+    def _restart(self) -> None:
+        """Cierre ordenado y, al final (ver ``_shutdown``), se vuelve a abrir la app."""
+        self._pending_restart = True
+        self.close()
 
     def _install_update(self, info: UpdateInfo, path) -> None:
         """El instalador se lanza al final del cierre ordenado (ver ``_shutdown``)."""
@@ -408,8 +418,9 @@ class MainWindow(QMainWindow):
     def open_settings(self) -> None:
         if self._settings is None:
             self._settings = SettingsDialog(self.bot, self)
-            self._settings.finished.connect(lambda _: setattr(self, "_settings", None))
+            self._settings.finished.connect(lambda _result: setattr(self, "_settings", None))
             self._settings.update_found.connect(self.show_update)
+            self._settings.restart_requested.connect(self._restart)
             self._settings.open()
         self._settings.raise_()
         self._settings.activateWindow()
@@ -442,7 +453,7 @@ class MainWindow(QMainWindow):
                 self.chat.add_system(f"{p.label}: {exc}", "error")
             except Exception:
                 log.exception("Error enviando mensaje a %s", p.label)
-                self.chat.add_system(f"{p.label}: error enviando el mensaje", "error")
+                self.chat.add_system(_("{0}: error sending the message").format(p.label), "error")
         if ok:
             self.chat.clear_input()
 
@@ -460,7 +471,7 @@ class MainWindow(QMainWindow):
         if action == "timeout:custom":
             # Diálogos estáticos breves: se toleran (ver CLAUDE.md, «Ventanas en la UI»)
             minutes, ok = QInputDialog.getInt(
-                self, "Timeout", f"Minutos de timeout para {msg.user_name}:", 10, 1, 20_160
+                self, _("Mute"), _("Minutes to mute {0}:").format(msg.user_name), 10, 1, 20_160
             )
             if not ok:
                 return
@@ -468,8 +479,9 @@ class MainWindow(QMainWindow):
         elif action.startswith("timeout:"):
             action, seconds = "timeout", int(action.split(":", 1)[1])
         if action in ("timeout", "ban"):
-            prompt = f"Motivo (opcional) para {'banear' if action == 'ban' else 'el timeout de'} {msg.user_name}:"
-            reason, ok = QInputDialog.getText(self, "Banear" if action == "ban" else "Timeout", prompt)
+            blocking = action == "ban"
+            prompt = (_("Reason (optional) for blocking {0}:") if blocking else _("Reason (optional) for muting {0}:")).format(msg.user_name)
+            reason, ok = QInputDialog.getText(self, _("Block") if action == "ban" else _("Mute"), prompt)
             if not ok:
                 return
         spawn(self._moderate(action, msg, seconds, reason.strip()))
@@ -489,13 +501,13 @@ class MainWindow(QMainWindow):
             elif action == "permit":
                 secs = mod.permit(msg.platform, msg.user_login, msg.user_name)
                 await self.bot.send_message(
-                    msg.platform, f"@{msg.user_name} puedes enviar un enlace durante {format_duration(secs)}."
+                    msg.platform, _("@{0} you can send a link for {1}.").format(msg.user_name, format_duration(secs))
                 )
         except PlatformError as exc:
             self.chat.add_system(f"{msg.platform.label}: {exc}", "error")
         except Exception:
             log.exception("Error de moderación")
-            self.chat.add_system("Error inesperado al moderar (mira la consola)", "error")
+            self.chat.add_system(_("Unexpected error while moderating (see the console)"), "error")
 
     def _on_mod_action(self, a: ModAction) -> None:
         by = f"{a.moderator}, auto" if a.source == "auto" else a.moderator
@@ -542,7 +554,7 @@ class MainWindow(QMainWindow):
         elif state is ConnectionState.DISCONNECTED:
             self.chat.add_system(f"{platform.label}: desconectado")
         elif state is ConnectionState.ERROR:
-            self.chat.add_system(f"{platform.label}: error al conectar ({detail})", "error")
+            self.chat.add_system(_("{0}: error while connecting ({1})").format(platform.label, detail), "error")
         self._update_actions()
 
     def _on_stream_status(self, info: StreamInfo) -> None:
@@ -574,7 +586,7 @@ class MainWindow(QMainWindow):
     def _refresh_accounts(self) -> None:
         for p, card in self.sidebar.cards.items():
             acc = self._account(p, AccountRole.STREAMER)
-            card.set_channel(acc.login if acc else "sin cuenta")
+            card.set_channel(acc.login if acc else _("no account"))
         self.sidebar.set_user(self._owner_name())
         self._show_cached_avatar()
 
@@ -596,9 +608,9 @@ class MainWindow(QMainWindow):
             action = menu.addAction(f"{p.label} · {acc.display_name}")
             action.setCheckable(True)
             action.setChecked(p is current)
-            action.triggered.connect(lambda _=False, plat=p: self._set_profile(plat))
+            action.triggered.connect(lambda _checked=False, plat=p: self._set_profile(plat))
         if menu.isEmpty():
-            menu.addAction("Aún no hay ninguna cuenta de streamer conectada").setEnabled(False)
+            menu.addAction(_("No streamer account is connected yet")).setEnabled(False)
         menu.setAttribute(Qt.WA_DeleteOnClose)
         menu.popup(pos)  # popup(), no exec(): exec() frena las tareas de qasync
 
@@ -653,6 +665,18 @@ class MainWindow(QMainWindow):
                 await self.bot.updater.launch(*self._pending_update)
             except UpdateError as exc:  # al volver a abrir la app se ofrecerá de nuevo
                 log.error("Actualización: %s", exc)
+        elif self._pending_restart:
+            # Empaquetada: sys.argv[0] es el .exe; desde el código, main.py (el cwd no cambia)
+            args = sys.argv[1:] if IS_FROZEN else sys.argv
+            flags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+            exe = sys.executable
+            windowless = exe[:-len("python.exe")] + "pythonw.exe" if exe.lower().endswith("python.exe") else ""
+            if not IS_FROZEN and windowless and os.path.exists(windowless):
+                exe = windowless  # python.exe abriría una ventana de terminal al reiniciar desde el código
+            try:
+                subprocess.Popen([exe, *args], creationflags=flags, close_fds=True)  # noqa: S603
+            except OSError as exc:
+                log.error("No se pudo reiniciar: %s", exc)
         self._ready_to_close = True
         self.close()
 

@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..core.util import spawn
+from ..i18n import _
 from ..config import OverlayConfig
 from ..features.overlay import ANIMATIONS, LIMITS
 from . import theme as t
@@ -41,44 +42,43 @@ SAVE_DELAY_MS = 200
 CSS_DELAY_MS = 600
 
 CONTENT = [
-    ("show_header", "Encabezado («Sonando ahora»)"),
-    ("show_cover", "Portada"),
-    ("show_channel", "Canal de YouTube"),
-    ("show_requester", "Quién la pidió"),
-    ("show_platform", "Plataforma (Twitch / Kick)"),
-    ("show_progress", "Barra de progreso"),
-    ("show_time", "Tiempo (1:23 / 3:40)"),
+    ("show_header", _("Header (“Now playing”)")),
+    ("show_cover", _("Cover")),
+    ("show_channel", _("YouTube channel")),
+    ("show_requester", _("Who asked for it")),
+    ("show_platform", _("Platform (Twitch / Kick)")),
+    ("show_progress", _("Progress bar")),
+    ("show_time", _("Time (1:23 / 3:40)")),
 ]
 COLORS = [
-    ("accent", "Color de acento"),
-    ("background", "Fondo"),
-    ("text_color", "Texto"),
-    ("subtext_color", "Texto secundario"),
+    ("accent", _("Main color")),
+    ("background", _("Background")),
+    ("text_color", _("Text")),
+    ("subtext_color", _("Small text")),
 ]
 SLIDERS = [
-    ("font_scale", "Tamaño del texto", "%"),
-    ("width", "Ancho de la tarjeta", " px"),
-    ("bg_opacity", "Opacidad del fondo", "%"),
-    ("radius", "Bordes redondeados", " px"),
-    ("cover_size", "Tamaño de la portada", " px"),
-    ("cover_radius", "Redondeo de la portada", " px"),
+    ("font_scale", _("Text size"), "%"),
+    ("width", _("Card width"), " px"),
+    ("bg_opacity", _("Background see-through"), "%"),
+    ("radius", _("Rounded corners"), " px"),
+    ("cover_size", _("Cover size"), " px"),
+    ("cover_radius", _("Cover roundness"), " px"),
 ]
 STYLE_TOGGLES = [
-    ("border", "Borde con el color de acento"),
-    ("shadow", "Sombra"),
-    ("blur_cover", "Fondo difuminado con la portada"),
+    ("border", _("Border in the main color")),
+    ("shadow", _("Shadow")),
+    ("blur_cover", _("Blurred background with the cover")),
 ]
 BEHAVIOR = [
-    ("hide_when_idle", "Ocultar cuando no suena nada"),
-    ("hide_when_paused", "Ocultar en pausa"),
-    ("show_backup", "Mostrar las canciones del respaldo"),
+    ("hide_when_idle", _("Hide when nothing is playing")),
+    ("hide_when_paused", _("Hide when paused")),
+    ("show_backup", _("Show the reserve list songs")),
 ]
 
 
 class OverlayDialog(ModalDialog):
     def __init__(self, bot: "AlpekaBot", parent=None) -> None:
-        super().__init__("Overlay para OBS", "Tarjeta «Sonando ahora» con portada. Se ve en OBS como una "
-                         "Fuente de navegador y cada cambio se aplica al momento.", "monitor", parent,
+        super().__init__(_("OBS overlay"), _("“Now playing” card with cover. It shows in OBS as a browser source and every change is applied right away."), "monitor", parent,
                          width=1080)
         self.bot = bot
         self.cfg: OverlayConfig = bot.config.overlay
@@ -105,9 +105,9 @@ class OverlayDialog(ModalDialog):
         row.setStretchFactor(right, 1)
         self.body.addLayout(row)
 
-        self.footer.addWidget(button("Restablecer diseño", "refresh-cw", slot=self._reset))
+        self.footer.addWidget(button(_("Reset design"), "refresh-cw", slot=self._reset))
         self.footer.addStretch(1)
-        self.footer.addWidget(button("Cerrar", object_name="primary", slot=self.accept))
+        self.footer.addWidget(button(_("Close"), object_name="primary", slot=self.accept))
 
         self._load_values()
         self._refresh_server()
@@ -122,7 +122,7 @@ class OverlayDialog(ModalDialog):
         self.preview.page().setBackgroundColor(Qt.transparent)
         self.preview.setFixedHeight(210)
         self.preview.setContextMenuPolicy(Qt.NoContextMenu)
-        off = label("El overlay está desactivado.", color=t.TEXT_3, size=13)
+        off = label(_("The OBS overlay is off."), color=t.TEXT_3, size=13)
         off.setAlignment(Qt.AlignCenter)
         self._preview_stack = QStackedWidget()
         self._preview_stack.addWidget(self.preview)
@@ -134,29 +134,28 @@ class OverlayDialog(ModalDialog):
 
         self.url = QLineEdit()
         self.url.setReadOnly(True)
-        self._copy = button("Copiar URL", "copy", "outlineAccent", self._copy_url, icon_color=t.ACCENT_SOFT)
+        self._copy = button(_("Copy link"), "copy", "outlineAccent", self._copy_url, icon_color=t.ACCENT_SOFT)
         self.port = QSpinBox()
         self.port.setRange(*LIMITS["port"])
         self.port.setValue(self.cfg.port)
         self.port.setFixedWidth(100)
-        apply_port = button("Cambiar puerto", slot=lambda: spawn(
+        apply_port = button(_("Change port"), slot=lambda: spawn(
             self._restart(self.cfg.enabled, self.port.value())))
 
         return vbox(
-            hbox(icon_label("power", t.ACCENT_SOFT, 16), label("<b>Overlay activado</b>"), None, self.enabled,
+            hbox(icon_label("power", t.ACCENT_SOFT, 16), label(_("<b>OBS overlay is on</b>")), None, self.enabled,
                  spacing=8),
             self._status,
-            label("VISTA PREVIA", "sectionTitle"),
+            label(_("PREVIEW"), "sectionTitle"),
             stage,
-            label("Si no suena nada, la vista previa enseña una canción de ejemplo.", color=t.TEXT_3, size=11),
+            label(_("If nothing is playing, the preview shows an example song."), color=t.TEXT_3, size=11),
             8,
-            label("URL PARA OBS", "sectionTitle"),
+            label(_("LINK FOR OBS"), "sectionTitle"),
             hbox(self.url, self._copy, spacing=8),
-            label("En OBS: <b>+</b> → <b>Navegador</b> → pega la URL. Tamaño recomendado: el ancho de la tarjeta "
-                  "+ 40 px y 200 px de alto. Solo funciona en este PC y con la app abierta.",
+            label(_("In OBS: <b>+</b> → <b>Browser</b> → paste the link. Recommended size: the card width + 40 px and 200 px high. It only works on this PC and with the app open."),
                   color=t.TEXT_2, size=12, wrap=True),
-            hbox(label("Puerto", color=t.TEXT_2, size=12, mono=True), self.port, apply_port, None, spacing=8),
-            label("Si cambias el puerto, la URL cambia: vuelve a pegarla en OBS.", color=t.TEXT_3, size=11,
+            hbox(label(_("Port"), color=t.TEXT_2, size=12, mono=True), self.port, apply_port, None, spacing=8),
+            label(_("If you change the port, the link changes: paste it again in OBS."), color=t.TEXT_3, size=11,
                   wrap=True),
             None,
             spacing=10,
@@ -177,9 +176,9 @@ class OverlayDialog(ModalDialog):
         lay.addLayout(self._section("list-ordered", "CONTENIDO"))
         self.header_text = QLineEdit()
         self.header_text.setMaxLength(40)
-        self.header_text.setPlaceholderText("Sonando ahora")
+        self.header_text.setPlaceholderText(_("Now playing"))
         self.header_text.textChanged.connect(lambda txt: self._set("header_text", txt))
-        lay.addWidget(label("Texto del encabezado", color=t.TEXT_2, size=12))
+        lay.addWidget(label(_("Header text"), color=t.TEXT_2, size=12))
         lay.addWidget(self.header_text)
         for name, text in CONTENT:
             lay.addLayout(self._toggle_row(name, text))
@@ -188,13 +187,13 @@ class OverlayDialog(ModalDialog):
         lay.addLayout(self._section("sliders-horizontal", "ESTILO"))
         self.font = QFontComboBox()
         self.font.currentFontChanged.connect(lambda f: self._set("font", f.family()))
-        lay.addWidget(label("Fuente", color=t.TEXT_2, size=12))
+        lay.addWidget(label(_("Font"), color=t.TEXT_2, size=12))
         lay.addWidget(self.font)
         for name, text in COLORS:
             btn = QPushButton()
             btn.setCursor(Qt.PointingHandCursor)
             btn.setFixedSize(64, 26)
-            btn.clicked.connect(lambda _=False, n=name: self._pick_color(n))
+            btn.clicked.connect(lambda _checked=False, n=name: self._pick_color(n))
             self._colors[name] = btn
             lay.addLayout(hbox(label(text, color=t.TEXT_2, size=12), None, btn))
         for name, text, unit in SLIDERS:
@@ -216,18 +215,17 @@ class OverlayDialog(ModalDialog):
         for key, text in ANIMATIONS.items():
             self.animation.addItem(text, key)
         self.animation.currentIndexChanged.connect(lambda _i: self._set("animation", self.animation.currentData()))
-        lay.addLayout(hbox(label("Animación al cambiar", color=t.TEXT_2, size=12), None, self.animation))
+        lay.addLayout(hbox(label(_("Animation when it changes"), color=t.TEXT_2, size=12), None, self.animation))
 
         lay.addSpacing(8)
-        lay.addLayout(self._section("code-xml", "CSS PROPIO (AVANZADO)"))
+        lay.addLayout(self._section("code-xml", _("YOUR OWN CSS (ADVANCED)")))
         self.css = QPlainTextEdit()
         self.css.setPlaceholderText("#title { text-transform: uppercase; }\n#card { border: 2px solid gold; }")
         self.css.setFont(QFont("JetBrains Mono", 10))
         self.css.setFixedHeight(130)
         self.css.textChanged.connect(lambda: None if self._loading else self._css_timer.start())
         lay.addWidget(self.css)
-        lay.addWidget(label("Elementos: #card, #cover, #header, #title, #channel, #who, #platform, #track, #fill, "
-                            "#time.", color=t.TEXT_3, size=11, wrap=True))
+        lay.addWidget(label(_("Parts: #card, #cover, #header, #title, #channel, #who, #platform, #track, #fill, #time."), color=t.TEXT_3, size=11, wrap=True))
         lay.addStretch(1)
         return lay
 
@@ -292,11 +290,11 @@ class OverlayDialog(ModalDialog):
         self.url.setText(srv.url)
         self.url.setCursorPosition(0)
         if srv.running:
-            self._status.setText(f"<span style='color:{t.GREEN}'>Funcionando en el puerto {srv.port}.</span>")
+            self._status.setText(_("<span style='color:{0}'>Working on port {1}.</span>").format(t.GREEN, srv.port))
             self._preview_stack.setCurrentIndex(0)
             self.preview.setUrl(QUrl(srv.preview_url))
         else:
-            text = srv.last_error or "Desactivado: OBS no mostrará la tarjeta."
+            text = srv.last_error or _("Off: OBS will not show the card.")
             color = t.RED if srv.last_error else t.TEXT_3
             self._status.setText(f"<span style='color:{color}'>{text}</span>")
             self._preview_stack.setCurrentIndex(1)
@@ -305,8 +303,8 @@ class OverlayDialog(ModalDialog):
 
     def _copy_url(self) -> None:
         copy_text(self.bot.overlay.url)
-        self._copy.setText("¡Copiada!")
-        QTimer.singleShot(1500, lambda: self._copy.setText("Copiar URL"))
+        self._copy.setText(_("Copied!"))
+        QTimer.singleShot(1500, lambda: self._copy.setText(_("Copy link")))
 
     def done(self, result: int) -> None:
         if self._save_timer.isActive() or self._css_timer.isActive():

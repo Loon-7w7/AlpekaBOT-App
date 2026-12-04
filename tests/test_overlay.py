@@ -188,7 +188,7 @@ def test_editor_cambia_la_config_y_restablece():
     dlg._sliders["width"][0].setValue(700)
     dlg.header_text.setText("Escuchando")
     assert (cfg.show_cover, cfg.width, cfg.header_text) == (False, 700, "Escuchando")
-    assert "Desactivado" in dlg._status.text() and not dlg._copy.isEnabled()
+    assert "Apagado" in dlg._status.text() and not dlg._copy.isEnabled()
     dlg._reset()
     assert (cfg.show_cover, cfg.width, cfg.header_text) == (True, 460, "Sonando ahora")
     assert cfg.enabled is False and bot.saved >= 1          # restablecer no reactiva el overlay

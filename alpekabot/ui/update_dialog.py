@@ -9,6 +9,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QPlainTextEdit, QProgressBar
 
 from ..features.updater import UpdateError, UpdateInfo, Updater
+from ..i18n import _
 from . import theme as t
 from .widgets import ModalDialog, button, label
 
@@ -19,20 +20,20 @@ class UpdateDialog(ModalDialog):
     install_requested = Signal(object, object)  # UpdateInfo, ruta del instalador
 
     def __init__(self, updater: Updater, info: UpdateInfo, connected: bool, parent=None) -> None:
-        super().__init__(f"AlpekaBOT {info.version} disponible", f"Tienes la versión {updater.current}.",
+        super().__init__(_("AlpekaBOT {0} is available").format(info.version), _("You have version {0}.").format(updater.current),
                          "download", parent, width=560)
         self._updater = updater
         self._info = info
         self._task: asyncio.Task | None = None
 
         # Texto plano: las novedades nunca se interpretan como HTML
-        notes = QPlainTextEdit(info.notes.strip() or "Sin notas para esta versión.")
+        notes = QPlainTextEdit(info.notes.strip() or _("No notes for this version."))
         notes.setReadOnly(True)
         notes.setMaximumHeight(180)
         self.body.addWidget(notes)
-        warning = "Se cerrará la app y se volverá a abrir al terminar."
+        warning = _("The app will close and open again when it finishes.")
         if connected:
-            warning = "Se desconectará del chat y se detendrá la música. " + warning
+            warning = _("It will disconnect from the chat and stop the music. ") + warning
         self.body.addWidget(label(warning, color=t.AMBER if connected else t.TEXT_2, size=13, wrap=True))
 
         self._progress = QProgressBar()
@@ -43,8 +44,8 @@ class UpdateDialog(ModalDialog):
         self._error.hide()
         self.body.addWidget(self._error)
 
-        self._later = button("Más tarde", slot=self.reject)
-        self._update = button("Actualizar ahora", "download", "primary", self._on_update)
+        self._later = button(_("Later"), slot=self.reject)
+        self._update = button(_("Update now"), "download", "primary", self._on_update)
         self.footer.addWidget(self._later)
         self.footer.addStretch(1)
         self.footer.addWidget(self._update)
@@ -54,7 +55,7 @@ class UpdateDialog(ModalDialog):
         self._progress.setValue(0)
         self._progress.show()
         self._update.setEnabled(False)
-        self._later.setText("Cancelar")
+        self._later.setText(_("Cancel"))
         self._task = asyncio.ensure_future(self._download())
 
     def _on_progress(self, received: int, total: int) -> None:
@@ -68,7 +69,7 @@ class UpdateDialog(ModalDialog):
             self._show_error(str(exc))
         except Exception:
             log.exception("Error descargando la actualización")
-            self._show_error("Error inesperado al descargar (mira la consola).")
+            self._show_error(_("Something went wrong while downloading (see the console)."))
         else:
             self.accept()
             self.install_requested.emit(self._info, path)
@@ -78,7 +79,7 @@ class UpdateDialog(ModalDialog):
         self._error.show()
         self._progress.hide()
         self._update.setEnabled(True)
-        self._later.setText("Más tarde")
+        self._later.setText(_("Later"))
 
     def done(self, result: int) -> None:
         if self._task is not None and not self._task.done() and self._task is not asyncio.current_task():

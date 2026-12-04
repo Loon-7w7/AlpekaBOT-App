@@ -6,6 +6,7 @@ import logging
 
 import ngrok
 
+from ...i18n import _
 from ..base import PlatformError
 
 log = logging.getLogger(__name__)
@@ -28,7 +29,7 @@ class NgrokTunnel:
 
     async def start(self, authtoken: str, domain: str, local_port: int) -> str:
         if not authtoken or not domain:
-            raise PlatformError("Falta el authtoken o el dominio de ngrok (Configuración → Kick).")
+            raise PlatformError(_("The ngrok authtoken or domain is missing (Settings → Kick)."))
         try:
             self._session = await ngrok.SessionBuilder().authtoken(authtoken).connect()
             self._listener = await (
@@ -39,7 +40,7 @@ class NgrokTunnel:
             # El mensaje de ngrok no incluye el authtoken (verificado), pero por si acaso se elimina
             detail = " ".join(str(a) for a in getattr(exc, "args", ()) or [str(exc)]).replace(authtoken, "***")
             log.warning("ngrok no pudo abrir el túnel: %s", detail[:300])
-            raise PlatformError(f"ngrok no pudo abrir el túnel: {detail[:200]}") from None
+            raise PlatformError(_("ngrok could not open the tunnel: {0}").format(detail[:200])) from None
         self.url = self._listener.url()
         log.info("Túnel ngrok abierto: %s", self.url)
         return self.url

@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ..i18n import _
 from .. import __version__
 from ..core.models import ConnectionState, Platform
 from ..features.songs import SongStatus
@@ -236,16 +237,16 @@ class Sidebar(QFrame):
         nav = vbox(spacing=4, margins=(12, 0, 12, 0))
         self._section_labels: list[QLabel] = []
         sections = [
-            ("SECCIÓN PRINCIPAL", [("chat", "Chat en Vivo", "message-square", None),
-                                   ("stream", "Directo", "radio", None),
-                                   ("commands", "Comandos", "terminal", None),
-                                   ("timers", "Timers", "clock", None),
-                                   ("songs", "Canciones & SR", "music", t.AMBER),
-                                   ("tts", "Texto a voz", "audio-lines", None)]),
-            ("AUTOMATIZACIÓN", [("moderation", "Moderación & Filtros", "shield", None),
+            (_("MAIN SECTION"), [("chat", _("Live chat"), "message-square", None),
+                                   ("stream", _("Live"), "radio", None),
+                                   ("commands", _("Commands"), "terminal", None),
+                                   ("timers", _("Timers"), "clock", None),
+                                   ("songs", _("Songs & requests"), "music", t.AMBER),
+                                   ("tts", _("Text to voice"), "audio-lines", None)]),
+            (_("AUTOMATION"), [("moderation", _("Moderation & filters"), "shield", None),
                                 ("vtube", "VTube Studio", "smile", None)]),
-            ("SISTEMA", [("settings", "Configuración", "settings", None),
-                         ("console", "Consola & Logs", "terminal", None)]),
+            ("SISTEMA", [("settings", _("Settings"), "settings", None),
+                         ("console", _("Console & logs"), "terminal", None)]),
         ]
         for title_text, entries in sections:
             section = label(title_text, "sideSection")
@@ -259,18 +260,18 @@ class Sidebar(QFrame):
                     item.clicked.connect(self.settings_requested.emit)
                 else:
                     self._group.addButton(item)
-                    item.clicked.connect(lambda _=False, k=key: self.page_requested.emit(k))
+                    item.clicked.connect(lambda _checked=False, k=key: self.page_requested.emit(k))
                 nav.addWidget(item)
 
         # usuario (decorativo)
         self._avatar = Avatar("?", 40, t.ACCENT_SOFT, t.alpha(t.ACCENT, 0.15), t.alpha(t.ACCENT, 0.5))
         self._name, self._has_photo = "?", False
-        self._user = label("Sin cuenta", size=14, bold=True)
+        self._user = label(_("No account"), size=14, bold=True)
         self._presence_dot = Dot(t.TEXT_3, 7)
         self._presence_text = label("", size=11, mono=True)
         self._presence = QWidget()
         self._presence.setLayout(hbox(self._presence_dot, self._presence_text, None, spacing=6))
-        power = icon_button("power", "Conexiones: conectar o desconectar Twitch y Kick", self.power_requested.emit,
+        power = icon_button("power", _("Connections: connect or disconnect Twitch and Kick"), self.power_requested.emit,
                             t.TEXT_3, 17, "iconBox")
         power.setFocusPolicy(Qt.NoFocus)
         self._power = power
@@ -279,7 +280,7 @@ class Sidebar(QFrame):
         user_box = frame("userCard", self._user_lay)
         user_box.setStyleSheet(f"QFrame#userCard {{ border-top: 1px solid {t.BORDER}; }}")
         user_box.setCursor(Qt.PointingHandCursor)
-        user_box.setToolTip("Clic para elegir qué cuenta se muestra (Twitch o Kick)")
+        user_box.setToolTip(_("Click to choose which account is shown (Twitch or Kick)"))
         user_box.installEventFilter(self)
         self._user_box = user_box
 
@@ -338,17 +339,17 @@ class Sidebar(QFrame):
         lay.setAlignment(self._avatar, align)
         lay.setAlignment(self._power, align)
         self._user_box.setToolTip(
-            f"{self._user.text()}: clic para elegir la cuenta que se muestra" if compact
-            else "Clic para elegir qué cuenta se muestra (Twitch o Kick)")
+            _("{0}: click to choose the account that is shown").format(self._user.text()) if compact
+            else _("Click to choose which account is shown (Twitch or Kick)"))
 
     def select(self, key: str) -> None:
         if key in self.items:
             self.items[key].setChecked(True)
 
     def set_user(self, name: str) -> None:
-        self._user.setText(name or "Sin cuenta")
+        self._user.setText(name or _("No account"))
         if self.compact:
-            self._user_box.setToolTip(f"{self._user.text()}: clic para elegir la cuenta que se muestra")
+            self._user_box.setToolTip(_("{0}: click to choose the account that is shown").format(self._user.text()))
         self._name = name or "?"
         if not self._has_photo:
             self._avatar.setText(initials(self._name))
@@ -365,7 +366,7 @@ class Sidebar(QFrame):
     def set_presence(self, online: bool) -> None:
         color = t.GREEN if online else t.TEXT_3
         self._presence_dot.set_color(color)
-        self._presence_text.setText(f"<span style='color:{color}'>{'En línea' if online else 'Desconectado'}</span>")
+        self._presence_text.setText(f"<span style='color:{color}'>{_("Online") if online else _("Disconnected")}</span>")
 
 
 # ============================================================ barra inferior
@@ -391,10 +392,10 @@ class NowPlayingBar(QFrame):
         disc.setAlignment(Qt.AlignCenter)
         self._cover_id = ""
         self._show_cover(None)
-        self._pill = Pill("EN ESPERA", t.TEXT_3, size=10)
+        self._pill = Pill(_("WAITING"), t.TEXT_3, size=10)
         self._by = label("", color=t.TEXT_3, size=11, mono=True)
-        self._title = label("Nada sonando", size=14, bold=True)
-        self._title_full = "Nada sonando"
+        self._title = label(_("Nothing playing"), size=14, bold=True)
+        self._title_full = _("Nothing playing")
         self._by.setMinimumWidth(0)  # «Pedida por: …» se recorta si falta sitio (sigue con su ancho natural)
         self._title.setMinimumWidth(0)  # el título va en un vbox: Ignored + _elide_texts lo recortan
         self._title.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
@@ -403,11 +404,11 @@ class NowPlayingBar(QFrame):
         info.setMaximumWidth(INFO_MAX_W)
         info.setLayout(vbox(hbox(self._pill, self._by, None, spacing=8), self._title, spacing=4))
 
-        self._prev = prev = icon_button("skip-back", "Canción anterior", self.previous.emit, t.TEXT_2, 18)
-        self._play = icon_button("play", "Reproducir / pausar", self.play_pause.emit, "#ffffff", 16, "playBtn")
+        self._prev = prev = icon_button("skip-back", _("Previous song"), self.previous.emit, t.TEXT_2, 18)
+        self._play = icon_button("play", _("Play / pause"), self.play_pause.emit, "#ffffff", 16, "playBtn")
         self._play.setFixedSize(QSize(36, 36))
-        nxt = icon_button("skip-forward", "Saltar", self.skip.emit, t.TEXT_2, 18)
-        stop = icon_button("x", "Detener", self.stop.emit, t.TEXT_2, 18)
+        nxt = icon_button("skip-forward", _("Skip"), self.skip.emit, t.TEXT_2, 18)
+        stop = icon_button("x", _("Stop"), self.stop.emit, t.TEXT_2, 18)
         self._cur = label("00:00", color=t.TEXT_3, size=11, mono=True)
         self._bar = QProgressBar()
         self._bar.setTextVisible(False)
@@ -424,7 +425,7 @@ class NowPlayingBar(QFrame):
         sep = QFrame()
         sep.setFixedSize(1, 28)
         sep.setStyleSheet(f"background: {t.BORDER};")
-        console = icon_button("terminal", "Consola & Logs", self.console_requested.emit, t.ACCENT_SOFT, 17, "iconBox")
+        console = icon_button("terminal", _("Console & logs"), self.console_requested.emit, t.ACCENT_SOFT, 17, "iconBox")
         self._vol_icon = icon_label("volume-2", t.TEXT_2, 18)
         self._vol_sep = sep
         lay = hbox(disc, info, center, self._vol_icon, self._volume, 8, sep, 8, console,
@@ -461,16 +462,16 @@ class NowPlayingBar(QFrame):
         s = st.current
         self._show_cover(s)
         if s is None:
-            self._pill.set("EN ESPERA", t.TEXT_3)
+            self._pill.set(_("WAITING"), t.TEXT_3)
             self._by.setText("")
-            self._title_full = "Nada sonando"
+            self._title_full = _("Nothing playing")
             self._elide_texts()
             self._title.setToolTip("")
             self.set_progress(0, 0)
         else:
-            self._pill.set("EN PAUSA" if st.paused else "SONANDO AHORA", t.AMBER if st.paused else t.ACCENT_SOFT)
-            self._by.setText("Respaldo" if st.from_backup or not s.requested_by
-                             else f"Pedida por: <span style='color:{t.TEXT_2}'>{s.requested_by}</span>")
+            self._pill.set(_("PAUSED") if st.paused else _("NOW PLAYING"), t.AMBER if st.paused else t.ACCENT_SOFT)
+            self._by.setText(_("Reserve list") if st.from_backup or not s.requested_by
+                             else _("Asked by: <span style='color:{0}'>{1}</span>").format(t.TEXT_2, s.requested_by))
             self._title_full = s.title
             self._elide_texts()
             self._title.setToolTip(s.title)

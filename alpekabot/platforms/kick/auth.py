@@ -21,6 +21,7 @@ import aiohttp
 from aiohttp import web
 
 from ...core.util import same_token
+from ...i18n import _
 from ... import credentials
 from ...core.models import AccountInfo, AccountRole, Platform
 from ..base import PlatformError, open_in_browser
@@ -83,7 +84,7 @@ class KickApp:
 
     def check(self) -> None:
         if not self.client_id or (not self.shared and not self.secret):
-            raise PlatformError("Falta el Client ID o el Client Secret de Kick (Configuración → Kick).")
+            raise PlatformError(_("The Kick Client ID or Client Secret is missing (Settings → Kick)."))
 
 
 def shared_app() -> KickApp:
@@ -100,10 +101,10 @@ def _token_key(role: AccountRole) -> str:
 
 class NotAuthorizedError(PlatformError):
     def __init__(self, role: AccountRole, reason: str = "") -> None:
-        msg = f"La cuenta de {role.label.lower()} de Kick no está conectada"
+        msg = _("The {0} Kick account is not connected").format(role.label.lower())
         if reason:
             msg += f" ({reason})"
-        super().__init__(msg + ". Conéctala en Configuración → Kick.")
+        super().__init__(msg + _(". Connect it in Settings → Kick."))
         self.role = role
 
 
@@ -165,15 +166,15 @@ async def wait_for_code(redirect_url: str, state: str, timeout: float = AUTH_TIM
     async def callback(request: web.Request) -> web.Response:
         q = request.query
         if not same_token(q.get("state", ""), state):
-            return web.Response(text="state no válido", status=400)
+            return web.Response(text=_("not a valid sign-in answer"), status=400)
         if "error" in q and not result.done():
-            result.set_exception(PlatformError(f"Kick canceló el inicio de sesión ({q.get('error')})."))
-            html = _DONE_HTML.format(title="Inicio de sesión cancelado", text="Puedes cerrar esta pestaña.")
+            result.set_exception(PlatformError(_("Kick cancelled the sign-in ({0}).").format(q.get('error'))))
+            html = _DONE_HTML.format(title=_("Sign-in cancelled"), text=_("You can close this tab."))
             return web.Response(text=html, content_type="text/html")
         code = q.get("code", "")
         if code and not result.done():
             result.set_result(code)
-        html = _DONE_HTML.format(title="✅ Cuenta conectada", text="Ya puedes cerrar esta pestaña y volver a AlpekaBOT.")
+        html = _DONE_HTML.format(title=_("✅ Account connected"), text=_("You can close this tab and go back to AlpekaBOT."))
         return web.Response(text=html, content_type="text/html")
 
     app = web.Application()
@@ -184,7 +185,7 @@ async def wait_for_code(redirect_url: str, state: str, timeout: float = AUTH_TIM
         try:
             await web.TCPSite(runner, "127.0.0.1", port).start()
         except OSError:
-            raise PlatformError(f"El puerto {port} está ocupado. Cambia la Redirect URL de Kick.") from None
+            raise PlatformError(_("Port {0} is busy. Change the Redirect URL of Kick.").format(port)) from None
         if open_url:
             await open_in_browser(open_url)
         return await asyncio.wait_for(result, timeout)
@@ -200,11 +201,11 @@ async def _token_request(form: dict[str, str], url: str = TOKEN_URL) -> dict:
                 data = await r.json(content_type=None)
     except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as exc:
         log.warning("Kick OAuth: fallo de red (%s)", type(exc).__name__)
-        raise PlatformError("No se pudo contactar con Kick.") from None
+        raise PlatformError(_("Could not reach Kick.")) from None
     if status != 200 or not isinstance(data, dict) or "access_token" not in data:
         err = data.get("error", "") if isinstance(data, dict) else ""
         log.warning("Kick OAuth: HTTP %s %s", status, err)
-        raise KickAPIError(status, f"Kick rechazó la solicitud de token ({status} {err}).".replace(" ).", ")."))
+        raise KickAPIError(status, _("Kick refused the sign-in request ({0} {1}).").format(status, err).replace(" ).", ")."))
     return data
 
 
@@ -244,8 +245,8 @@ async def authorize_account(app: KickApp, role: AccountRole) -> AccountInfo:
     granted = set(str(tokens.get("scope", "")).split())
     missing = [s for s in SCOPES[role] if granted and s not in granted]
     if missing:
-        hint = "Avisa al administrador de AlpekaBOT." if app.shared else "Revisa los scopes de tu app."
-        raise PlatformError(f"Kick no concedió todos los permisos ({', '.join(missing)}). {hint}")
+        hint = _("Tell the AlpekaBOT administrator.") if app.shared else _("Check the permissions of your app.")
+        raise PlatformError(_("Kick did not give all the permissions ({0}). {1}").format(', '.join(missing), hint))
     api = KickAPI()
     try:
         user = await api.current_user(tokens["access_token"])
@@ -266,7 +267,7 @@ class TokenStore:
             raise NotAuthorizedError(role)
         granted = set(data.get("scopes") or _LEGACY_SCOPES[role])
         if any(s not in granted for s in SCOPES[role]):
-            raise NotAuthorizedError(role, "faltan permisos nuevos")
+            raise NotAuthorizedError(role, _("new permissions are needed"))
         self.role = role
         self._app = app
         self._data = data
@@ -288,14 +289,14 @@ class TokenStore:
             if self._data["access_token"] != old:
                 return  # otra tarea ya lo renovó
             if not self._data.get("refresh_token"):
-                raise NotAuthorizedError(self.role, "la sesión caducó")
+                raise NotAuthorizedError(self.role, _("the session ran out"))
             try:
                 tokens = await _token_request(_app_form(self._app, {
                     "grant_type": "refresh_token", "refresh_token": self._data["refresh_token"],
                 }), self._app.token_url)
             except KickAPIError as exc:
                 if exc.status in (400, 401):
-                    raise NotAuthorizedError(self.role, "la sesión caducó") from None
+                    raise NotAuthorizedError(self.role, _("the session ran out")) from None
                 raise
             self._data.update(
                 access_token=tokens["access_token"],

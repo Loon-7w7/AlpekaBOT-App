@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 
 from ..core.models import Permission, Platform
 from ..features.commands import MAX_REPLY_LEN, Command, CommandRepository, parse_aliases
+from ..i18n import _
 from . import theme as t
 from .widgets import (
     copy_text,
@@ -51,8 +52,8 @@ VARIABLES = ["$user", "$target", "$args", "$count", "$channel", "$uptime", "$gam
              "$platform", "$random(1,100)", "$pick(a|b|c)", "$readapi(https://…)"]
 
 PERMISSION_STYLE = {  # permiso -> (texto corto, icono, color)
-    Permission.EVERYONE: ("Todos", "users", t.TEXT_2),
-    Permission.SUBSCRIBER: ("Subs", "star", t.ACCENT_SOFT),
+    Permission.EVERYONE: (_("Everyone"), "users", t.TEXT_2),
+    Permission.SUBSCRIBER: (_("Subs"), "star", t.ACCENT_SOFT),
     Permission.VIP: ("VIP", "gem", t.PINK),
     Permission.MODERATOR: ("MOD", "shield", t.BLUE),
     Permission.BROADCASTER: ("Streamer", "crown", t.GOLD),
@@ -60,29 +61,29 @@ PERMISSION_STYLE = {  # permiso -> (texto corto, icono, color)
 
 # Comandos internos: nombre -> (argumentos, descripción, etiqueta)
 BUILTIN_INFO = {
-    "sr": ("[enlace/texto]", "Agrega una canción de YouTube a la cola de reproducción.", "SongRequest"),
-    "song": ("", "Dice qué canción suena y quién la pidió.", "SongRequest"),
-    "queue": ("", "Muestra las próximas canciones de la cola.", "SongRequest"),
-    "wrongsong": ("", "Quita tu última petición pendiente de la cola.", "SongRequest"),
-    "skip": ("", "Salta la canción actual.", "SongRequest"),
-    "pause": ("", "Pausa la música.", "SongRequest"),
-    "play": ("", "Reanuda la música.", "SongRequest"),
-    "volume": ("[0-100]", "Consulta o cambia el volumen del reproductor.", "SongRequest"),
-    "clearqueue": ("", "Vacía la cola de peticiones.", "SongRequest"),
-    "addcmd": ("!nombre respuesta", "Crea un comando desde el chat.", "Gestión"),
-    "editcmd": ("!nombre respuesta", "Cambia la respuesta de un comando.", "Gestión"),
-    "delcmd": ("!nombre", "Elimina un comando.", "Gestión"),
-    "timeout": ("usuario [10m] [motivo]", "Silencia a un usuario un tiempo (600 s por defecto).", "Moderación"),
-    "ban": ("usuario [motivo]", "Banea a un usuario de forma permanente.", "Moderación"),
-    "unban": ("usuario", "Quita el ban o el timeout de un usuario.", "Moderación"),
-    "permit": ("usuario", "Deja a un usuario enviar un enlace durante un minuto.", "Moderación"),
-    "skiptts": ("", "Calla el mensaje del TTS que está sonando.", "TTS"),
-    "title": ("[twitch|kick] [título]", "Muestra el título del directo; los mods pueden cambiarlo.", "Directo"),
-    "clip": ("", "Crea un clip del directo de Twitch (solo en directo; cooldown de 30 s).", "Directo"),
-    "game": ("[twitch|kick] [categoría]", "Muestra la categoría; los mods pueden cambiarla.", "Directo"),
+    "sr": (_("[link/text]"), _("Adds a YouTube song to the queue."), "SongRequest"),
+    "song": ("", _("Says which song is playing and who asked for it."), "SongRequest"),
+    "queue": ("", _("Shows the next songs in the queue."), "SongRequest"),
+    "wrongsong": ("", _("Removes your last song that is still waiting."), "SongRequest"),
+    "skip": ("", _("Skips the current song."), "SongRequest"),
+    "pause": ("", _("Pauses the music."), "SongRequest"),
+    "play": ("", _("Resumes the music."), "SongRequest"),
+    "volume": ("[0-100]", _("Shows or changes the music volume."), "SongRequest"),
+    "clearqueue": ("", _("Empties the song queue."), "SongRequest"),
+    "addcmd": (_("!name answer"), _("Creates a command from chat."), _("Management")),
+    "editcmd": (_("!name answer"), _("Changes what a command answers."), _("Management")),
+    "delcmd": (_("!name"), _("Deletes a command."), _("Management")),
+    "timeout": (_("user [10m] [reason]"), _("Mutes a user for a while (10 minutes if you give no time)."), _("Moderation")),
+    "ban": (_("user [reason]"), _("Blocks a user for good."), _("Moderation")),
+    "unban": (_("user"), _("Removes the block or mute from a user."), _("Moderation")),
+    "permit": (_("user"), _("Lets a user send one link for one minute."), _("Moderation")),
+    "skiptts": ("", _("Stops the voice message that is playing."), "TTS"),
+    "title": (_("[twitch|kick] [title]"), _("Shows the stream title; mods can change it."), _("Live")),
+    "clip": ("", _("Makes a clip of the Twitch stream (only while live; 30 seconds between clips)."), _("Live")),
+    "game": (_("[twitch|kick] [category]"), _("Shows the category; mods can change it."), _("Live")),
 }
-_TAG_COLORS = {"SongRequest": t.AMBER, "Gestión": t.ACCENT_SOFT, "Moderación": t.ORANGE, "TTS": t.GREEN,
-               "Directo": t.ACCENT}
+_TAG_COLORS = {"SongRequest": t.AMBER, _("Management"): t.ACCENT_SOFT, _("Moderation"): t.ORANGE, "TTS": t.GREEN,
+               _("Live"): t.ACCENT}
 
 
 def permission_pill(p: Permission) -> Pill:
@@ -113,14 +114,14 @@ def platform_line(platforms: frozenset[Platform]) -> QWidget:
 class VariablesBar(QFrame):
     """«</> VARIABLES: $user $target …» — clic para copiar (o insertar en un editor)."""
 
-    def __init__(self, variables: list[str], on_click=None, hint: str = "Clic en una variable para copiarla",
+    def __init__(self, variables: list[str], on_click=None, hint: str = _("Click a variable to copy it"),
                  title: str = "&lt;/&gt; VARIABLES:") -> None:
         super().__init__()
         self.setObjectName("card")
         flow = FlowLayout(8)
         for v in variables:
             b = button(v, object_name="varChip")
-            b.clicked.connect(lambda _=False, var=v: (on_click or copy_text)(var))
+            b.clicked.connect(lambda _checked=False, var=v: (on_click or copy_text)(var))
             flow.addWidget(b)
         chips = QWidget()
         chips.setLayout(flow)
@@ -188,10 +189,10 @@ class CommandRow(QFrame):
         middle.setLayout(vbox(response, meta, spacing=6))
 
         toggle = Toggle(cmd.enabled)
-        toggle.setToolTip("Activar / pausar")
+        toggle.setToolTip(_("Turn on / pause"))
         toggle.toggled.connect(lambda on: page.repo.update(replace(cmd, enabled=on)))
-        edit = icon_button("pencil", "Editar", lambda: page.open_dialog(cmd), t.TEXT_2, 17)
-        test = soon(icon_button("play", "", None, t.TEXT_2, 17), "probar el comando")
+        edit = icon_button("pencil", _("Edit"), lambda: page.open_dialog(cmd), t.TEXT_2, 17)
+        test = soon(icon_button("play", "", None, t.TEXT_2, 17), _("test the command"))
 
         lay = hbox(left, middle, permission_pill(cmd.permission), 10, toggle, 6, edit, test,
                    spacing=12, margins=(18, 14, 14, 14))
@@ -206,7 +207,7 @@ class BuiltinRow(QFrame):
                  on_edit_aliases=None) -> None:
         super().__init__()
         self.setObjectName("row")
-        args, desc, tag = {**BUILTIN_INFO, **(info or {})}.get(name, ("", "Comando interno.", "Sistema"))
+        args, desc, tag = {**BUILTIN_INFO, **(info or {})}.get(name, ("", _("Built-in command."), _("System")))
         color = t.TEXT if enabled else t.TEXT_3
         title = hbox(label(f"!{name}", size=16, bold=True, mono=True, color=color), spacing=8)
         if args:
@@ -217,18 +218,18 @@ class BuiltinRow(QFrame):
         title.addStretch(1)
         left = FlexWidth(360, 215)
         left.setLayout(vbox(title, platform_line(frozenset(Platform)), spacing=6))
-        state = "" if enabled else " · desactivado: el bot lo ignora"
-        alias_text = f"Alias: {' '.join('!' + a for a in aliases)}" if aliases else "Sin alias"
-        meta = clip_label(label(f"{alias_text} · Integrado en AlpekaBOT{state}", color=t.TEXT_3, size=11, mono=True))
+        state = "" if enabled else _(" · turned off: the bot ignores it")
+        alias_text = _("Other names: {0}").format(' '.join(('!' + a for a in aliases))) if aliases else _("No other names")
+        meta = clip_label(label(_("{0} · Built into AlpekaBOT{1}").format(alias_text, state), color=t.TEXT_3, size=11, mono=True))
         desc_lbl = ElidedLabel(desc)
         desc_lbl.setStyleSheet(f"font-size: 14px; color: {color};")
         middle = QWidget()
         middle.setLayout(vbox(desc_lbl, meta, spacing=6))
         self.toggle = Toggle(enabled)
-        self.toggle.setToolTip("Activar / desactivar este comando en el chat")
+        self.toggle.setToolTip(_("Turn this command on or off in chat"))
         if on_toggle is not None:
             self.toggle.toggled.connect(lambda on: on_toggle(name, on))
-        self.edit_aliases = icon_button("pencil", "Editar alias", lambda: on_edit_aliases(name), t.TEXT_2, 17)
+        self.edit_aliases = icon_button("pencil", _("Edit other names"), lambda: on_edit_aliases(name), t.TEXT_2, 17)
         if on_edit_aliases is None:  # nunca show() sin padre: Windows la abriría como ventana suelta
             self.edit_aliases.hide()
         lay = hbox(left, middle, permission_pill(permission), 10, self.toggle, 6, self.edit_aliases,
@@ -240,7 +241,7 @@ class BuiltinRow(QFrame):
 
 # ====================================================================== página
 class CommandsTab(QWidget):
-    title = "Comandos (!commands)"
+    title = _("Commands (!commands)")
     icon = "terminal"
 
     def __init__(self, repo: CommandRepository, bus, builtins=None, parent=None, builtin_info=None,
@@ -258,18 +259,18 @@ class CommandsTab(QWidget):
         self._commands: list[Command] = []
 
         # ---- acciones de la cabecera
-        self._search = SearchBox("Buscar comando…")
+        self._search = SearchBox(_("Search commands…"))
         self._search.setMinimumWidth(120)
         self._search.setMaximumWidth(230)
         self._search.textChanged.connect(self.reload)
-        io = soon(icon_button("arrow-up-down", "", None, t.TEXT_2, 17, "iconBox"), "importar / exportar comandos")
-        new = button("Nuevo Comando", "plus", "primary", lambda: self.open_dialog(None))
+        io = soon(icon_button("arrow-up-down", "", None, t.TEXT_2, 17, "iconBox"), _("import / export commands"))
+        new = button(_("New command"), "plus", "primary", lambda: self.open_dialog(None))
         self.actions = QWidget()
         self.actions.setLayout(hbox(self._search, io, new, spacing=10))
 
         # ---- filtros
-        self._kind = ChipGroup([("Todos", "all", None), ("Personalizados", "custom", None),
-                                ("Predeterminados", "builtin", None)], stretch=False)
+        self._kind = ChipGroup([(_("All"), "all", None), (_("Custom"), "custom", None),
+                                (_("Built-in"), "builtin", None)], stretch=False)
         self._kind.set_value("all")
         self._kind.changed.connect(lambda _d: self.reload())
         self._tw = button("Twitch", object_name="chip")
@@ -286,13 +287,12 @@ class CommandsTab(QWidget):
         filters = hbox(self._kind, sep, self._tw, self._kk, None, self._stats, spacing=10)
 
         # ---- listas
-        custom_head, self._custom_count = section_header("star", "Comandos personalizados & comunidad")
+        custom_head, self._custom_count = section_header("star", _("Your commands & community"))
         self._custom_list = vbox(spacing=10)
         builtin_head, self._builtin_count = section_header(
-            "monitor", "Comandos del sistema / reproductor / moderación", color=t.BLUE)
+            "monitor", _("Built-in commands: music, moderation and more"), color=t.BLUE)
         self._builtin_list = vbox(spacing=10)
-        self._empty = label("No hay comandos que coincidan. Crea uno con «Nuevo Comando» o desde el chat con "
-                            "!addcmd !nombre respuesta.", color=t.TEXT_3, size=13, wrap=True)
+        self._empty = label(_("No commands match. Create one with “New command” or in chat with !addcmd !name answer."), color=t.TEXT_3, size=13, wrap=True)
         self._custom_box = QWidget()
         self._custom_box.setLayout(vbox(custom_head, self._custom_list, self._empty, spacing=10))
         self._builtin_box = QWidget()
@@ -334,10 +334,10 @@ class CommandsTab(QWidget):
         active = (sum(1 for c in self._commands if c.enabled)
                   + sum(1 for name, _p in builtins if self._builtin_enabled(name)))
         paused = len(self._commands) + len(builtins) - active
-        self._kind.set_text("all", f"Todos  {len(self._commands) + len(builtins)}")
-        self._kind.set_text("custom", f"Personalizados  {len(self._commands)}")
-        self._kind.set_text("builtin", f"Predeterminados  {len(builtins)}")
-        self._stats.set([(t.GREEN, f"{active} Activos"), (t.AMBER, f"{paused} Pausados")])
+        self._kind.set_text("all", _("All  {0}").format(len(self._commands) + len(builtins)))
+        self._kind.set_text("custom", _("Custom  {0}").format(len(self._commands)))
+        self._kind.set_text("builtin", _("Built-in  {0}").format(len(builtins)))
+        self._stats.set([(t.GREEN, _("{0} On").format(active)), (t.AMBER, _("{0} Paused").format(paused))])
         self._custom_count.setText(f"{len(custom)} comandos")
         self._builtin_count.setText(f"{len(system)} comandos")
 
@@ -387,7 +387,7 @@ class AliasDialog(ModalDialog):
     """Editor de los alias de un comando del sistema (nombres alternativos, p. ej. !cola para !queue)."""
 
     def __init__(self, name: str, aliases: list[str], save, parent=None) -> None:
-        super().__init__(f"Alias de !{name}", "Otros nombres con los que el chat puede usar este comando.",
+        super().__init__(_("Other names for !{0}").format(name), _("Other names the chat can use for this command."),
                          "terminal", parent, width=560)
         self._name = name
         self._save_fn = save
@@ -396,14 +396,14 @@ class AliasDialog(ModalDialog):
         self._edit.setPlaceholderText("cola, fila")
         self._edit.setMinimumHeight(40)
         self._edit.returnPressed.connect(self._save)
-        self.body.addLayout(vbox(self.field_label("Alias", hint="separados por comas, sin '!'"), self._edit,
+        self.body.addLayout(vbox(self.field_label(_("Other names"), hint=_("separated by commas, no '!'")), self._edit,
                                  spacing=6))
         self._error = label("", color=t.RED, size=12, wrap=True)
         self._error.hide()
         self.body.addWidget(self._error)
-        self.footer.addWidget(button("Cancelar", slot=self.reject))
+        self.footer.addWidget(button(_("Cancel"), slot=self.reject))
         self.footer.addStretch(1)
-        self.footer.addWidget(button("Guardar", "check", "primary", self._save))
+        self.footer.addWidget(button(_("Save"), "check", "primary", self._save))
 
     def _save(self) -> None:
         try:
@@ -418,8 +418,8 @@ class AliasDialog(ModalDialog):
 class CommandDialog(ModalDialog):
     def __init__(self, repo: CommandRepository, cmd: Command | None, parent=None) -> None:
         super().__init__(
-            "Editar Comando" if cmd else "Crear Nuevo Comando",
-            "Configura la respuesta, los permisos, las plataformas y el cooldown.",
+            _("Edit command") if cmd else _("Create new command"),
+            _("Choose the answer, who can use it, the platforms and the waiting time."),
             "terminal", parent, width=820,
         )
         self._repo = repo
@@ -433,35 +433,35 @@ class CommandDialog(ModalDialog):
         self._alias.setObjectName("mono")
         self._alias.setPlaceholderText("giveaway, rifa")
         self._alias.setMinimumHeight(40)
-        name_col = vbox(self.field_label("Nombre del Comando", True, "sin '!' ni espacios"), self._name, spacing=6)
-        alias_col = vbox(self.field_label("Alias secundarios", hint="separados por comas"), self._alias, spacing=6)
+        name_col = vbox(self.field_label(_("Command name"), True, _("no '!' or spaces")), self._name, spacing=6)
+        alias_col = vbox(self.field_label(_("Extra names"), hint=_("separated by commas")), self._alias, spacing=6)
         self.body.addLayout(hbox(name_col, alias_col, spacing=16))
 
         # plataformas
         self._platforms = PlatformPicker(cmd.platforms)
-        self.body.addLayout(vbox(self.field_label("Plataformas Activas"), self._platforms, spacing=6))
+        self.body.addLayout(vbox(self.field_label(_("Active platforms")), self._platforms, spacing=6))
 
         # permisos
         self._perm = ChipGroup([
-            ("Todos (Público)", Permission.EVERYONE, "users"),
-            ("Suscriptores", Permission.SUBSCRIBER, "star"),
+            (_("Everyone (public)"), Permission.EVERYONE, "users"),
+            (_("Subscribers"), Permission.SUBSCRIBER, "star"),
             ("VIP", Permission.VIP, "gem"),
-            ("Moderadores", Permission.MODERATOR, "shield"),
-            ("Solo Streamer", Permission.BROADCASTER, "crown"),
+            (_("Moderators"), Permission.MODERATOR, "shield"),
+            (_("Streamer only"), Permission.BROADCASTER, "crown"),
         ])
         self._perm.set_value(cmd.permission)
-        self.body.addLayout(vbox(self.field_label("¿Quién puede usar este comando?"), self._perm, spacing=6))
+        self.body.addLayout(vbox(self.field_label(_("Who can use this command?")), self._perm, spacing=6))
 
         # respuesta
         self._counter = label("", color=t.TEXT_3, size=11, mono=True)
-        resp_head = hbox(QLabel(f"<b>Mensaje / Respuesta del Bot</b> <span style='color:{t.ACCENT}'>*</span>"),
+        resp_head = hbox(QLabel(_("<b>Message / bot answer</b> <span style='color:{0}'>*</span>").format(t.ACCENT)),
                          None, self._counter)
         self._response = QPlainTextEdit(cmd.response)
         self._response.setObjectName("mono")
-        self._response.setPlaceholderText("¡$user ha entrado al sorteo! Buena suerte 🎉")
+        self._response.setPlaceholderText(_(" joined the giveaway! Good luck 🎉"))
         self._response.setFixedHeight(96)
         self._response.textChanged.connect(self._update_counter)
-        insert = VariablesBar(VARIABLES[:9], self._insert, hint="", title="Insertar:")
+        insert = VariablesBar(VARIABLES[:9], self._insert, hint="", title=_("Insert:"))
         self.body.addLayout(vbox(resp_head, insert, self._response, spacing=8))
 
         # cooldowns
@@ -477,23 +477,23 @@ class CommandDialog(ModalDialog):
         self._cd_spin.valueChanged.connect(self._on_cooldown)
         self._cd_spin.setValue(cmd.cooldown_s)
         self._on_cooldown(cmd.cooldown_s)
-        glob = vbox(hbox(icon_label("clock", t.AMBER), label("Cooldown Global", bold=True), None, self._cd_value),
+        glob = vbox(hbox(icon_label("clock", t.AMBER), label(_("Waiting time (everyone)"), bold=True), None, self._cd_value),
                     hbox(self._cd_slider, self._cd_spin, spacing=12),
-                    label("Tiempo mínimo entre usos (vale para todos, mods incluidos).", color=t.TEXT_3, size=11),
+                    label(_("Least time between uses (for everyone, mods too)."), color=t.TEXT_3, size=11),
                     spacing=8)
-        user_slider = soon(QSlider(Qt.Horizontal), "cooldown por usuario")
-        user_spin = soon(QSpinBox(), "cooldown por usuario")
+        user_slider = soon(QSlider(Qt.Horizontal), _("waiting time per person"))
+        user_spin = soon(QSpinBox(), _("waiting time per person"))
         user_spin.setFixedWidth(84)
-        per_user = vbox(hbox(icon_label("user", t.TEXT_4), label("Cooldown por Usuario", bold=True, color=t.TEXT_3),
-                             None, label("próximamente", color=t.TEXT_4, size=11, mono=True)),
+        per_user = vbox(hbox(icon_label("user", t.TEXT_4), label(_("Waiting time per person"), bold=True, color=t.TEXT_3),
+                             None, label(_("coming soon"), color=t.TEXT_4, size=11, mono=True)),
                         hbox(user_slider, user_spin, spacing=12),
-                        label("Evita que un mismo usuario haga spam.", color=t.TEXT_4, size=11), spacing=8)
+                        label(_("Stops one person from repeating it again and again."), color=t.TEXT_4, size=11), spacing=8)
         self.body.addWidget(frame("cardInner", hbox(glob, per_user, spacing=28, margins=(18, 14, 18, 14))))
 
         # opciones
-        self._enabled = QCheckBox("Comando activo")
+        self._enabled = QCheckBox(_("Command is on"))
         self._enabled.setChecked(cmd.enabled)
-        whisper = soon(QCheckBox("Solo susurro / DM al usuario"), "respuestas por susurro")
+        whisper = soon(QCheckBox(_("Whisper only / private message to the user")), _("replies by private message"))
         self.body.addLayout(hbox(self._enabled, 16, whisper, None))
 
         self._error = label("", color=t.RED, size=12, wrap=True)
@@ -502,12 +502,12 @@ class CommandDialog(ModalDialog):
 
         # pie
         if self._cmd:
-            self.footer.addWidget(button("Eliminar", "trash-2", "danger", self._delete, icon_color="#fca5a5"))
-        self.footer.addWidget(button("Cancelar", slot=self.reject))
+            self.footer.addWidget(button(_("Delete"), "trash-2", "danger", self._delete, icon_color="#fca5a5"))
+        self.footer.addWidget(button(_("Cancel"), slot=self.reject))
         self.footer.addStretch(1)
-        self.footer.addWidget(soon(button("Probar Comando", "play", "outlineAccent", icon_color=t.ACCENT_SOFT),
-                                   "probar el comando"))
-        self.footer.addWidget(button("Guardar Comando", "check", "primary", self._save))
+        self.footer.addWidget(soon(button(_("Test command"), "play", "outlineAccent", icon_color=t.ACCENT_SOFT),
+                                   _("test the command")))
+        self.footer.addWidget(button(_("Save command"), "check", "primary", self._save))
         self._update_counter()
 
     def _on_cooldown(self, value: int) -> None:
@@ -523,7 +523,7 @@ class CommandDialog(ModalDialog):
     def _update_counter(self) -> None:
         n = len(self._response.toPlainText())
         color = t.RED if n > MAX_REPLY_LEN else t.TEXT_3
-        self._counter.setText(f"<span style='color:{color}'>{n} / {MAX_REPLY_LEN} car.</span>")
+        self._counter.setText(_("<span style='color:{0}'>{1} / {2} chars</span>").format(color, n, MAX_REPLY_LEN))
 
     def _save(self) -> None:
         try:
@@ -555,7 +555,7 @@ class CommandDialog(ModalDialog):
         self.accept()
 
     def _delete(self) -> None:
-        answer = QMessageBox.question(self, "Eliminar", f"¿Eliminar el comando !{self._cmd.name}?")
+        answer = QMessageBox.question(self, _("Delete"), _("Delete the command !{0}?").format(self._cmd.name))
         if answer == QMessageBox.Yes:
             self._repo.delete(self._cmd.id)
             self.accept()

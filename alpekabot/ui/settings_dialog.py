@@ -9,6 +9,7 @@ from html import escape
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QFormLayout,
     QFrame,
     QGroupBox,
@@ -24,6 +25,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from .. import i18n
+from ..i18n import LANGUAGES, _
 from .. import __version__, credentials
 from ..bot import AlpekaBot
 from ..core.models import AccountInfo, AccountRole, Platform
@@ -37,20 +40,13 @@ from . import theme as t
 from .widgets import ChipGroup, ModalDialog, Toggle, button, copy_text
 
 BETA_IMPACT = (
-    "Recibirás las novedades antes que nadie, pero:<br>"
-    "• <b>Puede fallar o cerrarse</b>: es una versión en pruebas, sin garantías.<br>"
-    "• <b>Usa tus mismos datos</b> (comandos, canciones, cuentas): si la beta cambia algo, "
-    "la versión estable podría no entenderlo.<br>"
-    "• <b>No se puede volver atrás desde la app</b>: al desactivarlo seguirás con la beta "
-    "hasta que la estable la supere.<br>"
-    "• A veces no hay ninguna beta publicada: entonces solo recibirás la versión estable."
+    _("You will get news before anyone else, but:<br>• <b>It may fail or close</b>: it is a test version with no promises.<br>• <b>It uses your same data</b> (commands, songs, accounts): if the beta changes something, the stable version may not understand it.<br>• <b>You cannot go back from the app</b>: if you turn it off you will stay on the beta until the stable version passes it.<br>• Sometimes there is no beta available: then you only get the stable version.")
 )
 
 log = logging.getLogger(__name__)
 
 _TWITCH_HELP = (
-    "Solo tienes que iniciar sesión con tus dos cuentas: al pulsar <b>Conectar</b> se abre "
-    "<b>twitch.tv/activate</b> con un código. Comprueba que coincide con el de aquí y pulsa <b>Activar</b>."
+    _("Just sign in with your two accounts: when you press <b>Connect</b>, <b>twitch.tv/activate</b> opens with a code. Check that it matches the one here and press <b>Activate</b>.")
 )
 
 
@@ -70,12 +66,12 @@ class _AccountRow(QWidget):
         self._status.setOpenExternalLinks(True)
         self._code_url = ""
         # Twitch: copiar el enlace de activación (p. ej. para abrirlo en una ventana de incógnito)
-        self._copy_link = QPushButton("Copiar enlace")
+        self._copy_link = QPushButton(_("Copy link"))
         self._copy_link.clicked.connect(lambda: copy_text(self._code_url))
         self._copy_link.hide()
         self._connect = QPushButton()
         self._connect.clicked.connect(self._on_connect_clicked)
-        self._forget = QPushButton("Olvidar")
+        self._forget = QPushButton(_("Forget"))
         self._forget.clicked.connect(self._on_forget)
 
         lay = QHBoxLayout(self)
@@ -94,10 +90,10 @@ class _AccountRow(QWidget):
         self._copy_link.hide()
         if info:
             self._status.setText(f"✅ <b>{info.display_name}</b> <span style='color:#6b7280'>({info.login})</span>")
-            self._connect.setText("Cambiar cuenta")
+            self._connect.setText(_("Change account"))
         else:
-            self._status.setText("<span style='color:#6b7280'>Sin conectar</span>")
-            self._connect.setText("Conectar")
+            self._status.setText(_("<span style='color:#6b7280'>Not connected</span>"))
+            self._connect.setText(_("Connect"))
         self._forget.setEnabled(info is not None)
 
     def _on_connect_clicked(self) -> None:
@@ -109,43 +105,41 @@ class _AccountRow(QWidget):
         self._task = asyncio.ensure_future(self._authorize())
 
     async def _authorize(self) -> None:
-        self._connect.setText("Cancelar")
+        self._connect.setText(_("Cancel"))
         self._forget.setEnabled(False)
         self._status.setText(
-            f"🌐 Inicia sesión en el navegador con la cuenta del <b>{self._role.label.lower()}</b>…"
+            _("🌐 Sign in in the browser with the <b>{0}</b> account…").format(self._role.label.lower())
         )
         name = self._platform.label
         try:
             info = await self._dialog.bot.authorize(self._platform, self._role, self._show_code)
             self._set_info(info)
             if self._dialog.bot.platforms[self._platform].is_connected:
-                self._dialog.note(f"Reconecta {name} para usar la nueva cuenta.")
+                self._dialog.note(_("Reconnect {0} to use the new account.").format(name))
         except asyncio.CancelledError:
             self.refresh()
         except asyncio.TimeoutError:
             self.refresh()
-            QMessageBox.warning(self, name, "Se agotó el tiempo para iniciar sesión.")
+            QMessageBox.warning(self, name, _("Sign-in took too long."))
         except PlatformError as exc:
             self.refresh()
             QMessageBox.warning(self, name, str(exc))
         except Exception as exc:
             log.exception("Error autorizando cuenta %s de %s", self._role.value, name)
             self.refresh()
-            QMessageBox.critical(self, name, f"Error inesperado ({type(exc).__name__}).")
+            QMessageBox.critical(self, name, _("Unexpected error ({0}).").format(type(exc).__name__))
 
     def _show_code(self, code: str, url: str) -> None:
         """Twitch (Device Code): el código que el usuario debe confirmar en twitch.tv/activate."""
         self._code_url = url
         self._status.setText(
-            f"Código: <b style='font-size:15px; letter-spacing:2px'>{escape(code)}</b><br>"
-            f"Confírmalo en <a href='{escape(url, quote=True)}'>twitch.tv/activate</a> con la cuenta del "
-            f"<b>{self._role.label.lower()}</b>. ¿Sale otra cuenta? Copia el enlace en una ventana de incógnito."
+            _("Code: <b style='font-size:15px; letter-spacing:2px'>{0}</b><br>Confirm it at <a href='{1}'>twitch.tv/activate</a> with the <b>{2}</b> account. Another account shows up? Copy the link into a private window.").format(escape(code), escape(url, quote=True), self._role.label.lower())
         )
         self._copy_link.show()
 
     def _on_forget(self) -> None:
         answer = QMessageBox.question(
-            self, "Olvidar cuenta", f"¿Borrar la sesión guardada de la cuenta del {self._role.label.lower()}?"
+            self, _("Forget account"), _("Remove the saved sign-in of the {0} account?").format(self._role.label.lower())
         )
         if answer == QMessageBox.Yes:
             self._dialog.bot.forget(self._platform, self._role)
@@ -158,18 +152,19 @@ class _AccountRow(QWidget):
 
 class SettingsDialog(ModalDialog):
     update_found = Signal(object)  # UpdateInfo
+    restart_requested = Signal()
 
     def __init__(self, bot: AlpekaBot, parent=None) -> None:
-        super().__init__("Configuración", "Cuentas de Twitch y Kick, ajustes generales y actualizaciones.",
+        super().__init__(_("Settings"), _("Twitch and Kick accounts, general options and updates."),
                          "settings", parent, width=720)
         self.bot = bot
         self._update_task: asyncio.Task | None = None
 
         tabs = QTabWidget()
         self._rows: list[_AccountRow] = []
-        tabs.addTab(self._build_accounts_tab(), t.icon("users", t.ACCENT), "Cuentas")
-        tabs.addTab(self._build_general_tab(), t.icon("settings", t.TEXT_2), "General")
-        tabs.addTab(self._build_updates_page(), t.icon("download", t.TEXT_2), "Actualizaciones")
+        tabs.addTab(self._build_accounts_tab(), t.icon("users", t.ACCENT), _("Accounts"))
+        tabs.addTab(self._build_general_tab(), t.icon("settings", t.TEXT_2), _("General"))
+        tabs.addTab(self._build_updates_page(), t.icon("download", t.TEXT_2), _("Updates"))
         tabs.setMinimumHeight(480)
 
         self._note = QLabel()
@@ -179,9 +174,9 @@ class SettingsDialog(ModalDialog):
 
         self.body.addWidget(tabs)
         self.body.addWidget(self._note)
-        self.footer.addWidget(button("Cerrar", slot=self.reject))
+        self.footer.addWidget(button(_("Close"), slot=self.reject))
         self.footer.addStretch(1)
-        self.footer.addWidget(button("Guardar", "check", "primary", self._on_save))
+        self.footer.addWidget(button(_("Save"), "check", "primary", self._on_save))
 
     # --------------------------------------------------------------- pestañas
     @staticmethod
@@ -216,12 +211,31 @@ class SettingsDialog(ModalDialog):
         return tab
 
     def _build_general_tab(self) -> QScrollArea:
-        """Opciones generales de la app: de momento no hay ninguna."""
-        empty = QLabel("De momento no hay opciones generales. Aquí irán los ajustes de la app que no son de "
-                       "una plataforma.")
-        empty.setWordWrap(True)
-        empty.setStyleSheet(f"color:{t.TEXT_3}")
-        return self._scrolled(empty)
+        """Opciones generales de la app: el idioma."""
+        self._language = QComboBox()
+        self._language.addItem(_("Automatic (same as Windows)"), "")
+        for code, name in LANGUAGES.items():
+            self._language.addItem(name, code)
+        self._language.setCurrentIndex(max(0, self._language.findData(self.bot.config.ui.language)))
+        self._language_note = QLabel()
+        self._language_note.setWordWrap(True)
+        self._language_note.setStyleSheet(f"color:{t.AMBER}")
+        self._restart_button = button(_("Restart now"), slot=self.restart_requested.emit)
+        self._restart_button.hide()
+        self._language.currentIndexChanged.connect(self._on_language)
+        box = QGroupBox(_("Language"))
+        lay = QVBoxLayout(box)
+        lay.addWidget(self._language)
+        lay.addWidget(self._language_note)
+        lay.addWidget(self._restart_button, 0, Qt.AlignLeft)
+        return self._scrolled(box)
+
+    def _on_language(self, _index: int) -> None:
+        code = self._language.currentData()
+        self.bot.set_language(code)
+        changed = i18n.resolve(code) != i18n.current()
+        self._language_note.setText(_("The new language is used the next time you open AlpekaBOT.") if changed else "")
+        self._restart_button.setVisible(changed)
 
     def _build_updates_page(self) -> QScrollArea:
         """Actualizaciones: versión instalada, búsqueda y canal beta."""
@@ -235,8 +249,8 @@ class SettingsDialog(ModalDialog):
         help_label.setWordWrap(True)
 
         rows = [
-            _AccountRow(self, Platform.TWITCH, AccountRole.BOT, "La cuenta que escribe en el chat"),
-            _AccountRow(self, Platform.TWITCH, AccountRole.STREAMER, "Tu cuenta: el canal donde trabaja el bot"),
+            _AccountRow(self, Platform.TWITCH, AccountRole.BOT, _("The account that writes in the chat")),
+            _AccountRow(self, Platform.TWITCH, AccountRole.STREAMER, _("Your account: the channel where the bot works")),
         ]
         self._rows += rows
         acc_box = QGroupBox("Twitch")
@@ -245,14 +259,12 @@ class SettingsDialog(ModalDialog):
         acc_form.addRow("Bot:", rows[0])
         acc_form.addRow("Streamer:", rows[1])
         tip = QLabel(
-            "<span style='color:#6b7280'>Twitch usa la cuenta que tengas abierta en el navegador. Antes de "
-            "conectar la del <b>bot</b>, cambia de cuenta en twitch.tv o abre el enlace en una ventana de "
-            "incógnito; comprueba aquí el nombre que aparece. Haz al bot moderador: /mod nombre_del_bot.</span>"
+            _("<span style='color:#6b7280'>Twitch uses the account you have open in the browser. Before connecting the <b>bot</b> one, switch account on twitch.tv or open the link in a private window; check the name that shows up here. Make the bot a moderator: /mod bot_name.</span>")
         )
         tip.setWordWrap(True)
         acc_form.addRow(tip)
 
-        self._auto_connect = QCheckBox("Conectar automáticamente al abrir AlpekaBOT")
+        self._auto_connect = QCheckBox(_("Connect automatically when AlpekaBOT opens"))
         self._auto_connect.setChecked(cfg.auto_connect)
 
         acc_form.addRow(self._auto_connect)
@@ -274,7 +286,7 @@ class SettingsDialog(ModalDialog):
 
     @staticmethod
     def _copy_field(edit: QLineEdit) -> QHBoxLayout:
-        copy = QPushButton("Copiar")
+        copy = QPushButton(_("Copy"))
         copy.clicked.connect(lambda: copy_text(edit.text()))
         row = QHBoxLayout()
         row.addWidget(edit)
@@ -284,17 +296,10 @@ class SettingsDialog(ModalDialog):
     def _build_kick_tab(self) -> QGroupBox:
         cfg = self.bot.config.kick
         ngrok_help = QLabel(
-            "<b>1. ngrok</b> (gratis): regístrate en <a href='https://dashboard.ngrok.com/signup'>ngrok.com</a>, "
-            "copia tu <a href='https://dashboard.ngrok.com/get-started/your-authtoken'>Authtoken</a> y en "
-            "<a href='https://dashboard.ngrok.com/domains'>Domains</a> reclama tu <b>dominio estático gratuito</b>."
+            _("<b>1. ngrok</b> (free): sign up at <a href='https://dashboard.ngrok.com/signup'>ngrok.com</a>, copy your <a href='https://dashboard.ngrok.com/get-started/your-authtoken'>Authtoken</a> and claim your <b>free static domain</b> in <a href='https://dashboard.ngrok.com/domains'>Domains</a>.")
         )
         kick_help = QLabel(
-            "<b>2. App de Kick</b>: en <a href='https://kick.com/settings/developer'>kick.com → Settings → "
-            "Developer</a> crea una app con tu cuenta de streamer:<br>"
-            "• <b>Redirect URL</b> y <b>Webhook URL</b>: copia las de abajo y activa <i>Enable Webhooks</i>.<br>"
-            "• <b>Scopes</b>: user:read, channel:read, chat:write, events:subscribe, moderation:ban, "
-            "moderation:chat_message:manage.<br>"
-            "• Copia aquí el <b>Client ID</b> y el <b>Client Secret</b>."
+            _("<b>2. Kick app</b>: at <a href='https://kick.com/settings/developer'>kick.com → Settings → Developer</a> create an app with your streamer account:<br>• <b>Redirect URL</b> and <b>Webhook URL</b>: copy the ones below and turn on <i>Enable Webhooks</i>.<br>• <b>Scopes</b>: user:read, channel:read, chat:write, events:subscribe, moderation:ban, moderation:chat_message:manage.<br>• Copy the <b>Client ID</b> and the <b>Client Secret</b> here.")
         )
         for lbl in (ngrok_help, kick_help):
             lbl.setOpenExternalLinks(True)
@@ -313,11 +318,11 @@ class SettingsDialog(ModalDialog):
         self._kick_secret, kick_secret_row = self._secret_field(kick_auth.get_client_secret())
         self._kick_redirect = QLineEdit(cfg.redirect_url)
 
-        box = QGroupBox("Conexión con Kick")
+        box = QGroupBox(_("Connecting to Kick"))
         form = QFormLayout(box)
         form.addRow(ngrok_help)
-        form.addRow("Authtoken de ngrok:", ngrok_token_row)
-        form.addRow("Dominio de ngrok:", self._ngrok_domain)
+        form.addRow(_("ngrok Authtoken:"), ngrok_token_row)
+        form.addRow(_("ngrok domain:"), self._ngrok_domain)
         form.addRow(kick_help)
         form.addRow("Redirect URL:", self._copy_field(self._kick_redirect))
         form.addRow("Webhook URL:", self._copy_field(self._webhook_url))
@@ -325,8 +330,8 @@ class SettingsDialog(ModalDialog):
         form.addRow("Client Secret:", kick_secret_row)
 
         rows = [
-            _AccountRow(self, Platform.KICK, AccountRole.BOT, "La cuenta de Kick que escribe en el chat"),
-            _AccountRow(self, Platform.KICK, AccountRole.STREAMER, "Tu cuenta de Kick: el canal donde trabaja el bot"),
+            _AccountRow(self, Platform.KICK, AccountRole.BOT, _("The Kick account that writes in the chat")),
+            _AccountRow(self, Platform.KICK, AccountRole.STREAMER, _("Your Kick account: the channel where the bot works")),
         ]
         self._rows += rows
         acc_box = QGroupBox("Kick")
@@ -334,21 +339,16 @@ class SettingsDialog(ModalDialog):
         acc_form.addRow("Bot:", rows[0])
         acc_form.addRow("Streamer:", rows[1])
         tip = QLabel(
-            "<span style='color:#6b7280'>Kick inicia sesión con la cuenta que tengas abierta en el navegador. "
-            "Antes de conectar la del <b>bot</b>, cierra sesión en kick.com (o entra con la cuenta del bot); "
-            "comprueba aquí el nombre que aparece. Haz al bot moderador de tu canal.</span>"
+            _("<span style='color:#6b7280'>Kick signs in with the account you have open in the browser. Before connecting the <b>bot</b> one, sign out of kick.com (or sign in with the bot account); check the name that shows up here. Make the bot a moderator of your channel.</span>")
         )
         tip.setWordWrap(True)
         acc_form.addRow(tip)
 
         shared_help = QLabel(
-            f"<b style='color:{t.AMBER}'>Solo por white list.</b> "
-            "Solo tienes que iniciar sesión con tus dos cuentas: AlpekaBOT usa su propia app de Kick y "
-            "su servidor, sin ngrok ni claves. Tu canal debe estar en la <b>white list</b> del administrador "
-            "de AlpekaBOT: si al conectar te dice que no lo está, pásale el nombre de tu canal."
+            _("<b style='color:{0}'>White list only.</b> Just sign in with your two accounts: AlpekaBOT uses its own Kick app and server, with no ngrok or keys. Your channel must be on the administrator's <b>white list</b>: if it says it is not when you connect, send them your channel name.").format(t.AMBER)
         )
         shared_help.setWordWrap(True)
-        self._kick_own = QCheckBox("Usar mi propia app de Kick y ngrok")
+        self._kick_own = QCheckBox(_("Use my own Kick app and ngrok"))
         self._kick_own.setChecked(cfg.use_own_app)
 
         def on_own(checked: bool) -> None:
@@ -366,7 +366,7 @@ class SettingsDialog(ModalDialog):
         adv_lay.addWidget(self._kick_own)
         adv_lay.addWidget(box)
         fold = QToolButton()
-        fold.setText("Avanzado")
+        fold.setText(_("Advanced"))
         fold.setCheckable(True)
         fold.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
 
@@ -394,7 +394,7 @@ class SettingsDialog(ModalDialog):
             cfg.use_own_app = False
             self.bot.config.save()
             if changed and self.bot.platforms[Platform.KICK].is_connected:
-                self.note("Reconecta Kick para aplicar los cambios.")
+                self.note(_("Reconnect Kick to apply the changes."))
             return True
         client_id = self._kick_id.text().strip()
         secret = self._kick_secret.text().strip()
@@ -402,12 +402,12 @@ class SettingsDialog(ModalDialog):
         token = self._ngrok_token.text().strip()
         domain = normalize_domain(self._ngrok_domain.text())
         missing = [n for n, v in (("Client ID", client_id), ("Client Secret", secret),
-                                  ("Authtoken de ngrok", token), ("Dominio de ngrok", domain)) if not v]
+                                  (_("ngrok Authtoken"), token), (_("ngrok domain"), domain)) if not v]
         if missing:
-            QMessageBox.warning(self, "Kick", "Falta: " + ", ".join(missing) + ".")
+            QMessageBox.warning(self, "Kick", _("Missing: ") + ", ".join(missing) + ".")
             return False
         if not redirect.startswith("http://localhost:"):
-            QMessageBox.warning(self, "Kick", "La Redirect URL debe ser del tipo http://localhost:PUERTO/callback")
+            QMessageBox.warning(self, "Kick", _("The Redirect URL must look like http://localhost:PORT/callback"))
             return False
         cfg.use_own_app = True
         cfg.client_id, cfg.redirect_url, cfg.ngrok_domain = client_id, redirect, domain
@@ -415,21 +415,21 @@ class SettingsDialog(ModalDialog):
         credentials.set_secret(kick_auth.NGROK_TOKEN_KEY, token)
         self.bot.config.save()
         if self.bot.platforms[Platform.KICK].is_connected:
-            self.note("Reconecta Kick para aplicar los cambios.")
+            self.note(_("Reconnect Kick to apply the changes."))
         return True
 
     # ------------------------------------------------------- actualizaciones
     def _build_updates_tab(self) -> QWidget:
-        self._check_btn = button("Buscar actualizaciones", "refresh-cw", slot=self._on_check_updates)
+        self._check_btn = button(_("Check for updates"), "refresh-cw", slot=self._on_check_updates)
         self._update_status = QLabel()
         self._update_status.setWordWrap(True)
         if not IS_FROZEN:
             self._check_btn.setEnabled(False)
-            self._update_status.setText("Se está ejecutando desde el código fuente: se actualiza con git.")
+            self._update_status.setText(_("Running from the source code: it updates with git."))
         box = QGroupBox("AlpekaBOT")
         lay = QVBoxLayout(box)
-        lay.addWidget(QLabel(f"Versión instalada: <b>{__version__}</b>"))
-        lay.addWidget(QLabel("La app busca versiones nuevas al abrirse y siempre te pregunta antes de instalarlas."))
+        lay.addWidget(QLabel(_("Installed version: <b>{0}</b>").format(__version__)))
+        lay.addWidget(QLabel(_("The app looks for new versions when it opens and always asks before installing them.")))
         row = QHBoxLayout()
         row.addWidget(self._check_btn)
         row.addStretch(1)
@@ -440,8 +440,8 @@ class SettingsDialog(ModalDialog):
         self._beta.toggled.connect(self._on_beta_toggled)
         icon = QLabel()
         icon.setPixmap(t.pixmap("triangle-alert", t.AMBER, 22))
-        title = QLabel(f"<span style='font-size:15px;font-weight:700;color:{t.AMBER}'>Versiones beta</span>")
-        self._beta_badge = QLabel("BETA ACTIVA")
+        title = QLabel(_("<span style='font-size:15px;font-weight:700;color:{0}'>Beta versions</span>").format(t.AMBER))
+        self._beta_badge = QLabel(_("BETA ON"))
         self._beta_badge.setStyleSheet(
             f"background:{t.AMBER};color:#000;font-weight:800;font-size:11px;border-radius:9px;padding:2px 9px;")
         if not self._beta.isChecked():  # nunca show() sin padre (ventana suelta)
@@ -482,12 +482,12 @@ class SettingsDialog(ModalDialog):
         self._beta_badge.setVisible(on)
 
     def _confirm_beta(self) -> bool:
-        box = QMessageBox(QMessageBox.Warning, "⚠ Activar versiones beta",
-                          "<b style='font-size:15px'>Las versiones beta son pruebas.</b><br><br>" + BETA_IMPACT,
+        box = QMessageBox(QMessageBox.Warning, _("⚠ Turn on beta versions"),
+                          _("<b style='font-size:15px'>Beta versions are tests.</b><br><br>") + BETA_IMPACT,
                           parent=self)
         box.setTextFormat(Qt.RichText)
-        accept = box.addButton("Sí, quiero la beta", QMessageBox.AcceptRole)
-        cancel = box.addButton("Cancelar", QMessageBox.RejectRole)
+        accept = box.addButton(_("Yes, I want the beta"), QMessageBox.AcceptRole)
+        cancel = box.addButton(_("Cancel"), QMessageBox.RejectRole)
         box.setDefaultButton(cancel)  # Enter no activa la beta por accidente
         box.setEscapeButton(cancel)
         box.exec()
@@ -495,7 +495,7 @@ class SettingsDialog(ModalDialog):
 
     def _on_check_updates(self) -> None:
         self._check_btn.setEnabled(False)
-        self._update_status.setText("Buscando…")
+        self._update_status.setText(_("Searching…"))
         self._update_task = asyncio.ensure_future(self._check_updates())
 
     async def _check_updates(self) -> None:
@@ -505,7 +505,7 @@ class SettingsDialog(ModalDialog):
             self._update_status.setText(str(exc))
         except Exception:
             log.exception("Error comprobando actualizaciones")
-            self._update_status.setText("Error inesperado al buscar actualizaciones (mira la consola).")
+            self._update_status.setText(_("Unexpected error while checking for updates (see the console)."))
         else:
             if info is not None:
                 self.reject()  # primero se cierra esta ventana: no se apilan ventanas modales
@@ -513,9 +513,9 @@ class SettingsDialog(ModalDialog):
                 return
             updater = self.bot.updater
             if updater.beta and updater.beta_published is False:
-                self._update_status.setText("Ya tienes la última versión. Ahora mismo no hay ninguna beta publicada.")
+                self._update_status.setText(_("You have the latest version. No beta is available right now."))
             else:
-                self._update_status.setText("Ya tienes la última versión.")
+                self._update_status.setText(_("You have the latest version."))
         self._check_btn.setEnabled(True)
 
     # ------------------------------------------------------------- guardado

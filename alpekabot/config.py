@@ -10,6 +10,7 @@ import logging
 import os
 from dataclasses import asdict, dataclass, field, fields
 
+from .i18n import _
 from .paths import CONFIG_FILE, ensure_dirs
 
 log = logging.getLogger(__name__)
@@ -97,7 +98,7 @@ class OverlayConfig:
     enabled: bool = True
     port: int = 17565             # fijo: así la URL puesta en OBS no cambia
     # Contenido
-    header_text: str = "Sonando ahora"
+    header_text: str = _("Now playing")
     show_header: bool = True
     show_cover: bool = True
     show_channel: bool = True
@@ -171,6 +172,8 @@ class UpdatesConfig:
 class UiConfig:
     # Cuenta del streamer cuyo nombre y foto salen en la barra lateral: "twitch", "kick" o "" (automático)
     profile_platform: str = ""
+    # Idioma de la app: "" = el de Windows, o un código de i18n.LANGUAGES. Se aplica al abrir la app
+    language: str = ""
 
 
 @dataclass

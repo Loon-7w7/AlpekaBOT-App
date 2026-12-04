@@ -29,6 +29,7 @@ from twitchAPI.type import (
     UnauthorizedException,
 )
 
+from ...i18n import _
 from ... import credentials
 from ...core.models import AccountInfo, AccountRole, Platform
 from ..base import PlatformError, open_in_browser
@@ -77,10 +78,10 @@ def _token_key(role: AccountRole) -> str:
 
 class NotAuthorizedError(PlatformError):
     def __init__(self, role: AccountRole, reason: str = "") -> None:
-        msg = f"La cuenta de {role.label.lower()} de Twitch no está conectada"
+        msg = _("The {0} Twitch account is not connected").format(role.label.lower())
         if reason:
             msg += f" ({reason})"
-        super().__init__(msg + ". Conéctala en Configuración.")
+        super().__init__(msg + _(". Connect it in Settings."))
         self.role = role
 
 
@@ -166,7 +167,7 @@ async def _client() -> Twitch:
 async def _current_user(twitch: Twitch, role: AccountRole) -> AccountInfo:
     user = await first(twitch.get_users())
     if user is None:
-        raise PlatformError("Twitch no devolvió los datos de la cuenta")
+        raise PlatformError(_("Twitch did not return the account data"))
     return AccountInfo(Platform.TWITCH, role, user.id, user.login, user.display_name)
 
 
@@ -187,7 +188,7 @@ async def request_device_code(session: aiohttp.ClientSession, scopes: list[AuthS
         body = await resp.json(content_type=None)
     if resp.status != 200 or "device_code" not in body:
         log.warning("Twitch rechazó la petición de código (HTTP %s: %s)", resp.status, body.get("message"))
-        raise PlatformError("Twitch no dio un código para iniciar sesión. Inténtalo de nuevo en un rato.")
+        raise PlatformError(_("Twitch did not give a sign-in code. Try again in a while."))
     return DeviceCode(
         body["device_code"], body["user_code"], body["verification_uri"],
         float(body.get("expires_in", 1800)), float(body.get("interval", 5)),
@@ -219,11 +220,11 @@ async def poll_device_token(session: aiohttp.ClientSession, code: DeviceCode, sc
             interval += 5
             continue
         if "denied" in message:
-            raise PlatformError("Se canceló la autorización en Twitch.")
+            raise PlatformError(_("The authorization on Twitch was cancelled."))
         if "invalid device code" in message or "expired" in message:
             break
         log.warning("Respuesta inesperada de Twitch al esperar el código (HTTP %s: %s)", resp.status, message)
-        raise PlatformError("Twitch devolvió un error durante el inicio de sesión. Inténtalo de nuevo.")
+        raise PlatformError(_("Twitch returned an error during sign-in. Try again."))
     raise asyncio.TimeoutError
 
 
@@ -244,7 +245,7 @@ async def authorize_account(role: AccountRole,
             token, refresh = await poll_device_token(session, code, scopes)
         except aiohttp.ClientError as exc:
             log.warning("Sin conexión con Twitch al iniciar sesión (%s)", _safe_error(exc))
-            raise PlatformError("No se pudo contactar con Twitch. Revisa tu conexión a internet.") from None
+            raise PlatformError(_("Could not reach Twitch. Check your internet connection.")) from None
 
     twitch = await _client()
     try:
@@ -255,7 +256,7 @@ async def authorize_account(role: AccountRole,
         return info
     except TwitchAPIException as exc:
         log.warning("Login de Twitch fallido (%s)", _safe_error(exc))
-        raise PlatformError("No se pudo completar el inicio de sesión de Twitch.") from None
+        raise PlatformError(_("Could not finish the Twitch sign-in.")) from None
     finally:
         await twitch.close()
 
@@ -278,20 +279,20 @@ async def open_session(role: AccountRole) -> tuple[Twitch, AccountInfo]:
         info = await _current_user(twitch, role)
     except MissingScopeException as exc:
         await twitch.close()
-        raise NotAuthorizedError(role, "faltan permisos nuevos") from exc
+        raise NotAuthorizedError(role, _("new permissions are needed")) from exc
     except InvalidTokenException as exc:
         await twitch.close()
         # Tokens de la app antigua de cada usuario: no valen con la app compartida
-        reason = ("AlpekaBOT ahora usa su propia app de Twitch" if "client id" in str(exc).lower()
-                  else "la sesión caducó")
+        reason = (_("AlpekaBOT now uses its own Twitch app") if "client id" in str(exc).lower()
+                  else _("the session ran out"))
         raise NotAuthorizedError(role, reason) from None
     except (InvalidRefreshTokenException, UnauthorizedException):
         await twitch.close()
-        raise NotAuthorizedError(role, "la sesión caducó") from None
+        raise NotAuthorizedError(role, _("the session ran out")) from None
     except TwitchAPIException as exc:
         await twitch.close()
         log.warning("Error de Twitch abriendo la sesión de %s (%s)", role.value, _safe_error(exc))
-        raise PlatformError(f"Twitch devolvió un error al abrir la sesión ({_safe_error(exc)})") from None
+        raise PlatformError(_("Twitch returned an error when opening the session ({0})").format(_safe_error(exc))) from None
     except BaseException:
         await twitch.close()
         raise

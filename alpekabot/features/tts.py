@@ -25,6 +25,7 @@ from collections import deque
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Awaitable, Callable, Protocol
 
+from ..i18n import _
 from ..config import TtsConfig
 from ..core.event_bus import EventBus
 from ..platforms.base import PlatformError
@@ -254,12 +255,12 @@ class TtsService:
         """Cambia el nombre del comando. Lanza ValueError con un mensaje para el usuario."""
         name = raw.strip().removeprefix(PREFIX).lower()
         if not is_valid_name(name):
-            raise ValueError("El nombre solo puede tener letras, números y _ (máx. 32).")
+            raise ValueError(_("The name can only have letters, numbers and _ (max 32)."))
         if name == self.config.command:
             return name
         if self._commands is not None:
             if self._commands.is_taken(name):
-                raise ValueError(f"!{name} ya es otro comando.")
+                raise ValueError(_("!{0} is already another command.").format(name))
             old = self.config.command
             was_enabled = self._commands.is_enabled(old)
             self._commands.unregister(old)
@@ -280,7 +281,7 @@ class TtsService:
                   "max_chars": (MIN_CHARS, MAX_CHARS), "max_queue": (MIN_QUEUE, MAX_QUEUE)}
         for key, value in changes.items():
             if key in ("command", "modes") or not hasattr(self.config, key):
-                raise ValueError(f"Ajuste desconocido: {key}")
+                raise ValueError(_("Unknown setting: {0}").format(key))
             if key in limits:
                 low, high = limits[key]
                 value = max(low, min(high, int(value)))
@@ -297,14 +298,14 @@ class TtsService:
         """Enciende o apaga un modo. «chat» va solo: al encenderlo apaga los otros y al
         apagarlo se vuelve a «command». Lanza ValueError con un mensaje para el usuario."""
         if mode not in MODES:
-            raise ValueError(f"Modo desconocido: {mode}")
+            raise ValueError(_("Unknown mode: {0}").format(mode))
         if mode == MODE_CHAT:
             new = [MODE_CHAT] if on else [MODE_COMMAND]
         else:
             rest = {m for m in self.config.modes if m != MODE_CHAT}
             new = [m for m in MODES if m in (rest | {mode} if on else rest - {mode})]
         if not new:
-            raise ValueError("Tiene que quedar al menos un modo encendido.")
+            raise ValueError(_("At least one mode must stay on."))
         if new == self.config.modes:
             return
         self.config.modes = new
@@ -349,9 +350,9 @@ class TtsService:
         raw = " ".join(args)
         text = clean_text(remove_emotes(raw, msg.emotes) if cfg.skip_emotes else raw, cfg.max_chars)
         if not text:
-            return f"{at} Uso: {PREFIX}{cfg.command} mensaje"
+            return _("{0} Use: {1}{2} message").format(at, PREFIX, cfg.command)
         if self._queue_full():
-            return f"{at} La cola del TTS está llena, prueba en un rato."
+            return _("{0} The voice queue is full, try again in a while.").format(at)
         self._mark_used(msg.platform, msg.user_id)
         self._enqueue(text, msg.user_name, msg.user_id, msg.platform, source=MODE_COMMAND)
         return None
@@ -380,10 +381,10 @@ class TtsService:
         cfg = self.config
         managed = ev.pending and bool(ev.redemption_id) and self._is_managed(ev.platform, ev.reward_id)
         text = clean_text(remove_emotes(ev.user_input) if cfg.skip_emotes else ev.user_input, cfg.max_chars)
-        reason = ("el TTS está desactivado" if not cfg.enabled
-                  else "el modo canje está apagado" if not self.has_mode(MODE_REWARD)
-                  else "el mensaje no tiene nada legible" if not text
-                  else "hay demasiados canjes en cola"
+        reason = (_("text to voice is off") if not cfg.enabled
+                  else _("reward mode is off") if not self.has_mode(MODE_REWARD)
+                  else _("the message has nothing readable") if not text
+                  else _("too many redeems are waiting")
                   if self._count(MODE_REWARD) >= cfg.max_queue * REWARD_QUEUE_FACTOR else "")
         if reason:
             log.info("TTS: no se lee el canje de %s: %s%s", ev.user_name or "alguien", reason,
@@ -527,7 +528,7 @@ class TtsService:
         cfg = self.config
         try:
             if self._player is None:
-                raise RuntimeError("sin reproductor")
+                raise RuntimeError(_("no player"))
             audio = await asyncio.wait_for(self._synthesize(item.spoken, cfg.voice, cfg.rate), SYNTH_TIMEOUT_S)
             await self._player.play(audio, cfg.volume, cfg.output_device)
             self.last_error = ""
@@ -539,6 +540,6 @@ class TtsService:
             who = f" de {item.user_name}" if item.user_name else ""
             log.info("TTS: se omite el mensaje%s: la voz %s no sabe leer ese idioma o alfabeto", who, cfg.voice)
         except Exception as exc:  # sin internet, voz inexistente, servicio de Edge caído...
-            self.last_error = f"No se pudo leer un mensaje ({type(exc).__name__}). Revisa internet y la voz elegida."
+            self.last_error = _("A message could not be read ({0}). Check the internet and the chosen voice.").format(type(exc).__name__)
             log.warning("TTS: %s", self.last_error)
         return False

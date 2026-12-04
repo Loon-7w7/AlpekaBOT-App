@@ -191,7 +191,7 @@ def test_escalado_aviso_timeout_y_olvido(bot, svc, client, clock):
     client.calls.clear()
     feed(bot, svc, chat("otra vez malo.com"))
     assert kinds(client) == ["delete", "timeout"] and client.calls[1] == ("timeout", "u1", 60)
-    assert bot.sent[-1][1] == f"@pepe {REASON_LINK}: timeout de 1 min."
+    assert bot.sent[-1][1] == f"@pepe {REASON_LINK}: silenciado por 1 min."
 
     feed(bot, svc, chat("y otra malo.com"), chat("y otra más malo.com"))
     assert [c for c in client.calls if c[0] == "timeout"][-2:] == [("timeout", "u1", 600)] * 2
@@ -292,7 +292,7 @@ def test_mensaje_sancionado_no_ejecuta_comandos(bot, svc, client, db):
 def test_comando_timeout(bot, svc, client, cmds):
     feed(bot, svc, chat("hola", user="Malo", user_id="u9"))
     reply = run(cmds.handle(chat("!timeout @malo 5m spam", user="mod", badges=MOD, user_id="m1")))
-    assert reply == "Malo: timeout de 5 min."
+    assert reply == "Malo: silencio de 5 min."
     assert client.calls[-1] == ("timeout", "u9", 300)
     run(cmds.handle(chat("!timeout malo", user="mod", badges=MOD, user_id="m1")))
     assert client.calls[-1] == ("timeout", "u9", 600)

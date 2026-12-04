@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..core.models import Platform
+from ..i18n import _
 from . import theme as t
 
 
@@ -334,7 +335,7 @@ def icon_button(name: str, tooltip: str = "", slot: Callable | None = None, colo
 def soon(widget: QWidget, what: str = "") -> QWidget:
     """Desactiva un control de algo que todavía no existe («Próximamente»)."""
     widget.setEnabled(False)
-    widget.setToolTip(f"Próximamente{': ' + what if what else ''}")
+    widget.setToolTip(_("Coming soon{0}").format(': ' + what if what else ''))
     return widget
 
 
@@ -369,7 +370,7 @@ class Toggle(QAbstractButton):
 
 
 class SearchBox(QLineEdit):
-    def __init__(self, placeholder: str = "Buscar…") -> None:
+    def __init__(self, placeholder: str = _("Search…")) -> None:
         super().__init__()
         self.setObjectName("search")
         self.setPlaceholderText(placeholder)
@@ -403,7 +404,7 @@ class ChipGroup(QWidget):
             b.setCheckable(True)
             self._group.addButton(b)
             self._buttons[data] = b
-            b.clicked.connect(lambda _=False, d=data: self.changed.emit(d))
+            b.clicked.connect(lambda _checked=False, d=data: self.changed.emit(d))
             lay.addWidget(b)
         if stretch:
             lay.addStretch(1)
@@ -432,7 +433,7 @@ class PlatformPicker(QWidget):
         self._value = set(selected)
         self._twitch = self._make("Twitch", "tv", t.ACCENT)
         self._kick = self._make("Kick", "zap", t.KICK)
-        self._both = self._make("Ambas (Sincro)", "circle-check", t.GREEN)
+        self._both = self._make(_("Both (synced)"), "circle-check", t.GREEN)
         self._twitch.clicked.connect(lambda: self._toggle(Platform.TWITCH))
         self._kick.clicked.connect(lambda: self._toggle(Platform.KICK))
         self._both.clicked.connect(self._set_both)
@@ -479,12 +480,12 @@ class PlatformPicker(QWidget):
 def platforms_text(platforms: frozenset[Platform]) -> tuple[str, str]:
     """(texto, color) del estilo «Ambos (Twitch+Kick)» / «Solo Twitch»."""
     if platforms >= set(Platform):
-        return "Ambos (Twitch+Kick)", t.GREEN
+        return _("Both (Twitch + Kick)"), t.GREEN
     if Platform.TWITCH in platforms:
-        return "Solo Twitch", t.ACCENT
+        return _("Twitch only"), t.ACCENT
     if Platform.KICK in platforms:
-        return "Solo Kick", t.KICK
-    return "Ninguna plataforma", t.TEXT_3
+        return _("Kick only"), t.KICK
+    return _("No platform"), t.TEXT_3
 
 
 # ------------------------------------------------------------------ tablas
@@ -586,7 +587,7 @@ class ModalDialog(QDialog):
         texts = vbox(title_row, spacing=3)
         if subtitle:
             texts.addWidget(label(subtitle, color=t.TEXT_2, size=13, wrap=True))
-        close = icon_button("x", "Cerrar (Esc)", self.reject, t.TEXT_2, 16, "iconBox")
+        close = icon_button("x", _("Close (Esc)"), self.reject, t.TEXT_2, 16, "iconBox")
         head = hbox(icon_box, texts, close, spacing=14, margins=(24, 20, 20, 18))
         head.setStretchFactor(texts, 1)
         header = frame("modalHeader", head)

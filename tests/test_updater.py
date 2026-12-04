@@ -181,7 +181,7 @@ def test_rechaza_manifiesto_enorme(tmp_path):
         async with _Server(b"x" * (up.MAX_MANIFEST_BYTES + 10), signature) as server:
             await server.updater(public, tmp_path).check()
 
-    with pytest.raises(UpdateError, match="no es válido"):
+    with pytest.raises(UpdateError, match="no es válida"):
         asyncio.run(main())
 
 

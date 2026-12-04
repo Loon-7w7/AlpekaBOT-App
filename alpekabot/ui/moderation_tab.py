@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 
 from ..core.models import Permission
 from ..features.moderation import ModAction, ModerationService, format_escalation, parse_escalation
+from ..i18n import _
 from . import theme as t
 from .widgets import button, fill as _fill, hbox, table as _table
 
@@ -41,7 +42,7 @@ def _local_time(iso: str) -> str:
 def _exempt_combo(value: int) -> QComboBox:
     combo = QComboBox()
     for p in _EXEMPT_LEVELS:
-        label = f"{p.label} o superior" if p < Permission.MODERATOR else "Solo moderadores y streamer"
+        label = f"{p.label} o superior" if p < Permission.MODERATOR else _("Only moderators and the streamer")
         combo.addItem(label, int(p))
     idx = combo.findData(value)
     combo.setCurrentIndex(idx if idx >= 0 else len(_EXEMPT_LEVELS) - 1)
@@ -49,7 +50,7 @@ def _exempt_combo(value: int) -> QComboBox:
 
 
 class ModerationTab(QWidget):
-    title = "Moderación & Filtros"
+    title = _("Moderation & filters")
     icon = "shield"
 
     def __init__(self, service: ModerationService, bus, parent=None) -> None:
@@ -61,9 +62,9 @@ class ModerationTab(QWidget):
         self._actions: list[ModAction] = []
 
         tabs = QTabWidget()
-        tabs.addTab(self._build_filters(), "Filtros")
-        tabs.addTab(self._build_words(), "Palabras prohibidas")
-        tabs.addTab(self._build_history(), "Historial")
+        tabs.addTab(self._build_filters(), _("Filters"))
+        tabs.addTab(self._build_words(), _("Banned words"))
+        tabs.addTab(self._build_history(), _("History"))
         lay = QVBoxLayout(self)
         lay.setContentsMargins(28, 20, 28, 20)
         lay.addWidget(tabs)
@@ -77,73 +78,69 @@ class ModerationTab(QWidget):
     def _build_filters(self) -> QWidget:
         cfg = self._svc.config
 
-        self._enabled = QCheckBox("Filtros automáticos activados")
+        self._enabled = QCheckBox(_("Automatic filters are on"))
         self._enabled.setChecked(cfg.enabled)
-        self._announce = QCheckBox("Avisar en el chat de cada sanción automática")
+        self._announce = QCheckBox(_("Tell the chat about each automatic penalty"))
         self._announce.setChecked(cfg.announce)
         self._escalation = QLineEdit(format_escalation(self._svc.steps))
         self._escalation.setToolTip(
-            "Qué pasa en la 1.ª, 2.ª, 3.ª… infracción, separado por comas.\n"
-            "aviso = borrar el mensaje y avisar · 60, 10m, 1h = timeout · ban = ban permanente.\n"
-            "A partir del último paso se repite el último."
+            _("What happens on the 1st, 2nd, 3rd… break, separated by commas.\nwarn = delete the message and warn · 60, 10m, 1h = mute for that long · ban = blocked for good.\nAfter the last step, the last one repeats.")
         )
         self._escalation.editingFinished.connect(self._save_escalation)
         self._escalation_msg = QLabel(
-            f"<span style='color:{_GRAY}'>aviso = borrar + avisar · 60, 10m, 1h = timeout · ban</span>"
+            _("<span style='color:{0}'>warn = delete + warn · 60, 10m, 1h = mute · ban</span>").format(_GRAY)
         )
         self._reset = QSpinBox()
         self._reset.setRange(1, 10_080)
         self._reset.setSuffix(" min")
         self._reset.setValue(cfg.strike_reset_min)
 
-        general = QGroupBox("General")
+        general = QGroupBox(_("General"))
         form = QFormLayout(general)
         form.addRow(self._enabled)
         form.addRow(self._announce)
-        form.addRow("Escalado:", self._escalation)
+        form.addRow(_("Steps:"), self._escalation)
         form.addRow("", self._escalation_msg)
-        form.addRow("Olvidar infracciones tras:", self._reset)
+        form.addRow(_("Forget broken rules after:"), self._reset)
         note = QLabel(
-            f"<span style='color:{_GRAY}'>Las infracciones se cuentan por usuario y plataforma, "
-            "sumando todos los filtros. Los moderadores y el streamer nunca se filtran.</span>"
+            _("<span style='color:{0}'>Broken rules are counted for each person and platform, adding up all filters. Moderators and the streamer are never filtered.</span>").format(_GRAY)
         )
         note.setWordWrap(True)
         form.addRow(note)
 
-        self._links = QCheckBox("Borrar enlaces")
+        self._links = QCheckBox(_("Delete links"))
         self._links.setChecked(cfg.links_enabled)
         self._links_exempt = _exempt_combo(cfg.links_exempt)
         self._whitelist = QPlainTextEdit("\n".join(cfg.links_whitelist))
-        self._whitelist.setPlaceholderText("Un dominio por línea, p. ej. youtube.com")
+        self._whitelist.setPlaceholderText(_("One website per line, e.g. youtube.com"))
         self._whitelist.setMaximumHeight(110)
-        save_wl = button("Guardar lista blanca", "check")
+        save_wl = button(_("Save allowed list"), "check")
         save_wl.clicked.connect(self._save_whitelist)
         self._permit = QSpinBox()
         self._permit.setRange(5, 3600)
         self._permit.setSuffix(" s")
         self._permit.setValue(cfg.permit_s)
 
-        links = QGroupBox("Enlaces")
+        links = QGroupBox(_("Links"))
         lform = QFormLayout(links)
         lform.addRow(self._links)
-        lform.addRow("Pueden poner enlaces:", self._links_exempt)
-        lform.addRow("Dominios permitidos:", self._whitelist)
+        lform.addRow(_("Who can post links:"), self._links_exempt)
+        lform.addRow(_("Allowed websites:"), self._whitelist)
         lform.addRow("", save_wl)
-        lform.addRow("Duración de !permit:", self._permit)
+        lform.addRow(_("!permit time:"), self._permit)
         lnote = QLabel(
-            f"<span style='color:{_GRAY}'>Los subdominios también valen (www.youtube.com, m.youtube.com). "
-            "<b>!permit usuario</b> le deja enviar un solo enlace.</span>"
+            _("<span style='color:{0}'>Other pages of the same website also count (www.youtube.com, m.youtube.com). <b>!permit user</b> lets them send just one link.</span>").format(_GRAY)
         )
         lnote.setWordWrap(True)
         lform.addRow(lnote)
 
-        self._words_on = QCheckBox("Borrar mensajes con palabras prohibidas")
+        self._words_on = QCheckBox(_("Delete messages with banned words"))
         self._words_on.setChecked(cfg.words_enabled)
         self._words_exempt = _exempt_combo(cfg.words_exempt)
-        words = QGroupBox("Palabras prohibidas")
+        words = QGroupBox(_("Banned words"))
         wform = QFormLayout(words)
         wform.addRow(self._words_on)
-        wform.addRow("Exentos:", self._words_exempt)
+        wform.addRow(_("Not affected:"), self._words_exempt)
 
         for chk in (self._enabled, self._announce, self._links, self._words_on):
             chk.toggled.connect(self._save)
@@ -153,10 +150,7 @@ class ModerationTab(QWidget):
             combo.currentIndexChanged.connect(self._save)
 
         commands = QLabel(
-            f"<span style='color:{_GRAY}'>Comandos para mods (Twitch y Kick): "
-            "<b>!timeout usuario [600 | 10m | 1h] [motivo]</b>, <b>!ban usuario [motivo]</b>, "
-            "<b>!unban usuario</b>, <b>!permit usuario</b>. También puedes hacer clic derecho "
-            "sobre el nombre de alguien en el chat.</span>"
+            _("<span style='color:{0}'>Commands for mods (Twitch and Kick): <b>!timeout user [600 | 10m | 1h] [reason]</b>, <b>!ban user [reason]</b>, <b>!unban user</b>, <b>!permit user</b>. You can also right-click someone's name in the chat.</span>").format(_GRAY)
         )
         commands.setWordWrap(True)
 
@@ -191,7 +185,7 @@ class ModerationTab(QWidget):
         self._svc.config.escalation = steps
         self._svc.save()
         self._escalation.setText(format_escalation(steps))
-        self._escalation_msg.setText("<span style='color:#3FB950'>Guardado</span>")
+        self._escalation_msg.setText(_("<span style='color:#3FB950'>Saved</span>"))
 
     def _save_whitelist(self) -> None:
         domains = []
@@ -206,22 +200,19 @@ class ModerationTab(QWidget):
     # ------------------------------------------------------------- palabras
     def _build_words(self) -> QWidget:
         self._word_input = QLineEdit()
-        self._word_input.setPlaceholderText("Palabra o frase prohibida")
+        self._word_input.setPlaceholderText(_("Banned word or phrase"))
         self._word_input.returnPressed.connect(self._add_word)
-        self._word_regex = QCheckBox("Expresión regular")
-        add = button("Añadir", "plus", "primary")
+        self._word_regex = QCheckBox(_("Pattern (advanced)"))
+        add = button(_("Add"), "plus", "primary")
         add.clicked.connect(self._add_word)
         row = QHBoxLayout()
         row.addWidget(self._word_input, 1)
         row.addWidget(self._word_regex)
         row.addWidget(add)
         self._word_msg = QLabel()
-        self._word_table = _table(["Palabra", "Tipo"], 0)
+        self._word_table = _table([_("Word"), _("Type")], 0)
         info = QLabel(
-            f"<span style='color:{_GRAY}'>Se busca la palabra completa (y su plural) sin distinguir "
-            "mayúsculas ni acentos, y detecta trucos como «puuuta», «p.u.t.a» o «pvt4»; "
-            "«computadora» no salta. Las expresiones regulares se aplican al texto en minúsculas "
-            "y sin acentos.</span>"
+            _("<span style='color:{0}'>The whole word (and its plural) is searched, ignoring capital letters and accents, and it catches tricks like “puuuta”, “p.u.t.a” or “pvt4”; “computadora” does not trigger. Patterns are applied to the text in lowercase and without accents.</span>").format(_GRAY)
         )
         info.setWordWrap(True)
         w = QWidget()
@@ -229,7 +220,7 @@ class ModerationTab(QWidget):
         lay.addLayout(row)
         lay.addWidget(self._word_msg)
         lay.addWidget(self._word_table, 1)
-        lay.addLayout(hbox(button("Quitar", "trash-2", slot=self._remove_word), None))
+        lay.addLayout(hbox(button(_("Remove"), "trash-2", slot=self._remove_word), None))
         lay.addWidget(info)
         return w
 
@@ -249,16 +240,16 @@ class ModerationTab(QWidget):
 
     def _reload_words(self) -> None:
         self._words = self._svc.repo.words_list()
-        _fill(self._word_table, [[w.pattern, "Regex" if w.is_regex else "Palabra"] for w in self._words])
+        _fill(self._word_table, [[w.pattern, _("Pattern") if w.is_regex else _("Word")] for w in self._words])
 
     # ------------------------------------------------------------ historial
     def _build_history(self) -> QWidget:
-        self._history = _table(["Fecha", "Plataforma", "Usuario", "Acción", "Motivo", "Por", "Mensaje"], 6)
+        self._history = _table([_("Date"), _("Platform"), _("User"), _("Action"), _("Reason"), _("By"), _("Message")], 6)
         w = QWidget()
         lay = QVBoxLayout(w)
-        lay.addLayout(hbox(button("Borrar historial", "trash-2", "danger", self._clear_history, icon_color="#fca5a5"), None))
+        lay.addLayout(hbox(button(_("Clear history"), "trash-2", "danger", self._clear_history, icon_color="#fca5a5"), None))
         lay.addWidget(self._history, 1)
-        lay.addWidget(QLabel(f"<span style='color:{_GRAY}'>Se muestran las 500 acciones más recientes.</span>"))
+        lay.addWidget(QLabel(_("<span style='color:{0}'>The 500 most recent actions are shown.</span>").format(_GRAY)))
         return w
 
     def _reload_history(self) -> None:
@@ -270,6 +261,6 @@ class ModerationTab(QWidget):
         ])
 
     def _clear_history(self) -> None:
-        answer = QMessageBox.question(self, "Borrar historial", "¿Borrar todo el historial de moderación?")
+        answer = QMessageBox.question(self, _("Clear history"), _("Clear all the moderation history?"))
         if answer == QMessageBox.Yes:
             self._svc.repo.clear_actions()

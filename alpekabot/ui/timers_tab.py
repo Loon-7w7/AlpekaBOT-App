@@ -8,6 +8,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QCheckBox, QFrame, QLineEdit, QMessageBox, QPlainTextEdit, QSlider, QSpinBox, QWidget
 
 from ..features.timers import Timer, TimerRepository
+from ..i18n import _
 from . import theme as t
 from .commands_tab import ElidedLabel, VariablesBar, clip_label, platform_line, scroll_page
 from .widgets import (
@@ -41,16 +42,15 @@ class TimerRow(QFrame):
                             platform_line(timer.platforms), spacing=6))
         message = ElidedLabel(timer.message)
         message.setStyleSheet(f"font-size: 14px; color: {color};")
-        meta = label(f"Cada <b style='color:{t.TEXT_2}'>{timer.interval_min} min</b> &nbsp;·&nbsp; "
-                     f"mínimo {timer.min_lines} mensajes en el chat &nbsp;·&nbsp; solo en directo",
+        meta = label(_("Every <b style='color:{0}'>{1} min</b> &nbsp;·&nbsp; at least {2} messages in the chat &nbsp;·&nbsp; only while live").format(t.TEXT_2, timer.interval_min, timer.min_lines),
                      color=t.TEXT_3, size=11, mono=True)
         clip_label(meta)
         middle = QWidget()
         middle.setLayout(vbox(message, meta, spacing=6))
         toggle = Toggle(timer.enabled)
-        toggle.setToolTip("Activar / pausar")
+        toggle.setToolTip(_("Turn on / pause"))
         toggle.toggled.connect(lambda on: page.repo.update(replace(timer, enabled=on)))
-        edit = icon_button("pencil", "Editar", lambda: page.open_dialog(timer), t.TEXT_2, 17)
+        edit = icon_button("pencil", _("Edit"), lambda: page.open_dialog(timer), t.TEXT_2, 17)
         lay = hbox(left, middle, toggle, 6, edit, spacing=12, margins=(18, 14, 14, 14))
         lay.setStretchFactor(left, 1)
         lay.setStretchFactor(middle, 2)
@@ -58,7 +58,7 @@ class TimerRow(QFrame):
 
 
 class TimersTab(QWidget):
-    title = "Timers (mensajes automáticos)"
+    title = _("Timers (automatic messages)")
     icon = "clock"
 
     def __init__(self, repo: TimerRepository, bus, parent=None) -> None:
@@ -67,17 +67,16 @@ class TimersTab(QWidget):
         self.repo = repo
         self._timers: list[Timer] = []
 
-        new = button("Nuevo Timer", "plus", "primary", lambda: self.open_dialog(None))
+        new = button(_("New timer"), "plus", "primary", lambda: self.open_dialog(None))
         self.actions = QWidget()
         self.actions.setLayout(hbox(new, spacing=10))
 
         self._stats = StatLine()
-        info = label("Se envían solo en directo, cuando ha pasado el intervalo <b>y</b> ha habido ese número de "
-                     "mensajes de otros usuarios desde el último aviso. Como máximo uno por plataforma cada vez.",
+        info = label(_("They are sent only while live, when the time has passed <b>and</b> other people have written that many messages since the last one. At most one per platform each time."),
                      color=t.TEXT_3, size=12, wrap=True)
-        head, self._count = section_header("clock", "Mensajes automáticos")
+        head, self._count = section_header("clock", _("Automatic messages"))
         self._list = vbox(spacing=10)
-        self._empty = label("Todavía no hay timers. Crea uno con «Nuevo Timer».", color=t.TEXT_3, size=13)
+        self._empty = label(_("No timers yet. Create one with “New timer”."), color=t.TEXT_3, size=13)
         content = vbox(hbox(info, 20, self._stats), VariablesBar(TIMER_VARIABLES), 6, head, self._list,
                        self._empty, None, spacing=14, margins=(28, 20, 28, 24))
         self.setLayout(vbox(scroll_page(content), spacing=0))
@@ -92,7 +91,7 @@ class TimersTab(QWidget):
     def reload(self) -> None:
         self._timers = self.repo.list_all()
         active = sum(1 for x in self._timers if x.enabled)
-        self._stats.set([(t.GREEN, f"{active} Activos"), (t.AMBER, f"{len(self._timers) - active} Pausados")])
+        self._stats.set([(t.GREEN, _("{0} On").format(active)), (t.AMBER, _("{0} Paused").format(len(self._timers) - active))])
         self._count.setText(f"{len(self._timers)} timers")
         clear_layout(self._list)
         for x in self._timers:
@@ -108,27 +107,27 @@ class TimersTab(QWidget):
 
 class TimerDialog(ModalDialog):
     def __init__(self, repo: TimerRepository, timer: Timer | None, parent=None) -> None:
-        super().__init__("Editar Timer" if timer else "Crear Nuevo Timer",
-                         "Un mensaje que el bot envía solo cada cierto tiempo mientras estás en directo.",
+        super().__init__(_("Edit timer") if timer else _("Create new timer"),
+                         _("A message the bot sends by itself every so often while you are live."),
                          "clock", parent, width=760)
         self._repo = repo
         self._timer = timer
         x = timer or Timer(name="", message="")
 
         self._name = QLineEdit(x.name)
-        self._name.setPlaceholderText("Redes sociales")
+        self._name.setPlaceholderText(_("Social media"))
         self._name.setMinimumHeight(40)
-        self.body.addLayout(vbox(self.field_label("Nombre del Timer", True), self._name, spacing=6))
+        self.body.addLayout(vbox(self.field_label(_("Timer name"), True), self._name, spacing=6))
 
         self._platforms = PlatformPicker(x.platforms)
-        self.body.addLayout(vbox(self.field_label("Plataformas Activas"), self._platforms, spacing=6))
+        self.body.addLayout(vbox(self.field_label(_("Active platforms")), self._platforms, spacing=6))
 
         self._message = QPlainTextEdit(x.message)
         self._message.setObjectName("mono")
-        self._message.setPlaceholderText("¡Sígueme en redes! Llevamos $uptime en directo jugando $game")
+        self._message.setPlaceholderText(_("Follow me on social media! We have been live for $uptime playing $game"))
         self._message.setFixedHeight(90)
-        insert = VariablesBar(TIMER_VARIABLES, self._insert, hint="", title="Insertar:")
-        self.body.addLayout(vbox(self.field_label("Mensaje", True), insert, self._message, spacing=8))
+        insert = VariablesBar(TIMER_VARIABLES, self._insert, hint="", title=_("Insert:"))
+        self.body.addLayout(vbox(self.field_label(_("Message"), True), insert, self._message, spacing=8))
 
         self._interval = QSpinBox()
         self._interval.setRange(1, 1440)
@@ -147,15 +146,15 @@ class TimerDialog(ModalDialog):
         self._min_lines.setFixedWidth(140)
         self._min_lines.setObjectName("mono")
         self._min_lines.setValue(x.min_lines)
-        every = vbox(hbox(icon_label("timer", t.AMBER, 15), label("Intervalo", bold=True), None),
+        every = vbox(hbox(icon_label("timer", t.AMBER, 15), label(_("Time between messages"), bold=True), None),
                      hbox(self._slider, self._interval, spacing=12),
-                     label("Tiempo mínimo entre dos envíos.", color=t.TEXT_3, size=11), spacing=8)
-        lines = vbox(hbox(icon_label("message-square", t.BLUE, 15), label("Actividad mínima", bold=True), None),
+                     label(_("Least time between two sends."), color=t.TEXT_3, size=11), spacing=8)
+        lines = vbox(hbox(icon_label("message-square", t.BLUE, 15), label(_("Chat activity needed"), bold=True), None),
                      hbox(self._min_lines, None),
-                     label("Mensajes de otros usuarios desde el último envío.", color=t.TEXT_3, size=11), spacing=8)
+                     label(_("Messages from other people since the last send."), color=t.TEXT_3, size=11), spacing=8)
         self.body.addWidget(frame("cardInner", hbox(every, lines, spacing=28, margins=(18, 14, 18, 14))))
 
-        self._enabled = QCheckBox("Timer activo")
+        self._enabled = QCheckBox(_("Timer is on"))
         self._enabled.setChecked(x.enabled)
         self.body.addWidget(self._enabled)
         self._error = label("", color=t.RED, size=12, wrap=True)
@@ -163,10 +162,10 @@ class TimerDialog(ModalDialog):
         self.body.addWidget(self._error)
 
         if timer:
-            self.footer.addWidget(button("Eliminar", "trash-2", "danger", self._delete, icon_color="#fca5a5"))
-        self.footer.addWidget(button("Cancelar", slot=self.reject))
+            self.footer.addWidget(button(_("Delete"), "trash-2", "danger", self._delete, icon_color="#fca5a5"))
+        self.footer.addWidget(button(_("Cancel"), slot=self.reject))
         self.footer.addStretch(1)
-        self.footer.addWidget(button("Guardar Timer", "check", "primary", self._save))
+        self.footer.addWidget(button(_("Save timer"), "check", "primary", self._save))
 
     def _sync_slider(self, value: int) -> None:
         self._slider.blockSignals(True)
@@ -199,6 +198,6 @@ class TimerDialog(ModalDialog):
         self.accept()
 
     def _delete(self) -> None:
-        if QMessageBox.question(self, "Eliminar", f"¿Eliminar el timer «{self._timer.name}»?") == QMessageBox.Yes:
+        if QMessageBox.question(self, _("Delete"), _("Delete the timer “{0}”?").format(self._timer.name)) == QMessageBox.Yes:
             self._repo.delete(self._timer.id)
             self.accept()

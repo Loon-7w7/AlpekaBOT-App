@@ -34,6 +34,7 @@ from ..features.reactions import (
 )
 from ..integrations.vtube_studio import VTSError, VTSState, VTSStatus
 from ..platforms.base import PlatformError
+from ..i18n import _
 from . import theme as t
 from .commands_tab import ElidedLabel, VariablesBar, platform_line, scroll_page
 from .widgets import (
@@ -64,9 +65,9 @@ TRIGGER_ICONS = {
 }
 # Disparadores con cantidad mínima: (etiqueta del campo, sufijo)
 MIN_AMOUNTS = {
-    EventKind.GIFT: ("Mínimo de subs en el regalo", " subs"),
-    EventKind.BITS: ("Mínimo de bits o kicks", ""),
-    EventKind.RAID: ("Mínimo de espectadores", " espectadores"),
+    EventKind.GIFT: (_("Fewest subs in the gift"), " subs"),
+    EventKind.BITS: (_("Fewest bits or kicks"), ""),
+    EventKind.RAID: (_("Fewest viewers"), " espectadores"),
 }
 STATE_COLORS = {
     VTSState.OFF: t.TEXT_3, VTSState.CONNECTING: t.AMBER, VTSState.NEEDS_AUTH: t.AMBER, VTSState.CONNECTED: t.GREEN,
@@ -79,25 +80,25 @@ def trigger_text(r: Reaction) -> str:
     """«Canje de «Saludo»», «Subs regaladas: 5 o más», «Follow»…"""
     if r.trigger is EventKind.REWARD:
         if len(r.rewards) > 1:
-            return "Canje: " + " · ".join(f"{x.platform.label} «{x.title or 'premio'}»" for x in r.rewards)
-        return f"Canje de «{(r.rewards[0].title if r.rewards else '') or 'premio'}»"
+            return _("Redeem: ") + " · ".join(f"{x.platform.label} «{x.title or 'premio'}»" for x in r.rewards)
+        return _("Redeem of “{0}”").format((r.rewards[0].title if r.rewards else '') or 'premio')
     if r.trigger in MIN_AMOUNTS and r.min_amount > 0:
-        return f"{r.trigger.label}: {r.min_amount} o más"
+        return _("{0}: {1} or more").format(r.trigger.label, r.min_amount)
     return r.trigger.label
 
 
 def steps_text(r: Reaction) -> str:
-    return " → ".join(s.describe() for s in r.steps) or "Solo mensaje al chat"
+    return " → ".join(s.describe() for s in r.steps) or _("Chat message only")
 
 
 def why_cannot_test(bot, r: Reaction) -> str:
     """Por qué no se puede probar una reacción ("" si se puede)."""
     if not r.steps:
-        return "Esta reacción no tiene pasos: solo envía un mensaje al chat, y la prueba no lo envía."
+        return _("This reaction has no steps: it only sends a chat message, and the test does not send it.")
     if not bot.vtube.is_connected:
-        return "Para probarla, VTube Studio tiene que estar conectado y autorizado."
+        return _("To test it, VTube Studio must be connected and allowed.")
     if any(s.kind != WAIT and not s.ref for s in r.steps):
-        return "Hay un paso sin hotkey o expresión elegida."
+        return _("One step has no hotkey or expression chosen.")
     return ""
 
 
@@ -134,17 +135,17 @@ class ReactionRow(QFrame):
         if r.cooldown_s:
             details.append(f"cooldown {r.cooldown_s} s")
         if r.message and r.steps:
-            details.append("con mensaje al chat")
+            details.append(_("with chat message"))
         # Recortables: con la ventana estrecha no deben empujar los botones fuera de la fila
         meta = _elided("  ·  ".join(details), f"font-family: '{t.MONO}'; font-size: 11px; color: {t.TEXT_3};")
         middle = QWidget()
         middle.setLayout(vbox(steps, meta, spacing=6))
         toggle = Toggle(r.enabled)
-        toggle.setToolTip("Activar / pausar")
+        toggle.setToolTip(_("Turn on / pause"))
         toggle.toggled.connect(lambda on: page.repo.update(replace(r, enabled=on)))
-        test = icon_button("play", "Probar en el avatar (sin mensaje al chat)", lambda: page.test_reaction(r),
+        test = icon_button("play", _("Try it on the avatar (no chat message)"), lambda: page.test_reaction(r),
                            t.GREEN, 17)
-        edit = icon_button("pencil", "Editar", lambda: page.open_reaction(r), t.TEXT_2, 17)
+        edit = icon_button("pencil", _("Edit"), lambda: page.open_reaction(r), t.TEXT_2, 17)
         lay = hbox(left, middle, toggle, 6, test, edit, spacing=12, margins=(18, 14, 14, 14))
         lay.setStretchFactor(left, 1)
         lay.setStretchFactor(middle, 2)
@@ -163,7 +164,7 @@ class VTubeTab(QWidget):
         self.repo = bot.reactions.repo
         self._applying = False
 
-        new = button("Nueva Reacción", "plus", "primary", lambda: self.open_reaction(None))
+        new = button(_("New reaction"), "plus", "primary", lambda: self.open_reaction(None))
         self.actions = QWidget()
         self.actions.setLayout(hbox(new, spacing=10))
 
@@ -172,21 +173,21 @@ class VTubeTab(QWidget):
         self._dot = Dot(t.TEXT_3, 10)
         self._state = label("", size=15, bold=True)
         self._detail = label("", color=t.TEXT_3, size=12, wrap=True)
-        self.auth_button = button("Autorizar", "shield-check", "primary", self._on_authorize,
-                                  tooltip="VTube Studio mostrará un aviso para permitir el plugin AlpekaBOT")
+        self.auth_button = button(_("Allow"), "shield-check", "primary", self._on_authorize,
+                                  tooltip=_("VTube Studio will show a notice to allow the AlpekaBOT plugin"))
         self.port = QSpinBox()
         self.port.setRange(1, 65535)
         self.port.setValue(cfg.port)
         self.port.setFixedWidth(90)
         self.port.setObjectName("mono")
-        self.port.setToolTip("Puerto de la API de VTube Studio (por defecto 8001)")
+        self.port.setToolTip(_("VTube Studio port (8001 by default)"))
         self.port.editingFinished.connect(self._on_connection_changed)
         self.enabled_toggle = Toggle(cfg.enabled)
-        self.enabled_toggle.setToolTip("Conectar con VTube Studio (reintenta solo si está cerrado)")
+        self.enabled_toggle.setToolTip(_("Connect to VTube Studio (it tries again by itself if it is closed)"))
         self.enabled_toggle.toggled.connect(self._on_connection_changed)
         texts = vbox(hbox(self._dot, self._state, None, spacing=10), self._detail, spacing=4)
-        status = hbox(texts, self.auth_button, 8, label("Puerto", color=t.TEXT_3, size=12), self.port, 8,
-                      label("Activar", color=t.TEXT_3, size=12), self.enabled_toggle,
+        status = hbox(texts, self.auth_button, 8, label(_("Port"), color=t.TEXT_3, size=12), self.port, 8,
+                      label(_("Turn on"), color=t.TEXT_3, size=12), self.enabled_toggle,
                       spacing=10, margins=(18, 14, 18, 14))
         status.setStretchFactor(texts, 1)
         status_card = frame("card", status)
@@ -195,12 +196,10 @@ class VTubeTab(QWidget):
         self.notice.hide()
 
         # ------------------------------------------------------------ reacciones
-        reactions_head, self._reactions_count = section_header("sparkles", "Reacciones")
-        info = label("Se ejecutan en cola, una detrás de otra, con canjes de premios, follows, subs, bits, kicks y "
-                     "raids. Si VTube Studio está cerrado se descartan (un premio creado por la app devuelve los "
-                     "puntos).", color=t.TEXT_3, size=12, wrap=True)
+        reactions_head, self._reactions_count = section_header("sparkles", _("Reactions"))
+        info = label(_("They run one after another, with reward redeems, follows, subs, bits, kicks and raids. If VTube Studio is closed they are dropped (a reward made by the app gives the points back)."), color=t.TEXT_3, size=12, wrap=True)
         self._reactions = vbox(spacing=10)
-        self._reactions_empty = label("Todavía no hay reacciones. Crea una con «Nueva Reacción».", color=t.TEXT_3,
+        self._reactions_empty = label(_("No reactions yet. Create one with “New reaction”."), color=t.TEXT_3,
                                       size=13)
 
         content = vbox(status_card, self.notice, 6, reactions_head, info, self._reactions, self._reactions_empty, None,
@@ -220,8 +219,8 @@ class VTubeTab(QWidget):
             text += f" · {st.model}"
         self._state.setText(_escape(text))
         detail = st.detail or {
-            VTSState.OFF: "Activa la conexión para que tu avatar reaccione al canal.",
-            VTSState.CONNECTED: "Tu avatar ya puede reaccionar.",
+            VTSState.OFF: _("Turn on the connection so your avatar reacts to the channel."),
+            VTSState.CONNECTED: _("Your avatar can react now."),
         }.get(st.state, "")
         self._detail.setText(_escape(detail))
         self._detail.setVisible(bool(detail))
@@ -239,7 +238,7 @@ class VTubeTab(QWidget):
         self.notice.setProperty("error", False)
         self.notice.hide()
 
-    def _on_connection_changed(self, *_) -> None:
+    def _on_connection_changed(self, *_args) -> None:
         spawn(self._apply_connection())
 
     async def _apply_connection(self) -> None:
@@ -253,7 +252,7 @@ class VTubeTab(QWidget):
                 await self.bot.set_vtube(self.enabled_toggle.isChecked(), self.port.value())
         except OSError:
             log.exception("No se pudo guardar la configuración de VTube Studio")
-            self._show_notice("No se pudo guardar la configuración (mira la consola).", error=True)
+            self._show_notice(_("Could not save the settings (see the console)."), error=True)
         finally:
             self._applying = False
 
@@ -262,19 +261,19 @@ class VTubeTab(QWidget):
 
     async def _authorize(self) -> None:
         self.auth_button.setEnabled(False)
-        self.auth_button.setText("Acepta el aviso en VTube Studio…")
+        self.auth_button.setText(_("Accept the notice in VTube Studio…"))
         try:
             await self.bot.vtube.authorize()
         except VTSError as exc:
             self._show_notice(str(exc), error=True)
         finally:
             self.auth_button.setEnabled(True)
-            self.auth_button.setText("Autorizar")
+            self.auth_button.setText(_("Allow"))
 
     # -------------------------------------------------------------- reacciones
     def reload(self) -> None:
         items = self.repo.list_all()
-        self._reactions_count.setText(_count(len(items), "reacción", "reacciones"))
+        self._reactions_count.setText(_count(len(items), _("reaction"), "reacciones"))
         clear_layout(self._reactions)
         for r in items:
             self._reactions.addWidget(ReactionRow(self, r))
@@ -292,7 +291,7 @@ class VTubeTab(QWidget):
             self._show_notice(problem, error=True)
             return
         self.bot.reactions.test(r)
-        self._show_notice(f"Probando «{r.name}»: mira tu avatar. Si no pasa nada, revisa «Consola & Logs».")
+        self._show_notice(_("Trying “{0}”: watch your avatar. If nothing happens, check “Console & logs”.").format(r.name))
 
 
 # ===================================================================== pasos
@@ -316,8 +315,8 @@ class StepRow(QFrame):
         self.seconds.setObjectName("mono")
         self.seconds.setValue(step.seconds)
 
-        icon, title = {HOTKEY: ("zap", "Hotkey"), EXPRESSION: ("smile", "Expresión"),
-                       WAIT: ("timer", "Esperar")}[step.kind]
+        icon, title = {HOTKEY: ("zap", "Hotkey"), EXPRESSION: ("smile", _("Expression")),
+                       WAIT: ("timer", _("Wait"))}[step.kind]
         name = label(title, size=13, bold=True)
         name.setFixedWidth(72)
         lay = hbox(icon_label(icon, t.ACCENT_SOFT, 15), name, spacing=8, margins=(12, 8, 8, 8))
@@ -328,21 +327,21 @@ class StepRow(QFrame):
             lay.addWidget(self.combo, 1)
             self.set_options([])
         if step.kind == EXPRESSION:
-            self.mode.addItem("Poner", True)
-            self.mode.addItem("Quitar", False)
+            self.mode.addItem(_("Set"), True)
+            self.mode.addItem(_("Remove"), False)
             self.mode.setCurrentIndex(0 if step.active else 1)
             self.mode.setFixedWidth(90)
             self.mode.currentIndexChanged.connect(self._sync_mode)
-            self.seconds.setToolTip("Cuánto dura la expresión. 0 = se queda puesta")
+            self.seconds.setToolTip(_("How long the expression lasts. 0 = it stays on"))
             lay.addWidget(self.mode)
             lay.addWidget(self.seconds)
             self._sync_mode()
-        lay.addWidget(icon_button("chevron-up", "Subir", lambda: dialog.move_step(self, -1), t.TEXT_2, 15))
-        lay.addWidget(icon_button("chevron-down", "Bajar", lambda: dialog.move_step(self, 1), t.TEXT_2, 15))
-        lay.addWidget(icon_button("x", "Quitar paso", lambda: dialog.remove_step(self), t.TEXT_2, 15))
+        lay.addWidget(icon_button("chevron-up", _("Move up"), lambda: dialog.move_step(self, -1), t.TEXT_2, 15))
+        lay.addWidget(icon_button("chevron-down", _("Move down"), lambda: dialog.move_step(self, 1), t.TEXT_2, 15))
+        lay.addWidget(icon_button("x", _("Remove step"), lambda: dialog.remove_step(self), t.TEXT_2, 15))
         self.setLayout(lay)
 
-    def _sync_mode(self, *_) -> None:
+    def _sync_mode(self, *_args) -> None:
         self.seconds.setEnabled(bool(self.mode.currentData()))
 
     def set_options(self, options: list[tuple[str, str]]) -> None:
@@ -350,8 +349,8 @@ class StepRow(QFrame):
         current = self.combo.currentData() or self._saved_ref
         self._names.update(options)
         self.combo.clear()
-        if current and current not in {ref for ref, _ in options}:
-            self.combo.addItem(f"{self._names.get(current) or current} (no disponible ahora)", current)
+        if current and current not in {ref for ref, _label in options}:
+            self.combo.addItem(_("{0} (not available now)").format(self._names.get(current) or current), current)
         for ref, name in options:
             self.combo.addItem(name or ref, ref)
         index = self.combo.findData(current) if current else -1
@@ -379,10 +378,10 @@ class RewardPicker(QWidget):
         self.rewards: dict[str, Reward] = {}
         self._connected = False
         self.combo = QComboBox()
-        self.combo.addItem(f"Sin premio en {platform.label}", "")
+        self.combo.addItem(_("No reward on {0}").format(platform.label), "")
         self.combo.currentIndexChanged.connect(self._sync)
         self.create_button = icon_button("plus", "", lambda: dialog.open_reward_dialog(platform), t.TEXT, 16, "iconBox")
-        self.delete_button = icon_button("trash-2", f"Borrar este premio de {platform.label}",
+        self.delete_button = icon_button("trash-2", _("Delete this reward from {0}").format(platform.label),
                                          lambda: dialog.confirm_delete_reward(self), t.TEXT_2, 16, "iconBox")
         policy = self.delete_button.sizePolicy()
         policy.setRetainSizeWhenHidden(True)  # así los selectores de las dos plataformas quedan alineados
@@ -426,11 +425,11 @@ class RewardPicker(QWidget):
     def set_connected(self, connected: bool) -> None:
         self._connected = connected
         self.create_button.setEnabled(connected)
-        self.create_button.setToolTip(f"Crear un premio en {self.platform.label}" if connected
-                                      else f"Conecta {self.platform.label} para crear premios")
+        self.create_button.setToolTip(_("Create a reward on {0}").format(self.platform.label) if connected
+                                      else _("Connect {0} to create rewards").format(self.platform.label))
         self._sync()
 
-    def _sync(self, *_) -> None:
+    def _sync(self, *_args) -> None:
         reward = self.selected()
         self.delete_button.setVisible(bool(reward and reward.managed))  # solo se pueden borrar los de la app
         self.delete_button.setEnabled(self._connected)
@@ -454,21 +453,21 @@ class RewardHost:
         for picker in self.pickers.values():
             picker.set_connected(self._bot.platforms[picker.platform].is_connected)
         if not self._bot.any_connected:
-            self._reward_hint.setText("Conecta Twitch o Kick para ver sus premios.")
+            self._reward_hint.setText(_("Connect Twitch or Kick to see their rewards."))
             return
-        self._reward_hint.setText("Cargando premios…")
+        self._reward_hint.setText(_("Loading rewards…"))
         try:
             rewards, errors = await self._bot.list_rewards()
         except Exception:
             log.exception("Error cargando los premios")
-            rewards, errors = [], ["Error inesperado al cargar los premios (mira la consola)."]
+            rewards, errors = [], [_("Unexpected error while loading the rewards (see the console).")]
         self._rewards_loaded = not errors
         for reward in rewards:
             self.pickers[reward.platform].add(reward)
         if errors:
             self._reward_hint.setText(" · ".join(errors))
         elif not any(picker.rewards for picker in self.pickers.values()):
-            self._reward_hint.setText("Todavía no hay premios: crea uno con el botón +.")
+            self._reward_hint.setText(_("No rewards yet: create one with the + button."))
         else:
             self._reward_hint.setText(self.REWARDS_READY)
 
@@ -482,8 +481,8 @@ class RewardHost:
         if reward is None:
             return
         note = f"\n{self.REWARD_DELETE_NOTE}" if self.REWARD_DELETE_NOTE else ""
-        answer = QMessageBox.question(self, "Borrar premio",
-                                      f"¿Borrar el premio «{reward.title}» de {reward.platform.label}?{note}")
+        answer = QMessageBox.question(self, _("Delete reward"),
+                                      _("Delete the reward “{0}” from {1}?{2}").format(reward.title, reward.platform.label, note))
         if answer == QMessageBox.Yes:
             self.spawn(self.delete_reward(picker, reward))
 
@@ -515,12 +514,12 @@ class _AsyncDialog(ModalDialog):
 
 
 class ReactionDialog(_AsyncDialog, RewardHost):
-    REWARDS_READY = "Los premios creados por la app devuelven los puntos si VTube Studio está cerrado."
-    REWARD_DELETE_NOTE = "Las reacciones que lo usan dejarán de saltar en esa plataforma."
+    REWARDS_READY = _("Rewards made by the app give the points back if VTube Studio is closed.")
+    REWARD_DELETE_NOTE = _("Reactions that use it will stop firing on that platform.")
 
     def __init__(self, bot, reaction: Reaction | None, parent=None) -> None:
-        super().__init__("Editar Reacción" if reaction else "Crear Nueva Reacción",
-                         "Qué hace tu avatar cuando llega un canje o un evento del canal.", "sparkles", parent,
+        super().__init__(_("Edit reaction") if reaction else _("Create new reaction"),
+                         _("What your avatar does when a redeem or a channel event arrives."), "sparkles", parent,
                          width=820)
         self._bot = bot
         self._repo = bot.reactions.repo
@@ -533,28 +532,28 @@ class ReactionDialog(_AsyncDialog, RewardHost):
         form = vbox(spacing=14)
         self.name = QLineEdit(x.name)
         self.name.setMaxLength(MAX_NAME_LEN)
-        self.name.setPlaceholderText("Saludo al canjear")
+        self.name.setPlaceholderText(_("Hello when redeemed"))
         self.name.setMinimumHeight(40)
-        form.addLayout(vbox(self.field_label("Nombre", True), self.name, spacing=6))
+        form.addLayout(vbox(self.field_label(_("Name"), True), self.name, spacing=6))
 
         self.trigger = QComboBox()
         for kind in EventKind:
             self.trigger.addItem(t.icon(TRIGGER_ICONS[kind], t.ACCENT_SOFT, 16), kind.label, kind.value)
         self.trigger.setCurrentIndex(self.trigger.findData(x.trigger.value))
         self.trigger.currentIndexChanged.connect(self._sync_trigger)
-        form.addLayout(vbox(self.field_label("Cuándo salta", True), self.trigger, spacing=6))
+        form.addLayout(vbox(self.field_label(_("When it fires"), True), self.trigger, spacing=6))
 
         # premios (solo canjes): uno por plataforma, como mínimo uno
         links = {link.platform: link for link in x.rewards}
         self.pickers = {p: RewardPicker(self, p, links.get(p)) for p in Platform}
         self._reward_hint = label("", color=t.TEXT_3, size=12, wrap=True)
         self._reward_hint.setTextFormat(Qt.PlainText)  # los errores de las plataformas no son HTML
-        reload_rewards = icon_button("repeat", "Volver a cargar los premios",
+        reload_rewards = icon_button("repeat", _("Reload the rewards"),
                                      lambda: self.spawn(self.load_rewards()), t.TEXT_2, 16, "iconBox")
         hint_row = hbox(self._reward_hint, reload_rewards, spacing=8)
         hint_row.setStretchFactor(self._reward_hint, 1)
         self._reward_box = QWidget()
-        self._reward_box.setLayout(vbox(self.field_label("Premios", True), *self.pickers.values(), hint_row, spacing=6))
+        self._reward_box.setLayout(vbox(self.field_label(_("Rewards"), True), *self.pickers.values(), hint_row, spacing=6))
         form.addWidget(self._reward_box)
 
         # cantidad mínima
@@ -571,18 +570,18 @@ class ReactionDialog(_AsyncDialog, RewardHost):
         # plataformas
         self.platforms = PlatformPicker(x.platforms)
         self._platforms_box = QWidget()
-        self._platforms_box.setLayout(vbox(self.field_label("Plataformas"), self.platforms, spacing=6))
+        self._platforms_box.setLayout(vbox(self.field_label(_("Platforms")), self.platforms, spacing=6))
         form.addWidget(self._platforms_box)
 
         # pasos
         self.add_hotkey = button("Hotkey", "zap", slot=lambda: self.new_step(HOTKEY))
-        self.add_expression = button("Expresión", "smile", slot=lambda: self.new_step(EXPRESSION))
-        self.add_wait = button("Esperar", "timer", slot=lambda: self.new_step(WAIT))
+        self.add_expression = button(_("Expression"), "smile", slot=lambda: self.new_step(EXPRESSION))
+        self.add_wait = button(_("Wait"), "timer", slot=lambda: self.new_step(WAIT))
         self._steps = vbox(spacing=8)
         self._steps_hint = label("", color=t.AMBER, size=12, wrap=True)
         self._steps_hint.hide()
         form.addLayout(vbox(
-            hbox(self.field_label("Pasos del avatar"), label("Añadir:", color=t.TEXT_3, size=12), self.add_hotkey,
+            hbox(self.field_label(_("Avatar steps")), label(_("Add:"), color=t.TEXT_3, size=12), self.add_hotkey,
                  self.add_expression, self.add_wait, spacing=8),
             self._steps_hint, self._steps, spacing=8,
         ))
@@ -592,10 +591,10 @@ class ReactionDialog(_AsyncDialog, RewardHost):
         # mensaje y límites
         self.message = QPlainTextEdit(x.message)
         self.message.setObjectName("mono")
-        self.message.setPlaceholderText("Opcional. ¡Gracias $user por canjear $reward!")
+        self.message.setPlaceholderText(_("Optional. Thanks $user for redeeming $reward!"))
         self.message.setFixedHeight(70)
-        insert = VariablesBar(REACTION_VARIABLES, self._insert, hint="", title="Insertar:")
-        form.addLayout(vbox(self.field_label("Mensaje al chat"), insert, self.message, spacing=8))
+        insert = VariablesBar(REACTION_VARIABLES, self._insert, hint="", title=_("Insert:"))
+        form.addLayout(vbox(self.field_label(_("Chat message")), insert, self.message, spacing=8))
 
         self.cooldown = QSpinBox()
         self.cooldown.setRange(0, 86_400)
@@ -603,7 +602,7 @@ class ReactionDialog(_AsyncDialog, RewardHost):
         self.cooldown.setFixedWidth(120)
         self.cooldown.setObjectName("mono")
         self.cooldown.setValue(x.cooldown_s)
-        self.enabled = QCheckBox("Reacción activa")
+        self.enabled = QCheckBox(_("Reaction is on"))
         self.enabled.setChecked(x.enabled)
         form.addLayout(hbox(label("<b>Cooldown</b>"), self.cooldown, 24, self.enabled, None, spacing=10))
         form.addStretch(1)
@@ -617,12 +616,12 @@ class ReactionDialog(_AsyncDialog, RewardHost):
         self.body.addWidget(self.error)
 
         if reaction:
-            self.footer.addWidget(button("Eliminar", "trash-2", "danger", self._delete, icon_color="#fca5a5"))
-        self.footer.addWidget(button("Cancelar", slot=self.reject))
+            self.footer.addWidget(button(_("Delete"), "trash-2", "danger", self._delete, icon_color="#fca5a5"))
+        self.footer.addWidget(button(_("Cancel"), slot=self.reject))
         self.footer.addStretch(1)
-        self.footer.addWidget(button("Probar", "play", slot=self.test, icon_color=t.GREEN,
-                                     tooltip="Ejecuta los pasos en el avatar sin guardar ni escribir en el chat"))
-        self.footer.addWidget(button("Guardar Reacción", "check", "primary", self.save))
+        self.footer.addWidget(button(_("Test"), "play", slot=self.test, icon_color=t.GREEN,
+                                     tooltip=_("Runs the steps on the avatar without saving or writing in the chat")))
+        self.footer.addWidget(button(_("Save reaction"), "check", "primary", self.save))
 
         self._sync_trigger()
         self._sync_step_buttons()
@@ -633,7 +632,7 @@ class ReactionDialog(_AsyncDialog, RewardHost):
     def _kind(self) -> EventKind:
         return EventKind(self.trigger.currentData())
 
-    def _sync_trigger(self, *_) -> None:
+    def _sync_trigger(self, *_args) -> None:
         kind = self._kind()
         self._reward_box.setVisible(kind is EventKind.REWARD)
         # Los premios elegidos ya deciden las plataformas; los raids solo existen en Twitch
@@ -655,8 +654,7 @@ class ReactionDialog(_AsyncDialog, RewardHost):
     async def load_avatar(self) -> None:
         vtube = self._bot.vtube
         if not vtube.is_connected:
-            self._show_steps_hint("VTube Studio no está conectado: ábrelo y autoriza la app para elegir hotkeys y "
-                                  "expresiones de tu modelo.")
+            self._show_steps_hint(_("VTube Studio is not connected: open it and allow the app to choose hotkeys and expressions from your model."))
             return
         try:
             hotkeys, expressions = await asyncio.gather(vtube.hotkeys(), vtube.expressions())
@@ -684,9 +682,9 @@ class ReactionDialog(_AsyncDialog, RewardHost):
         self.add_hotkey.setEnabled(room and bool(self._hotkeys))
         self.add_expression.setEnabled(room and bool(self._expressions))
         self.add_wait.setEnabled(room)
-        self.add_hotkey.setToolTip("" if self._hotkeys else "Tu modelo no tiene hotkeys o VTube Studio no está conectado")
+        self.add_hotkey.setToolTip("" if self._hotkeys else _("Your model has no hotkeys or VTube Studio is not connected"))
         self.add_expression.setToolTip(
-            "" if self._expressions else "Tu modelo no tiene expresiones o VTube Studio no está conectado"
+            "" if self._expressions else _("Your model has no expressions or VTube Studio is not connected")
         )
 
     def new_step(self, kind: str) -> None:
@@ -765,10 +763,10 @@ class ReactionDialog(_AsyncDialog, RewardHost):
             self._show_error(problem)
             return
         self.error.hide()
-        self._bot.reactions.test(replace(data, name=data.name.strip() or "sin nombre"))
+        self._bot.reactions.test(replace(data, name=data.name.strip() or _("no name")))
 
     def _delete(self) -> None:
-        answer = QMessageBox.question(self, "Eliminar", f"¿Eliminar la reacción «{self._reaction.name}»?")
+        answer = QMessageBox.question(self, _("Delete"), _("Delete the reaction “{0}”?").format(self._reaction.name))
         if answer == QMessageBox.Yes:
             self._repo.delete(self._reaction.id)
             self.accept()
@@ -778,39 +776,38 @@ class RewardDialog(_AsyncDialog):
     created = Signal(object)  # Reward
 
     def __init__(self, bot, platform: Platform, parent=None, subtitle: str = "", input_required: bool = False) -> None:
-        super().__init__(f"Crear Premio en {platform.label}", subtitle or "Un premio de puntos de canal gestionado "
-                         "por la app: si VTube Studio está cerrado, devuelve los puntos.", "star", parent, width=620)
+        super().__init__(_("Create reward on {0}").format(platform.label), subtitle or _("A channel points reward managed by the app: if VTube Studio is closed, it gives the points back."), "star", parent, width=620)
         self._bot = bot
         self.platform = platform
         self.input_required = input_required  # el viewer debe escribir un texto al canjearlo (TTS)
         self.title_edit = QLineEdit()
         self.title_edit.setMaxLength(MAX_REWARD_TITLE)
-        self.title_edit.setPlaceholderText("Saludo del avatar")
+        self.title_edit.setPlaceholderText(_("Avatar greeting"))
         self.title_edit.setMinimumHeight(40)
-        self.body.addLayout(vbox(self.field_label("Título", True), self.title_edit, spacing=6))
+        self.body.addLayout(vbox(self.field_label(_("Title"), True), self.title_edit, spacing=6))
         self.cost = QSpinBox()
         self.cost.setRange(1, 10_000_000)
         self.cost.setValue(100)
         self.cost.setSuffix(" puntos")
         self.cost.setFixedWidth(180)
         self.cost.setObjectName("mono")
-        self.body.addLayout(vbox(self.field_label("Coste", True), hbox(self.cost, None), spacing=6))
+        self.body.addLayout(vbox(self.field_label(_("Cost"), True), hbox(self.cost, None), spacing=6))
         self.prompt = QLineEdit()
-        self.prompt.setPlaceholderText("Opcional. Se muestra al canjearlo")
+        self.prompt.setPlaceholderText(_("Optional. Shown when it is redeemed"))
         self.prompt.setMinimumHeight(40)
-        self.body.addLayout(vbox(self.field_label("Descripción"), self.prompt, spacing=6))
+        self.body.addLayout(vbox(self.field_label(_("Description")), self.prompt, spacing=6))
         self.error = label("", color=t.RED, size=12, wrap=True)
         self.error.hide()
         self.body.addWidget(self.error)
-        self.footer.addWidget(button("Cancelar", slot=self.reject))
+        self.footer.addWidget(button(_("Cancel"), slot=self.reject))
         self.footer.addStretch(1)
-        self._create = button("Crear premio", "check", "primary", lambda: self.spawn(self.submit()))
+        self._create = button(_("Create reward"), "check", "primary", lambda: self.spawn(self.submit()))
         self.footer.addWidget(self._create)
 
     async def submit(self) -> None:
         title = self.title_edit.text().strip()
         if not title:
-            self.error.setText("Escribe un título.")
+            self.error.setText(_("Type a title."))
             self.error.show()
             return
         self._create.setEnabled(False)

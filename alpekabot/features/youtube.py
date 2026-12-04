@@ -24,6 +24,7 @@ from typing import Callable
 from urllib.parse import parse_qs, urlparse
 
 import aiohttp
+from ..i18n import _
 
 log = logging.getLogger(__name__)
 
@@ -155,10 +156,10 @@ class InnerTube:
                     data = await resp.json(content_type=None)
         except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as exc:
             log.warning("YouTube (sin clave): fallo de red (%s)", type(exc).__name__)
-            raise YouTubeError("No se pudo contactar con YouTube.") from None
+            raise YouTubeError(_("Could not reach YouTube.")) from None
         if status != 200 or not isinstance(data, dict):
             log.warning("YouTube (sin clave): HTTP %s en %s", status, endpoint)
-            raise YouTubeError("YouTube devolvió un error.")
+            raise YouTubeError(_("YouTube returned an error."))
         return data
 
     async def get_video(self, video_id: str) -> VideoInfo | None:
@@ -249,7 +250,7 @@ class OfficialAPI:
     async def _get(self, endpoint: str, params: dict) -> dict:
         key = self._key_getter()
         if not key:
-            raise YouTubeError("Falta la clave de API de YouTube (Canciones → Ajustes).")
+            raise YouTubeError(_("The YouTube key is missing (Songs → Settings)."))
         try:
             timeout = aiohttp.ClientTimeout(total=TIMEOUT_S)
             async with aiohttp.ClientSession(timeout=timeout) as session:
@@ -258,15 +259,15 @@ class OfficialAPI:
                     status = resp.status
         except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as exc:
             log.warning("YouTube API: fallo de red (%s)", type(exc).__name__)
-            raise YouTubeError("No se pudo contactar con YouTube.") from None
+            raise YouTubeError(_("Could not reach YouTube.")) from None
         if status != 200:
             reasons = {e.get("reason") for e in (data.get("error", {}).get("errors") or [])}
             log.warning("YouTube API: HTTP %s %s", status, sorted(r for r in reasons if r))
             if "quotaExceeded" in reasons or "dailyLimitExceeded" in reasons:
-                raise YouTubeError("Se agotó la cuota diaria de la API de YouTube. Usa un enlace o prueba mañana.")
+                raise YouTubeError(_("The daily YouTube limit ran out. Use a link or try tomorrow."))
             if status in (400, 403) and reasons & {"keyInvalid", "badRequest", "accessNotConfigured", "forbidden"}:
-                raise YouTubeError("La clave de API de YouTube no es válida o la API no está activada.")
-            raise YouTubeError("YouTube devolvió un error.")
+                raise YouTubeError(_("The YouTube key is not valid or the service is not turned on."))
+            raise YouTubeError(_("YouTube returned an error."))
         return data
 
     async def get_videos(self, ids: list[str]) -> list[VideoInfo]:

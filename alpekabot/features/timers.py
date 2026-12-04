@@ -13,6 +13,7 @@ from ..core.event_bus import EventBus
 from ..core.models import ALL_PLATFORMS, ChatMessage, Platform, StreamInfo, platforms_from_str, platforms_to_str
 from ..platforms.base import PlatformError
 from ..storage.database import Database, utc_now_iso
+from ..i18n import _
 from .variables import Fetcher, RenderContext, render
 
 if TYPE_CHECKING:
@@ -69,7 +70,7 @@ class TimerRepository:
                      platforms_to_str(t.platforms), int(t.enabled), now, now),
                 )
         except sqlite3.IntegrityError:
-            raise ValueError(f"Ya existe un timer llamado «{t.name.strip()}».") from None
+            raise ValueError(_("There is already a timer called “{0}”.").format(t.name.strip())) from None
         self._bus.timers_changed.emit()
         return replace(t, id=cur.lastrowid)
 
@@ -86,7 +87,7 @@ class TimerRepository:
                      platforms_to_str(t.platforms), int(t.enabled), utc_now_iso(), t.id),
                 )
         except sqlite3.IntegrityError:
-            raise ValueError(f"Ya existe un timer llamado «{t.name.strip()}».") from None
+            raise ValueError(_("There is already a timer called “{0}”.").format(t.name.strip())) from None
         self._bus.timers_changed.emit()
 
     def delete(self, timer_id: int) -> None:
@@ -97,15 +98,15 @@ class TimerRepository:
     @staticmethod
     def _validate(t: Timer) -> None:
         if not t.name.strip():
-            raise ValueError("El timer necesita un nombre.")
+            raise ValueError(_("The timer needs a name."))
         if not t.message.strip():
-            raise ValueError("El mensaje no puede estar vacío.")
+            raise ValueError(_("The message cannot be empty."))
         if not 1 <= t.interval_min <= 1440:
-            raise ValueError("El intervalo debe estar entre 1 y 1440 minutos.")
+            raise ValueError(_("The time must be between 1 and 1440 minutes."))
         if not 0 <= t.min_lines <= 10_000:
-            raise ValueError("El mínimo de mensajes debe estar entre 0 y 10000.")
+            raise ValueError(_("The least messages must be between 0 and 10000."))
         if not t.platforms:
-            raise ValueError("Elige al menos una plataforma.")
+            raise ValueError(_("Choose at least one platform."))
 
 
 # ----------------------------------------------------------------- servicio
@@ -159,7 +160,7 @@ class TimerService:
         client = self._bot.platforms.get(msg.platform)
         if client is not None and msg.user_id == client.bot_user_id:
             return  # los mensajes del bot no cuentan como actividad
-        for (_, platform), st in self._state.items():
+        for (_key, platform), st in self._state.items():
             if platform is msg.platform:
                 st.lines += 1
 

@@ -160,7 +160,7 @@ def test_al_terminar_pasa_a_la_siguiente(svc, yt, player):
 
 
 @pytest.mark.parametrize("kind,setup,expected", [
-    ("cerrado", lambda s, y: setattr(s.config, "enabled", False), "cerradas"),
+    ("cerrado", lambda s, y: setattr(s.config, "enabled", False), "cerrados"),
     ("permiso", lambda s, y: setattr(s.config, "permission", int(Permission.SUBSCRIBER)), "solo para"),
     ("vacio", None, "Uso:"),
 ])
@@ -312,7 +312,7 @@ def test_comandos_registrados_con_permisos(db, bot, svc, yt):
     assert svc.status.current is not None
     assert run(cmds.handle(msg("!skip"))) is None                      # viewer: ignorado
     assert run(cmds.handle(msg("!skip", badges=("moderator",)))).startswith("⏭")
-    with pytest.raises(ValueError, match="interno"):
+    with pytest.raises(ValueError, match="del bot"):
         normalize_name("sr")                                          # nombre reservado
     assert bot.sent and bot.sent[0][0] is Platform.TWITCH
 

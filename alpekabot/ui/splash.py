@@ -14,6 +14,7 @@ from PySide6.QtCore import QEventLoop, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import QApplication, QWidget
 
+from ..i18n import _
 from .. import APP_NAME, __version__
 from . import theme as t
 
@@ -28,7 +29,7 @@ class Splash(QWidget):
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setFixedSize(self.WIDTH, self.HEIGHT)
         self.setWindowTitle(APP_NAME)
-        self._text = "Iniciando…"
+        self._text = _("Starting…")
         self._value = 0.0
         ratio = self.devicePixelRatioF()
         size = round(self.LOGO * ratio)

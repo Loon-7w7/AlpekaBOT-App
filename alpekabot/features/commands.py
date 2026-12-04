@@ -22,6 +22,7 @@ from ..core.models import (
 )
 from ..platforms.base import PlatformError
 from ..storage.database import Database, utc_now_iso
+from ..i18n import _
 from .variables import Fetcher, RenderContext, render
 
 if TYPE_CHECKING:
@@ -65,7 +66,7 @@ def normalize_alias(raw: str) -> str:
     """'!Cola' -> 'cola'. Lanza ValueError con un mensaje para el usuario."""
     alias = raw.strip().lstrip(PREFIX).lower()
     if not _NAME_RE.match(alias):
-        raise ValueError(f"Alias no válido: «{raw.strip()}». Solo letras, números y _ (máx. 32).")
+        raise ValueError(_("Not a valid other name: “{0}”. Only letters, numbers and _ (max 32).").format(raw.strip()))
     return alias
 
 
@@ -78,7 +79,7 @@ def parse_aliases(text: str) -> list[str]:
             if alias not in out:
                 out.append(alias)
     if len(out) > MAX_ALIASES:
-        raise ValueError(f"Máximo {MAX_ALIASES} alias por comando.")
+        raise ValueError(_("At most {0} other names per command.").format(MAX_ALIASES))
     return out
 
 
@@ -86,9 +87,9 @@ def normalize_name(raw: str) -> str:
     """'!Hola' -> 'hola'. Lanza ValueError con un mensaje para el usuario."""
     name = raw.strip().lstrip(PREFIX).lower()
     if not _NAME_RE.match(name):
-        raise ValueError("El nombre solo puede tener letras, números y _ (máx. 32).")
+        raise ValueError(_("The name can only have letters, numbers and _ (max 32)."))
     if name in RESERVED_NAMES:
-        raise ValueError(f"!{name} es un comando interno y no se puede usar.")
+        raise ValueError(_("!{0} is a built-in command and cannot be used.").format(name))
     return name
 
 
@@ -140,19 +141,19 @@ class CommandRepository:
         for raw in aliases:
             alias = normalize_alias(raw)
             if alias == name:
-                raise ValueError(f"!{alias} ya es el nombre del comando.")
+                raise ValueError(_("!{0} is already the name of the command.").format(alias))
             if alias in RESERVED_NAMES:
-                raise ValueError(f"!{alias} es un comando interno y no se puede usar.")
+                raise ValueError(_("!{0} is a built-in command and cannot be used.").format(alias))
             owner = self._owner_of(alias, own_id)
             if owner:
-                raise ValueError(f"!{alias} ya lo usa el comando !{owner}.")
+                raise ValueError(_("!{0} is already used by the command !{1}.").format(alias, owner))
             if alias not in clean:
                 clean.append(alias)
         if len(clean) > MAX_ALIASES:
-            raise ValueError(f"Máximo {MAX_ALIASES} alias por comando.")
+            raise ValueError(_("At most {0} other names per command.").format(MAX_ALIASES))
         owner = self._owner_of(name, own_id, as_name=False)
         if owner:  # el nombre nuevo coincide con un alias de otro comando
-            raise ValueError(f"!{name} ya es un alias del comando !{owner}.")
+            raise ValueError(_("!{0} is already another name of the command !{1}.").format(name, owner))
         return ",".join(clean)
 
     def add(self, cmd: Command) -> Command:
@@ -169,7 +170,7 @@ class CommandRepository:
                      platforms_to_str(cmd.platforms), int(cmd.enabled), now, now, aliases),
                 )
         except sqlite3.IntegrityError:
-            raise ValueError(f"Ya existe el comando !{name}.") from None
+            raise ValueError(_("There is already a command !{0}.").format(name)) from None
         self._bus.commands_changed.emit()
         return replace(cmd, id=cur.lastrowid, name=name, use_count=0,
                        aliases=tuple(a for a in aliases.split(",") if a))
@@ -189,7 +190,7 @@ class CommandRepository:
                      platforms_to_str(cmd.platforms), int(cmd.enabled), utc_now_iso(), aliases, cmd.id),
                 )
         except sqlite3.IntegrityError:
-            raise ValueError(f"Ya existe el comando !{name}.") from None
+            raise ValueError(_("There is already a command !{0}.").format(name)) from None
         self._bus.commands_changed.emit()
 
     def delete(self, cmd_id: int) -> None:
@@ -207,11 +208,11 @@ class CommandRepository:
     @staticmethod
     def _validate(cmd: Command) -> None:
         if not cmd.response.strip():
-            raise ValueError("La respuesta no puede estar vacía.")
+            raise ValueError(_("The answer cannot be empty."))
         if not 0 <= cmd.cooldown_s <= 86_400:
-            raise ValueError("El cooldown debe estar entre 0 y 86400 segundos.")
+            raise ValueError(_("The waiting time must be between 0 and 86400 seconds."))
         if not cmd.platforms:
-            raise ValueError("Elige al menos una plataforma.")
+            raise ValueError(_("Choose at least one platform."))
 
 
 # ----------------------------------------------------------------- servicio
@@ -293,22 +294,22 @@ class CommandService:
         """Cambia los alias de un comando del sistema. Lanza ValueError con un mensaje para el usuario."""
         name = name.lower()
         if name not in self._handlers:
-            raise ValueError(f"!{name} no es un comando del sistema.")
+            raise ValueError(_("!{0} is not a built-in command.").format(name))
         clean: list[str] = []
         for raw in aliases:
             alias = normalize_alias(raw)
             if alias == name:
-                raise ValueError(f"!{alias} ya es el nombre del comando.")
+                raise ValueError(_("!{0} is already the name of the command.").format(alias))
             if alias in self._handlers:
-                raise ValueError(f"!{alias} ya es otro comando del sistema.")
+                raise ValueError(_("!{0} is already another built-in command.").format(alias))
             if self._alias_map.get(alias, name) != name:
-                raise ValueError(f"!{alias} ya es un alias de !{self._alias_map[alias]}.")
+                raise ValueError(_("!{0} is already another name of !{1}.").format(alias, self._alias_map[alias]))
             if self._repo.get(alias) or self._repo.get_by_alias(alias):
-                raise ValueError(f"!{alias} ya lo usa un comando personalizado.")
+                raise ValueError(_("!{0} is already used by a custom command.").format(alias))
             if alias not in clean:
                 clean.append(alias)
         if len(clean) > MAX_ALIASES:
-            raise ValueError(f"Máximo {MAX_ALIASES} alias por comando.")
+            raise ValueError(_("At most {0} other names per command.").format(MAX_ALIASES))
         if clean:
             self._aliases[name] = clean
         else:
@@ -431,24 +432,24 @@ class CommandService:
         try:
             if name == "delcmd":
                 if len(parts) < 2:
-                    return f"{at} Uso: !delcmd !nombre"
+                    return _("{0} Use: !delcmd !name").format(at)
                 cmd_name = normalize_name(parts[1])
                 cmd = self._repo.get(cmd_name)
                 if cmd is None:
-                    return f"{at} No existe el comando !{cmd_name}."
+                    return _("{0} There is no command !{1}.").format(at, cmd_name)
                 self._repo.delete(cmd.id)
-                return f"{at} Comando !{cmd_name} eliminado."
+                return _("{0} Command !{1} deleted.").format(at, cmd_name)
 
             if len(parts) < 3:
-                return f"{at} Uso: !{name} !nombre respuesta"
+                return _("{0} Use: !{1} !name answer").format(at, name)
             cmd_name, response = normalize_name(parts[1]), parts[2]
             if name == "addcmd":
                 self._repo.add(Command(name=cmd_name, response=response))
-                return f"{at} Comando !{cmd_name} creado."
+                return _("{0} Command !{1} created.").format(at, cmd_name)
             cmd = self._repo.get(cmd_name)
             if cmd is None:
-                return f"{at} No existe el comando !{cmd_name}."
+                return _("{0} There is no command !{1}.").format(at, cmd_name)
             self._repo.update(replace(cmd, response=response))
-            return f"{at} Comando !{cmd_name} actualizado."
+            return _("{0} Command !{1} updated.").format(at, cmd_name)
         except ValueError as exc:
             return f"{at} {exc}"

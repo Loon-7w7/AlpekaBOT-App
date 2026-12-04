@@ -75,4 +75,4 @@ def test_readapi_bloquea_red_local(url):
 
 @pytest.mark.parametrize("url", ["file:///C:/Windows/win.ini", "ftp://e.com", "no-es-url"])
 def test_readapi_rechaza_esquemas(url):
-    assert run(read_api(url)) == "[readapi: URL no válida]"
+    assert run(read_api(url)) == "[readapi: enlace no válido]"

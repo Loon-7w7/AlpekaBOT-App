@@ -40,6 +40,7 @@ from ..features.tts import (
     reward_links,
     voice_label,
 )
+from ..i18n import _
 from . import theme as t
 from .commands_tab import ElidedLabel, scroll_page
 from .tts_player import output_devices
@@ -61,20 +62,16 @@ from .widgets import (
 log = logging.getLogger(__name__)
 
 MODE_LABELS = {  # en este orden se muestran los interruptores
-    MODE_COMMAND: "Comando (!{command} mensaje)",
-    MODE_REWARD: "Canje de puntos del canal",
-    MODE_CHAT: "Leer todo el chat (va solo)",
+    MODE_COMMAND: _("Command (!{command} message)"),
+    MODE_REWARD: _("Channel points reward"),
+    MODE_CHAT: _("Read the whole chat (works alone)"),
 }
 CHAT_WARNING = (
-    "Con este modo se lee en voz alta CUALQUIER mensaje del chat (menos los comandos !algo).\n\n"
-    "Cualquier viewer, también un troll o un raid hostil, podrá hacer hablar al bot en tu directo. "
-    "Los filtros de moderación siguen funcionando y los mods pueden callarlo con !skiptts, pero "
-    "lo que no bloqueen los filtros se oirá.\n\n¿Activar «Leer todo el chat»?"
+    _("With this mode ANY chat message is read out loud (except !something commands).\n\nAny viewer, even a troll or a hostile raid, can make the bot talk on your stream. The moderation filters still work and mods can silence it with !skiptts, but whatever the filters do not block will be heard.\n\nTurn on “Read all chat”?")
 )
-REWARD_SUBTITLE = ("Un premio de puntos de canal para el TTS: el viewer escribe el mensaje al canjearlo. "
-                   "Si no llega a leerse, la app devuelve los puntos.")
+REWARD_SUBTITLE = (_("A channel points reward for text to voice: the viewer types the message when redeeming it. If it is never read, the app gives the points back."))
 
-DEFAULT_TEST = "Hola, esta es una prueba del texto a voz."
+DEFAULT_TEST = _("Hello, this is a test of text to voice.")
 
 
 def _plain(text: str, css: str = "") -> ElidedLabel:
@@ -103,12 +100,12 @@ class QueueRow(QFrame):
         super().__init__()
         self.setObjectName("cardInner")
         text = _plain(item.text, "font-size: 14px;")
-        who = _plain(item.user_name or "Prueba", f"color: {t.ACCENT_SOFT}; font-weight: 600;")
+        who = _plain(item.user_name or _("Test"), f"color: {t.ACCENT_SOFT}; font-weight: 600;")
         who.setFixedWidth(130)
         number = label(f"{position}", color=t.TEXT_3, size=12, mono=True, bold=True)
         number.setFixedWidth(22)
         lay = hbox(number, who, text,
-                   icon_button("trash-2", "Quitar de la cola", lambda: page.svc.remove(item.id), t.TEXT_3, 15),
+                   icon_button("trash-2", _("Remove from the queue"), lambda: page.svc.remove(item.id), t.TEXT_3, 15),
                    spacing=12, margins=(14, 10, 10, 10))
         lay.setStretchFactor(text, 1)
         self.setLayout(lay)
@@ -118,8 +115,7 @@ class TtsSettingsDialog(ModalDialog):
     """«Ajustes» del TTS: modos y límites, voz y salida. Se crea una vez y se reabre."""
 
     def __init__(self, parent: QWidget, cards: list[QWidget]) -> None:
-        super().__init__("Ajustes de Texto a voz", "Qué se lee, límites, voz y salida de audio. "
-                         "Los cambios se guardan al momento.", "settings", parent, width=640)
+        super().__init__(_("Text to voice settings"), _("What is read, limits, voice and audio output. Changes are saved right away."), "settings", parent, width=640)
         inner = QWidget()
         inner.setObjectName("ttsSettingsInner")
         inner.setStyleSheet("QWidget#ttsSettingsInner { background: transparent; }")  # solo el contenedor
@@ -137,11 +133,11 @@ class TtsSettingsDialog(ModalDialog):
         area.setFixedHeight(max(320, min(560, available - 300)))
         self.body.addWidget(area)
         self.footer.addStretch(1)
-        self.footer.addWidget(button("Cerrar", slot=self.accept))
+        self.footer.addWidget(button(_("Close"), slot=self.accept))
 
 
 class TtsTab(QWidget, RewardHost):
-    title = "Texto a voz (TTS)"
+    title = _("Text to voice")
     icon = "audio-lines"
 
     def __init__(self, service: TtsService, bus, bot=None, parent=None) -> None:
@@ -158,8 +154,8 @@ class TtsTab(QWidget, RewardHost):
         # Igual que «Peticiones: ACTIVO/CERRADO» de Song Requests: verde si está activo, rojo si no
         self._enable_btn = button("", object_name="success",
                                   slot=lambda: self.svc.update(enabled=not self.svc.config.enabled))
-        self._settings_btn = button("Ajustes", "settings", slot=self._open_settings,
-                                    tooltip="Modos, límites, voz y salida de audio")
+        self._settings_btn = button(_("Settings"), "settings", slot=self._open_settings,
+                                    tooltip=_("Modes, limits, voice and audio output"))
         self.actions = QWidget()
         self.actions.setLayout(hbox(self._enable_btn, self._settings_btn, spacing=10))
 
@@ -192,8 +188,8 @@ class TtsTab(QWidget, RewardHost):
         self._page_warn.hide()
         self._now.setMinimumHeight(30)
         head = hbox(icon_label("audio-lines", t.ACCENT, 26), self._pill, self._now,
-                    button("Saltar", "skip-forward", slot=lambda: self.svc.skip()),
-                    button("Vaciar cola", "trash-2", slot=lambda: self.svc.clear()), spacing=14)
+                    button(_("Skip"), "skip-forward", slot=lambda: self.svc.skip()),
+                    button(_("Clear queue"), "trash-2", slot=lambda: self.svc.clear()), spacing=14)
         head.setStretchFactor(self._now, 1)
         return frame("cardHi", vbox(head, self._error, spacing=12, margins=(24, 22, 24, 22)))
 
@@ -201,8 +197,8 @@ class TtsTab(QWidget, RewardHost):
         """Tres tarjetas con lo configurado (cómo se activa, voz, salida); el lápiz abre «Ajustes»."""
         tiles = []
         self._tile_values: dict[str, QLabel] = {}
-        for key, icon, title in (("modes", "terminal", "CÓMO SE ACTIVA"), ("voice", "volume-2", "VOZ"),
-                                 ("output", "audio-lines", "SALIDA DE AUDIO")):
+        for key, icon, title in (("modes", "terminal", _("HOW IT TURNS ON")), ("voice", "volume-2", "VOZ"),
+                                 ("output", "audio-lines", _("AUDIO OUTPUT"))):
             value = QLabel()
             value.setTextFormat(Qt.PlainText)
             value.setWordWrap(True)
@@ -211,7 +207,7 @@ class TtsTab(QWidget, RewardHost):
             text = QWidget()
             text.setLayout(vbox(label(title, "sectionTitle"), value, spacing=4, margins=(0, 0, 0, 0)))
             lay = hbox(icon_label(icon, t.ACCENT_SOFT, 18), text,
-                       icon_button("pencil", "Cambiar en Ajustes", self._open_settings, t.TEXT_2, 15),
+                       icon_button("pencil", _("Change in Settings"), self._open_settings, t.TEXT_2, 15),
                        spacing=12, margins=(18, 14, 12, 14))
             lay.setStretchFactor(text, 1)
             tiles.append(frame("card", lay))
@@ -227,17 +223,17 @@ class TtsTab(QWidget, RewardHost):
     def _refresh_summary(self) -> None:
         svc, cfg = self.svc, self.svc.config
         if svc.has_mode(MODE_CHAT):
-            modes = "Todo el chat"
+            modes = _("The whole chat")
         else:
             parts = []
             if svc.has_mode(MODE_COMMAND):
                 parts.append(f"!{cfg.command}")
             if svc.has_mode(MODE_REWARD):
-                parts.append("Canje de puntos")
+                parts.append(_("Points reward"))
             modes = " + ".join(parts)
         self._tile_values["modes"].setText(modes)
         self._tile_values["voice"].setText(f"{voice_label(cfg.voice)} · {cfg.rate:+d}% · vol. {cfg.volume}%")
-        self._tile_values["output"].setText(self._device.currentText() or "Predeterminada")
+        self._tile_values["output"].setText(self._device.currentText() or _("Default"))
 
     def _build_command(self) -> QFrame:
         cfg = self.svc.config
@@ -247,7 +243,7 @@ class TtsTab(QWidget, RewardHost):
         self._command_msg = label("", size=11, wrap=True)
         self._perm = QComboBox()
         for p in Permission:
-            self._perm.addItem("Todos los viewers" if p is Permission.EVERYONE else p.label, int(p))
+            self._perm.addItem(_("All viewers") if p is Permission.EVERYONE else p.label, int(p))
         self._perm.setCurrentIndex(cfg.permission)
         self._perm.currentIndexChanged.connect(lambda _i: self.svc.update(permission=self._perm.currentData()))
         self._cooldown = _spin(0, MAX_COOLDOWN_S, cfg.cooldown_s, " s")
@@ -276,25 +272,23 @@ class TtsTab(QWidget, RewardHost):
 
         self._command_box = QWidget()
         self._command_box.setLayout(vbox(
-            _field("Comando en Twitch y Kick:"), hbox(label("!", size=16, bold=True, mono=True), self._command, spacing=6),
-            self._command_msg, _field("Pueden usarlo:"), self._perm, spacing=10, margins=(0, 0, 0, 0),
+            _field(_("Command on Twitch and Kick:")), hbox(label("!", size=16, bold=True, mono=True), self._command, spacing=6),
+            self._command_msg, _field(_("Who can use it:")), self._perm, spacing=10, margins=(0, 0, 0, 0),
         ))
-        self._chat_warning = label("⚠ Se lee en voz alta todo el chat menos los comandos (!algo). Cualquiera puede "
-                                   "hacer hablar al bot: vigila el chat.", color=t.AMBER, size=12, wrap=True)
+        self._chat_warning = label(_("⚠ The whole chat is read out loud except commands (!something). Anyone can make the bot talk: keep an eye on the chat."), color=t.AMBER, size=12, wrap=True)
         self._cooldown_box = QWidget()
-        self._cooldown_box.setLayout(vbox(_field("Cooldown por usuario:"), self._cooldown, spacing=6,
+        self._cooldown_box.setLayout(vbox(_field(_("Waiting time per person:")), self._cooldown, spacing=6,
                                           margins=(0, 0, 0, 0)))
         return frame("card", vbox(
-            hbox(icon_label("terminal", t.ACCENT_SOFT, 16), label("MODO Y LÍMITES", "sectionTitle"), None, spacing=8),
-            _field("Qué se lee:"), *mode_rows, self._mode_msg, self._mode_warn, self._chat_warning,
+            hbox(icon_label("terminal", t.ACCENT_SOFT, 16), label(_("MODE AND LIMITS"), "sectionTitle"), None, spacing=8),
+            _field(_("What is read:")), *mode_rows, self._mode_msg, self._mode_warn, self._chat_warning,
             self._command_box, self._build_rewards(),
             hbox(self._cooldown_box,
-                 vbox(_field("Longitud máxima:"), self._max_chars, spacing=6),
-                 vbox(_field("Cola máxima:"), self._max_queue, spacing=6), spacing=12),
-            hbox(_field("Leer quién lo escribió («Pepe dice: …»)"), None, self._read_name),
-            hbox(_field("No leer los emotes de Twitch y Kick"), None, self._skip_emotes),
-            label(f"Los moderadores pueden saltar el mensaje con !{SKIP_COMMAND}. No se leen los enlaces, ni los "
-                  "mensajes que bloquean los filtros; si sancionan a alguien, su mensaje sale de la cola.",
+                 vbox(_field(_("Longest message:")), self._max_chars, spacing=6),
+                 vbox(_field(_("Most waiting:")), self._max_queue, spacing=6), spacing=12),
+            hbox(_field(_("Read who wrote it (“Pepe says: …”)")), None, self._read_name),
+            hbox(_field(_("Do not read Twitch and Kick emotes")), None, self._skip_emotes),
+            label(_("Moderators can skip the message with !{0}. Links are not read, nor messages that the filters block; if someone is penalized, their message leaves the queue.").format(SKIP_COMMAND),
                   color=t.TEXT_3, size=11, wrap=True),
             spacing=10, margins=(22, 18, 22, 18),
         ))
@@ -307,7 +301,7 @@ class TtsTab(QWidget, RewardHost):
         box = QWidget()
         if self._bot is None:  # sin bot (pruebas): no hay plataformas que consultar
             box.setLayout(vbox(self._reward_hint, margins=(0, 0, 0, 0)))
-            self._reward_hint.setText("Los premios no están disponibles.")
+            self._reward_hint.setText(_("Rewards are not available."))
             self._rewards_box = box
             return box
         for p in Platform:
@@ -315,15 +309,12 @@ class TtsTab(QWidget, RewardHost):
             picker = RewardPicker(self, p, RewardLink(p, link["id"], link.get("title", "")) if link else None)
             picker.combo.currentIndexChanged.connect(lambda _i, pk=picker: self._save_reward(pk))
             self.pickers[p] = picker
-        reload_rewards = icon_button("repeat", "Volver a cargar los premios",
+        reload_rewards = icon_button("repeat", _("Reload the rewards"),
                                      lambda: spawn(self.load_rewards()), t.TEXT_2, 16, "iconBox")
         hint_row = hbox(self._reward_hint, reload_rewards, spacing=8)
         hint_row.setStretchFactor(self._reward_hint, 1)
-        box.setLayout(vbox(_field("Premio que activa el TTS:"), *self.pickers.values(), hint_row,
-                           label("Crea el premio con + para que pida el mensaje y se devuelvan los puntos si no se "
-                                 "lee (texto vacío, sanción, fallo o demasiados canjes en cola). Los canjes no "
-                                 "cuentan para la cola máxima. Con un premio ya existente solo se lee el texto; "
-                                 "el premio debe pedir texto al viewer.", color=t.TEXT_3, size=11, wrap=True),
+        box.setLayout(vbox(_field(_("Reward that starts the voice:")), *self.pickers.values(), hint_row,
+                           label(_("Create the reward with + so it asks for the message and the points are given back if it is not read (empty text, penalty, failure or too many redemptions waiting). Redemptions do not count toward the queue limit. With an existing reward only the text is read; the reward must ask the viewer for text."), color=t.TEXT_3, size=11, wrap=True),
                            spacing=6, margins=(0, 0, 0, 0)))
         self._rewards_box = box
         return box
@@ -331,7 +322,7 @@ class TtsTab(QWidget, RewardHost):
     # ------------------------------------------------------- modo y premios
     def _change_mode(self, mode: str, on: bool) -> None:
         if mode == MODE_CHAT and on:
-            answer = QMessageBox.warning(self, "Leer todo el chat", CHAT_WARNING,
+            answer = QMessageBox.warning(self, _("Read the whole chat"), CHAT_WARNING,
                                          QMessageBox.Yes | QMessageBox.Cancel, QMessageBox.Cancel)
             if answer != QMessageBox.Yes:
                 self._sync_mode()  # el interruptor vuelve a como estaba
@@ -362,9 +353,9 @@ class TtsTab(QWidget, RewardHost):
         self._cooldown_box.setVisible(not svc.has_mode(MODE_REWARD) or svc.has_mode(MODE_COMMAND))
         warnings = []
         if svc.has_mode(MODE_REWARD) and not reward_links(cfg):
-            warnings.append("⚠ El modo canje está encendido, pero no hay ningún premio elegido.")
+            warnings.append(_("⚠ Reward mode is on, but no reward is chosen."))
         if svc.has_mode(MODE_COMMAND) and not svc.command_enabled:
-            warnings.append(f"⚠ !{cfg.command} está apagado en Comandos → Comandos del sistema: nadie podrá usarlo.")
+            warnings.append(_("⚠ !{0} is turned off in Commands → System commands: nobody will be able to use it.").format(cfg.command))
         self._mode_warn.setText("\n".join(warnings))
         self._mode_warn.setVisible(bool(warnings))
         self._page_warn.setText("\n".join(warnings))
@@ -379,8 +370,8 @@ class TtsTab(QWidget, RewardHost):
 
     def open_reward_dialog(self, platform: Platform) -> RewardDialog:
         dlg = RewardDialog(self._bot, platform, self, subtitle=REWARD_SUBTITLE, input_required=True)
-        dlg.title_edit.setPlaceholderText("Mensaje por TTS")
-        dlg.prompt.setPlaceholderText("Escribe lo que dirá el bot")
+        dlg.title_edit.setPlaceholderText(_("Voice message"))
+        dlg.prompt.setPlaceholderText(_("Type what the bot will say"))
         dlg.setAttribute(Qt.WA_DeleteOnClose)
         dlg.created.connect(self._on_reward_created)
         dlg.open()
@@ -402,11 +393,11 @@ class TtsTab(QWidget, RewardHost):
         return frame("card", vbox(
             hbox(icon_label("volume-2", t.ACCENT_SOFT, 16), label("VOZ", "sectionTitle"), None, spacing=8),
             self._voice, self._voice_msg,
-            hbox(_field("Velocidad"), None, self._rate_lbl), self._rate,
-            hbox(_field("Volumen"), None, self._volume_lbl), self._volume,
-            _field("Probar:"),
-            hbox(self._test, button("Probar", "play", "primary", self._preview), spacing=8),
-            label("Las voces son del servicio de Microsoft Edge: gratis, pero necesitan internet.",
+            hbox(_field(_("Speed")), None, self._rate_lbl), self._rate,
+            hbox(_field(_("Volume")), None, self._volume_lbl), self._volume,
+            _field(_("Test:")),
+            hbox(self._test, button(_("Test"), "play", "primary", self._preview), spacing=8),
+            label(_("The voices come from the Microsoft Edge service: free, but they need internet."),
                   color=t.TEXT_3, size=11, wrap=True),
             spacing=10, margins=(22, 18, 22, 18),
         ))
@@ -424,10 +415,9 @@ class TtsTab(QWidget, RewardHost):
         self._device = QComboBox()
         self._device.currentIndexChanged.connect(self._save_device)
         return frame("card", vbox(
-            hbox(icon_label("audio-lines", t.ACCENT_SOFT, 16), label("SALIDA DE AUDIO", "sectionTitle"), None, spacing=8),
+            hbox(icon_label("audio-lines", t.ACCENT_SOFT, 16), label(_("AUDIO OUTPUT"), "sectionTitle"), None, spacing=8),
             self._device,
-            label("Elige un canal de Wave Link o un cable virtual para separar el TTS en OBS. "
-                  "Se aplica desde el siguiente mensaje.", color=t.TEXT_3, size=11, wrap=True),
+            label(_("Pick a Wave Link channel or a virtual cable to keep the voice apart in OBS. It applies from the next message."), color=t.TEXT_3, size=11, wrap=True),
             spacing=10, margins=(22, 18, 22, 18),
         ))
 
@@ -442,7 +432,7 @@ class TtsTab(QWidget, RewardHost):
             self._command_msg.setText(f"<span style='color:{t.RED}'>{exc}</span>")
             return
         self._command.setText(name)
-        self._command_msg.setText(f"<span style='color:{t.GREEN}'>Guardado: ahora se usa !{name}</span>")
+        self._command_msg.setText(_("<span style='color:{0}'>Saved: now !{1} is used</span>").format(t.GREEN, name))
 
     def _save_voice(self) -> None:
         voice = self._voice.currentData()
@@ -465,7 +455,7 @@ class TtsTab(QWidget, RewardHost):
 
     def _preview(self) -> None:
         if not self.svc.preview(self._test.text()):
-            self._voice_msg.setText("Escribe algo legible para probar la voz.")
+            self._voice_msg.setText(_("Type something readable to test the voice."))
         else:
             self._voice_msg.clear()
 
@@ -473,12 +463,12 @@ class TtsTab(QWidget, RewardHost):
         wanted = self.svc.config.output_device
         self._device.blockSignals(True)
         self._device.clear()
-        self._device.addItem("Predeterminada de Windows", "")
+        self._device.addItem(_("Windows default"), "")
         for dev_id, name in output_devices():
             self._device.addItem(name, dev_id)
         index = self._device.findData(wanted)
         if index < 0:  # desconectado: se conserva la elección por si vuelve
-            self._device.addItem("Dispositivo no conectado (suena por la predeterminada)", wanted)
+            self._device.addItem(_("Device not connected (it plays on the default one)"), wanted)
             index = self._device.count() - 1
         self._device.setCurrentIndex(index)
         self._device.blockSignals(False)
@@ -497,7 +487,7 @@ class TtsTab(QWidget, RewardHost):
             voices = await self.svc.list_voices()
         except Exception as exc:  # sin internet: se queda la voz guardada, se reintenta al volver
             self._voices_loaded = False
-            self._voice_msg.setText("No se pudo cargar la lista de voces. ¿Hay internet?")
+            self._voice_msg.setText(_("Could not load the list of voices. Is there internet?"))
             log.warning("TTS: no se pudo cargar la lista de voces (%s)", type(exc).__name__)
             return
         wanted = self.svc.config.voice
@@ -518,7 +508,7 @@ class TtsTab(QWidget, RewardHost):
         svc = self.svc
         current = svc.current
         on = svc.config.enabled
-        self._enable_btn.setText(f"TTS: {'ACTIVO' if on else 'APAGADO'}")
+        self._enable_btn.setText(_("Voice: {0}").format('ACTIVO' if on else 'APAGADO'))
         self._enable_btn.setObjectName("success" if on else "danger")
         self._enable_btn.setIcon(t.icon("radio", t.GREEN if on else t.RED, 12))
         self._enable_btn.style().unpolish(self._enable_btn)
@@ -526,15 +516,15 @@ class TtsTab(QWidget, RewardHost):
         if current is not None:
             self._pill.set("HABLANDO", t.GREEN)
         elif svc.config.enabled:
-            self._pill.set("EN ESPERA", t.ACCENT_SOFT)
+            self._pill.set(_("WAITING"), t.ACCENT_SOFT)
         else:
             self._pill.set("DESACTIVADO", t.TEXT_3)
         self._sync_mode()
         if svc.has_mode(MODE_CHAT):
-            idle = "Se lee todo el chat (menos los comandos)"
+            idle = _("The whole chat is read (except commands)")
         else:
-            ways = {MODE_COMMAND: f"con !{svc.config.command} mensaje", MODE_REWARD: "canjeando el premio del TTS"}
-            idle = "Los viewers lo usan " + " o ".join(w for m, w in ways.items() if svc.has_mode(m))
+            ways = {MODE_COMMAND: _("with !{0} message").format(svc.config.command), MODE_REWARD: _("redeeming the voice reward")}
+            idle = _("Viewers use it ") + _(" or ").join(w for m, w in ways.items() if svc.has_mode(m))
         text = current.text if current else idle
         self._now._full = text  # noqa: SLF001 (ElidedLabel)
         self._now.setToolTip(text)
@@ -542,12 +532,12 @@ class TtsTab(QWidget, RewardHost):
         self._error.setText(svc.last_error)
         self._error.setVisible(bool(svc.last_error))
         pending = svc.pending
-        self._queue_title.setText(f"EN COLA ({len(pending)})")
+        self._queue_title.setText(_("WAITING ({0})").format(len(pending)))
         clear_layout(self._queue_list)
         for position, item in enumerate(pending, 1):
             self._queue_list.addWidget(QueueRow(self, item, position))
         if not pending:
-            empty = label("No hay mensajes pendientes. Cuando alguien use el TTS, aparecerá aquí.",
+            empty = label(_("No messages waiting. When someone uses text to voice, it will show here."),
                           color=t.TEXT_3, size=13, wrap=True)
             empty.setAlignment(Qt.AlignCenter)
             empty.setMinimumHeight(56)

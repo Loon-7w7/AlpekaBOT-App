@@ -19,6 +19,7 @@ from typing import Protocol
 
 import aiohttp
 
+from ...i18n import _
 from ..base import PlatformError
 from .api import KickUnauthorized
 
@@ -97,18 +98,17 @@ class RelayConnection:
             )
         except aiohttp.WSServerHandshakeError as exc:
             if exc.status == 401:
-                raise KickUnauthorized(401, "Kick rechazó el token (sesión caducada).") from None
+                raise KickUnauthorized(401, _("Kick refused the key (the session ran out).")) from None
             if exc.status == 403:
-                who = f"«{self._channel}»" if self._channel else "tu canal"
+                who = f"«{self._channel}»" if self._channel else _("your channel")
                 raise RelayNotAllowed(
-                    f"El servidor de AlpekaBOT para Kick no tiene autorizado {who}. "
-                    "Pídele al administrador de AlpekaBOT que lo añada."
+                    _("The AlpekaBOT server for Kick has not allowed {0}. Ask the AlpekaBOT administrator to add it.").format(who)
                 ) from None
             log.warning("Intermediario de Kick: HTTP %s al conectar", exc.status)
-            raise PlatformError(f"El servidor de AlpekaBOT para Kick respondió con un error ({exc.status}).") from None
+            raise PlatformError(_("The AlpekaBOT server for Kick answered with an error ({0}).").format(exc.status)) from None
         except (aiohttp.ClientError, asyncio.TimeoutError, OSError) as exc:
             log.warning("Intermediario de Kick: sin conexión (%s)", type(exc).__name__)
-            raise PlatformError("No se pudo contactar con el servidor de AlpekaBOT para Kick.") from None
+            raise PlatformError(_("Could not reach the AlpekaBOT server for Kick.")) from None
 
     async def _run(self, ws: aiohttp.ClientWebSocketResponse) -> None:
         delay = 1.0

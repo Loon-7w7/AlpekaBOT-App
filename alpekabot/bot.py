@@ -15,6 +15,7 @@ from pathlib import Path
 
 import aiohttp
 
+from .i18n import _
 from . import credentials
 from .config import AppConfig
 from .core.event_bus import EventBus
@@ -223,7 +224,7 @@ class AlpekaBot:
         """Conecta todas las plataformas. Devuelve los errores (vacío si todo fue bien)."""
         clients = [c for c in self.platforms.values() if c.is_configured]
         if not clients:
-            return ["Configura Twitch o Kick en Configuración para empezar."]
+            return [_("Set up Twitch or Kick in Settings to start.")]
         errors = []
         for client in clients:
             try:
@@ -241,12 +242,17 @@ class AlpekaBot:
         """Conecta una sola plataforma. Devuelve el error para mostrarlo, o ``None`` si fue bien."""
         client = self.platforms[platform]
         if not client.is_configured:
-            return f"{platform.label}: configura la cuenta en Configuración primero."
+            return _("{0}: set up the account in Settings first.").format(platform.label)
         try:
             await client.connect()
         except PlatformError as exc:
             return f"{platform.label}: {exc}"
         return None
+
+    def set_language(self, code: str) -> None:
+        """Guarda el idioma de la app (``""`` = el de Windows). Se aplica la próxima vez que se abra."""
+        self.config.ui.language = code
+        self._save_config()
 
     def set_profile_platform(self, platform: Platform | None) -> None:
         """Elige de qué cuenta de streamer salen el nombre y la foto de la barra lateral (``None`` = automático)."""

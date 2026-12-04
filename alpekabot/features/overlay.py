@@ -15,10 +15,11 @@ from __future__ import annotations
 import re
 from dataclasses import fields
 
+from ..i18n import _
 from ..config import OverlayConfig
 from .songs import SongStatus
 
-ANIMATIONS = {"slide": "Deslizar", "fade": "Aparecer", "none": "Sin animación"}
+ANIMATIONS = {"slide": _("Slide"), "fade": _("Fade in"), "none": _("No animation")}
 LIMITS = {  # campo: (mínimo, máximo)
     "width": (240, 1200),
     "font_scale": (60, 200),
@@ -37,8 +38,8 @@ _FONT_BAD = re.compile(r"[^\w \-.]")
 
 # Lo que enseña la vista previa del editor cuando no suena nada
 SAMPLE_SONG = {
-    "id": "", "title": "Título de la canción de ejemplo", "channel": "Nombre del canal",
-    "duration": 215, "requester": "Viewer", "platform": "twitch", "backup": False, "cover": "",
+    "id": "", "title": _("Example song title"), "channel": _("Channel name"),
+    "duration": 215, "requester": _("Viewer"), "platform": "twitch", "backup": False, "cover": "",
 }
 SAMPLE_PROGRESS = (83.0, 215.0)
 
