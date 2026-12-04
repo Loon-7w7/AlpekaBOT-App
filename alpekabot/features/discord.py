@@ -29,16 +29,12 @@ WEBHOOK_RE = re.compile(r"^https://(?:(?:canary|ptb)\.)?discord(?:app)?\.com/api
 LIVE_MAX_AGE_S = 600  # un directo que empezó hace más: la app se abrió con él en marcha, no se avisa
 TIMEOUT_S = 10
 COLORS = {Platform.TWITCH: 0x9146FF, Platform.KICK: 0x53FC18}
-# Kick no da una imagen pública del directo: su aviso lleva este banner fijo.
-# ⚠ Enlace de adjuntos de Discord: lleva firma y caduca; si deja de verse, subir la imagen a otro sitio fijo
-KICK_BANNER = ("https://media.discordapp.net/attachments/1578468292220424222/1578468409606406155/banner_de_kick_live.png"
-               "?ex=6b144ec3&is=6b12fd43&hm=a71c751475e435c8e2dcbb25121ecdc5349c92a2f6903f92ed83b938668e26b1"
-               "&format=webp&quality=lossless")
+# Imágenes fijas, alojadas en el repo público (rama main, carpeta docs/discord)
+IMAGES = "https://raw.githubusercontent.com/Loon-7w7/AlpekaBOT-App/main/docs/discord"
+# Kick no da una imagen pública del directo: su aviso lleva este banner fijo
+KICK_BANNER = f"{IMAGES}/kick_banner.webp"
 AUTHOR_NAME = "AlpekaBot"
-# ⚠ Enlace de adjuntos de Discord: lleva firma y caduca; si deja de verse, subir la imagen a otro sitio fijo
-AUTHOR_ICON = ("https://media.discordapp.net/attachments/1118991588971004005/1578454234154926273/AlpekaBOT.png"
-               "?ex=6b14418f&is=6b12f00f&hm=945abea6b33ee1ee3aaaef0bc7bdf22aae2ef12357e73054eb807f09d1837f22"
-               "&format=webp&quality=lossless&width=1024&height=1024")
+AUTHOR_ICON = f"{IMAGES}/author.png"
 
 
 @dataclass(frozen=True)
