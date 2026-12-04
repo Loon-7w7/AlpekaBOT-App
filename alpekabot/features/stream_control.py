@@ -55,8 +55,10 @@ def _names(platforms) -> str:
 
 class StreamControl:
     def __init__(self, platforms: Mapping[Platform, PlatformClient], clock=time.monotonic,
-                 config: CommandsConfig | None = None, save_config: Callable[[], None] = lambda: None) -> None:
+                 config: CommandsConfig | None = None, save_config: Callable[[], None] = lambda: None,
+                 on_clip: Callable[[Platform, str], None] = lambda _p, _url: None) -> None:
         self._platforms = platforms
+        self._on_clip = on_clip
         self._clock = clock
         self._config = config if config is not None else CommandsConfig()  # clip_permission
         self._save_config = save_config
@@ -173,6 +175,7 @@ class StreamControl:
         finally:
             self._clip_busy = False
         self._clip_last = self._clock()  # el cooldown solo corre tras un clip creado
+        self._on_clip(p, url)
         return _("{0} Clip created: {1}").format(at, url)
 
     def _targets(self, msg: ChatMessage, args: list[str]) -> tuple[list[Platform], list[str], str | None]:

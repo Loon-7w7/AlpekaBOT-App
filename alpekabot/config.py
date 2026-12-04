@@ -162,6 +162,18 @@ class CommandsConfig:
         default_factory=lambda: {k: list(v) for k, v in DEFAULT_ALIASES.items()})
 
 
+DISCORD_ALERTS = ("live", "clip")
+
+
+@dataclass
+class DiscordConfig:
+    # "everyone": menciona @everyone, "image": imagen del directo (solo el aviso de directo las usa). Un aviso por clave de DISCORD_ALERTS ("live" sirve a Twitch y Kick), cada uno con su canal de Discord: {"enabled", "title", "text"}.
+    # Título y texto vacíos = los de serie (en el idioma de la app; ver features/discord.py). El autor y el pie
+    # de los embeds los fija la app. La URL del webhook de cada aviso es un secreto: va en el keyring.
+    alerts: dict[str, dict] = field(default_factory=lambda: {
+        k: {"enabled": True, "title": "", "text": "", "everyone": False, "image": True} for k in DISCORD_ALERTS})
+
+
 @dataclass
 class UpdatesConfig:
     # Canal beta: además de la versión estable, ofrece las pre-releases. Nunca baja de versión.
@@ -186,6 +198,7 @@ class AppConfig:
     tts: TtsConfig = field(default_factory=TtsConfig)
     overlay: OverlayConfig = field(default_factory=OverlayConfig)
     commands: CommandsConfig = field(default_factory=CommandsConfig)
+    discord: DiscordConfig = field(default_factory=DiscordConfig)
     updates: UpdatesConfig = field(default_factory=UpdatesConfig)
     ui: UiConfig = field(default_factory=UiConfig)
 
@@ -208,6 +221,7 @@ class AppConfig:
             tts=_from_dict(TtsConfig, _migrate_tts(raw.get("tts", {}))),
             overlay=_from_dict(OverlayConfig, raw.get("overlay", {})),
             commands=_from_dict(CommandsConfig, raw.get("commands", {})),
+            discord=_from_dict(DiscordConfig, raw.get("discord", {})),
             updates=_from_dict(UpdatesConfig, raw.get("updates", {})),
             ui=_from_dict(UiConfig, raw.get("ui", {})),
         )

@@ -17,6 +17,8 @@ class EventBus(QObject):
     account_changed = Signal(object, object, object)
     # StreamInfo (cambia al entrar/salir de directo o al cambiar título/categoría)
     stream_status = Signal(object)
+    # (Platform, str enlace): !clip creó un clip
+    clip_created = Signal(object, str)
     # La lista de comandos / timers cambió (desde la app o desde el chat)
     commands_changed = Signal()
     timers_changed = Signal()

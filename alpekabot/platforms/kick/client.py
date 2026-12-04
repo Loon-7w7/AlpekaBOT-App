@@ -169,6 +169,11 @@ class KickClient(PlatformClient):
         return self.streamer.display_name if self.streamer else ""
 
     @property
+    def channel_url(self) -> str:
+        slug = self._slug or (self.streamer.login if self.streamer else "")
+        return f"https://kick.com/{slug}" if slug else ""
+
+    @property
     def webhook_url(self) -> str:
         domain = normalize_domain(self._config.ngrok_domain)
         return f"https://{domain}{WEBHOOK_PATH}" if domain else ""

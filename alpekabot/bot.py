@@ -21,6 +21,7 @@ from .config import AppConfig
 from .core.event_bus import EventBus
 from .core.models import AccountInfo, AccountRole, ChatMessage, ConnectionState, Permission, Platform, Reward
 from .features.commands import CommandRepository, CommandService
+from .features.discord import DiscordNotifier
 from .features.moderation import ModerationRepository, ModerationService
 from .features.reactions import ReactionRepository, ReactionService
 from .integrations.obs_overlay import OverlayServer
@@ -96,8 +97,10 @@ class AlpekaBot:
             aliases=config.commands.aliases,
         )
         self.moderation.register_commands(self._command_service)
-        self.stream = StreamControl(self.platforms, config=config.commands, save_config=save_config)  # título y categoría (!title, !game, página «Directo»)
+        self.stream = StreamControl(self.platforms, config=config.commands, save_config=save_config,
+                                    on_clip=self.bus.clip_created.emit)  # título y categoría (!title, !game, página «Directo»)
         self.stream.register_commands(self._command_service)
+        self.discord = DiscordNotifier(self.bus, config.discord, self.platforms, save_config=save_config)  # avisos de directo y clips
         self._timer_service = TimerService(self, self.timers)
         self.songs = SongService(
             self.bus,

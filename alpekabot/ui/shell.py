@@ -244,7 +244,8 @@ class Sidebar(QFrame):
                                    ("songs", _("Songs & requests"), "music", t.AMBER),
                                    ("tts", _("Text to voice"), "audio-lines", None)]),
             (_("AUTOMATION"), [("moderation", _("Moderation & filters"), "shield", None),
-                                ("vtube", "VTube Studio", "smile", None)]),
+                                ("vtube", "VTube Studio", "smile", None),
+                                ("discord", "Discord", "send", None)]),
             ("SISTEMA", [("settings", _("Settings"), "settings", None),
                          ("console", _("Console & logs"), "terminal", None)]),
         ]

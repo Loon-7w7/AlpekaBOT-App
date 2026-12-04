@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 
 from twitchAPI.eventsub.websocket import EventSubWebsocket
 from twitchAPI.helper import first
@@ -76,6 +77,18 @@ class TwitchClient(PlatformClient):
     @property
     def channel_name(self) -> str:
         return self.streamer.display_name if self.streamer else ""
+
+    @property
+    def channel_url(self) -> str:
+        return f"https://twitch.tv/{self.streamer.login}" if self.streamer else ""
+
+    @property
+    def stream_image_url(self) -> str:
+        if not (self.streamer and self.stream_info.is_live):
+            return ""
+        # La imagen pública del directo; el número evita que Discord enseñe una guardada de antes
+        return (f"https://static-cdn.jtvnw.net/previews-ttv/live_user_{self.streamer.login.lower()}-1280x720.jpg"
+                f"?t={int(time.time())}")
 
     # -------------------------------------------------------------- conexión
     async def connect(self) -> None:

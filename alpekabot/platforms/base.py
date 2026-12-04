@@ -57,6 +57,16 @@ class PlatformClient(ABC):
         """Nombre del canal donde trabaja el bot."""
         return ""
 
+    @property
+    def channel_url(self) -> str:
+        """Enlace público al canal del streamer ('' si aún no se conoce)."""
+        return ""
+
+    @property
+    def stream_image_url(self) -> str:
+        """Imagen en vivo del directo ('' si no está en directo o la red no la da)."""
+        return ""
+
     def _set_stream(self, info: StreamInfo) -> None:
         if info != self.stream_info:
             if info.is_live != self.stream_info.is_live:

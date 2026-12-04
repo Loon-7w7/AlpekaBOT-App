@@ -48,6 +48,7 @@ from .log_panel import LogPanel, QtLogHandler
 from .moderation_tab import ModerationTab
 from .overlay_dialog import OverlayDialog
 from .settings_dialog import SettingsDialog
+from .discord_tab import DiscordTab
 from .stream_tab import StreamTab
 from .shell import COMPACT_BELOW, HEADER_H, NowPlayingBar, Sidebar
 from .songs_tab import SongsTab
@@ -139,6 +140,7 @@ class MainWindow(QMainWindow):
         self.tts_page = TtsTab(bot.tts, bot.bus, bot)
         self.moderation_page = ModerationTab(bot.moderation, bot.bus)
         self.vtube_page = VTubeTab(bot)
+        self.discord_page = DiscordTab(bot)
         self.console_page = LogPanel(log_handler)
 
         # acciones de la cabecera del chat
@@ -160,6 +162,7 @@ class MainWindow(QMainWindow):
             "tts": (self.tts_page, TtsTab.title, TtsTab.icon, self.tts_page.actions),
             "moderation": (self.moderation_page, ModerationTab.title, ModerationTab.icon, None),
             "vtube": (self.vtube_page, VTubeTab.title, VTubeTab.icon, self.vtube_page.actions),
+            "discord": (self.discord_page, DiscordTab.title, DiscordTab.icon, None),
             "console": (self.console_page, LogPanel.title, LogPanel.icon, self.console_page.actions),
         }
         self._stack = QStackedWidget()
