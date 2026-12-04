@@ -9,7 +9,7 @@ import aiohttp.web
 import pytest
 from conftest import FakeBot, FakeClient, msg
 
-from alpekabot.core.models import AccountRole, Category, ConnectionState, Platform, StreamInfo
+from alpekabot.core.models import AccountRole, Category, ConnectionState, Permission, Platform, StreamInfo
 from alpekabot.features import commands as commands_module
 from alpekabot.features.commands import CommandRepository, CommandService
 from alpekabot.features.stream_control import StreamControl, best_category
@@ -392,3 +392,11 @@ def test_clip_no_lo_crea_un_viewer_sin_rango(env):
     from conftest import FakeClock
     bot, service, tw = _clip_env(env, FakeClock())
     assert handle(service, "!clip") is None and tw.clips == []
+
+
+def test_clip_permiso_configurable(env):
+    from conftest import FakeClock
+    bot, service, tw = _clip_env(env, FakeClock())
+    bot.stream.set_clip_permission(Permission.EVERYONE)
+    assert handle(service, "!clip").startswith("@pepe Clip creado")  # ahora cualquiera
+    assert bot.stream._config.clip_permission == 0

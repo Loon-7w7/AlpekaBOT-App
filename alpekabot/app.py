@@ -108,7 +108,7 @@ def run() -> int:
     os.environ.setdefault(
         "QTWEBENGINE_CHROMIUM_FLAGS",
         "--autoplay-policy=no-user-gesture-required --disable-gpu --renderer-process-limit=1 "
-        "--disable-features=Translate,BackForwardCache,MediaRouter",
+        "--disable-features=Translate,BackForwardCache,MediaRouter --log-level=3",
     )
     import PySide6.QtWebEngineWidgets  # noqa: F401 (QtWebEngine exige importarse antes de crear QApplication)
 

@@ -95,7 +95,7 @@ class AlpekaBot:
             aliases=config.commands.aliases,
         )
         self.moderation.register_commands(self._command_service)
-        self.stream = StreamControl(self.platforms)  # título y categoría (!title, !game, página «Directo»)
+        self.stream = StreamControl(self.platforms, config=config.commands, save_config=save_config)  # título y categoría (!title, !game, página «Directo»)
         self.stream.register_commands(self._command_service)
         self._timer_service = TimerService(self, self.timers)
         self.songs = SongService(

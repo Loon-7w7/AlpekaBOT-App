@@ -154,6 +154,8 @@ class CommandsConfig:
     # Comandos del sistema (!ban, !sr, !skiptts…) desactivados: el bot los ignora en el chat,
     # pero el nombre sigue reservado (no se puede crear uno personalizado con ese nombre).
     disabled_builtins: list[str] = field(default_factory=list)
+    # Permiso mínimo de !clip (1 = suscriptores): los clips salen en el canal del streamer. Se cambia en «Directo»
+    clip_permission: int = 1
     # Alias de los comandos del sistema: comando -> [alias]. Si falta la clave en config.json, se usan los de serie.
     aliases: dict[str, list[str]] = field(
         default_factory=lambda: {k: list(v) for k, v in DEFAULT_ALIASES.items()})

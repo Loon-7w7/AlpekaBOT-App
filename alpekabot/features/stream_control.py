@@ -15,9 +15,10 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING
 
+from ..config import CommandsConfig
 from ..core.models import Category, ChatMessage, Permission, Platform
 from ..platforms.base import PlatformClient, PlatformError
 
@@ -30,7 +31,6 @@ TITLE_COMMAND = "title"
 GAME_COMMAND = "game"
 CLIP_COMMAND = "clip"
 CLIP_COOLDOWN_S = 30  # entre clips (global, para todos)
-CLIP_PERMISSION = Permission.SUBSCRIBER  # los clips salen en el canal del streamer: no los crea cualquiera
 CHANGE_PERMISSION = Permission.MODERATOR
 SEARCH_LIMIT = 10
 REFRESH_TIMEOUT_S = 5  # máximo para volver a consultar si una plataforma está en directo
@@ -53,9 +53,13 @@ def _names(platforms) -> str:
 
 
 class StreamControl:
-    def __init__(self, platforms: Mapping[Platform, PlatformClient], clock=time.monotonic) -> None:
+    def __init__(self, platforms: Mapping[Platform, PlatformClient], clock=time.monotonic,
+                 config: CommandsConfig | None = None, save_config: Callable[[], None] = lambda: None) -> None:
         self._platforms = platforms
         self._clock = clock
+        self._config = config if config is not None else CommandsConfig()  # clip_permission
+        self._save_config = save_config
+        self._commands: "CommandService | None" = None
         self._clip_last: float | None = None  # cooldown global de !clip
         self._clip_busy = False
 
@@ -135,7 +139,22 @@ class StreamControl:
         # Permiso «Todos»: cualquiera puede VER; el permiso para cambiar se mira dentro
         commands.register(TITLE_COMMAND, self._cmd_title)
         commands.register(GAME_COMMAND, self._cmd_game)
-        commands.register(CLIP_COMMAND, self._cmd_clip, CLIP_PERMISSION)
+        self._commands = commands
+        commands.register(CLIP_COMMAND, self._cmd_clip, self.clip_permission)
+
+    @property
+    def clip_permission(self) -> Permission:
+        """Quién puede usar !clip (se elige en la página «Directo»)."""
+        try:
+            return Permission(self._config.clip_permission)
+        except ValueError:  # config.json editado a mano
+            return Permission.SUBSCRIBER
+
+    def set_clip_permission(self, permission: Permission) -> None:
+        self._config.clip_permission = int(permission)
+        self._save_config()
+        if self._commands is not None:
+            self._commands.register(CLIP_COMMAND, self._cmd_clip, permission)
 
     async def _cmd_clip(self, msg: ChatMessage, _args: list[str]) -> str | None:
         """Clip del directo de la plataforma donde se escribe; solo en directo. Cooldown global."""

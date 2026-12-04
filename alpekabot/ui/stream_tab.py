@@ -11,10 +11,10 @@ import asyncio
 import logging
 
 from PySide6.QtCore import QStringListModel, Qt, QTimer
-from PySide6.QtWidgets import QBoxLayout, QCompleter, QFrame, QLabel, QLineEdit, QWidget
+from PySide6.QtWidgets import QBoxLayout, QComboBox, QCompleter, QFrame, QLabel, QLineEdit, QWidget
 
 from ..core.util import spawn
-from ..core.models import ConnectionState, Platform, StreamInfo
+from ..core.models import ConnectionState, Permission, Platform, StreamInfo
 from ..features.stream_control import category_text
 from ..platforms.base import PlatformError
 from ..platforms.twitch.client import MAX_TITLE_LEN
@@ -126,6 +126,12 @@ class StreamTab(QWidget):
         self._result = label("", size=12, wrap=True)
         self._result.setTextFormat(Qt.PlainText)
 
+        self._clip_perm = QComboBox()
+        for p in Permission:
+            self._clip_perm.addItem("Todos los viewers" if p is Permission.EVERYONE else p.label, int(p))
+        self._clip_perm.setCurrentIndex(self._clip_perm.findData(int(bot.stream.clip_permission)))
+        self._clip_perm.currentIndexChanged.connect(self._on_clip_permission)
+
         edit_card = frame("cardHi", vbox(
             hbox(label("CAMBIAR", "sectionTitle"), None, current),
             label("Aplicar en", color=t.TEXT_2, size=12), self._picker,
@@ -135,6 +141,8 @@ class StreamTab(QWidget):
             hbox(self._game_edit, self._apply_game, spacing=10),
             self._search_hint,
             self._result,
+            label("Quién puede usar !clip (crea un clip del directo en tu canal)", color=t.TEXT_2, size=12),
+            self._clip_perm,
             label("En el chat: !title y !game (los mods pueden cambiarlos; «!title twitch …» cambia solo una "
                   "plataforma).", color=t.TEXT_3, size=11, wrap=True),
             spacing=10, margins=(22, 18, 22, 20)))
@@ -152,6 +160,10 @@ class StreamTab(QWidget):
         bot.bus.connection_state.connect(lambda *_: self.refresh())
         self._update_count()
         self.refresh()
+
+    def _on_clip_permission(self, _index: int) -> None:
+        self._bot.stream.set_clip_permission(Permission(self._clip_perm.currentData()))
+        self._bot.bus.commands_changed.emit()  # la página Comandos muestra el permiso nuevo
 
     def set_compact(self, compact: bool) -> None:
         """Ventana estrecha: la tarjeta de estado pasa debajo de la de edición (una sola columna)."""
