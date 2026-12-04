@@ -101,7 +101,22 @@ def _install_sigint_handler() -> QTimer:
     return wakeup
 
 
+_QT_NOISE = ("GPUInfo not initialized",)  # avisos de QtWebEngine sin GPU: no son un fallo
+
+
+def _quiet_qt_noise() -> None:
+    """Descarta los avisos de Qt conocidos e inofensivos; el resto sale por stderr como siempre."""
+    from PySide6.QtCore import qInstallMessageHandler
+
+    def handler(_mode, _context, message: str) -> None:
+        if sys.stderr is not None and not any(noise in message for noise in _QT_NOISE):
+            print(message, file=sys.stderr, flush=True)
+
+    qInstallMessageHandler(handler)
+
+
 def run() -> int:
+    _quiet_qt_noise()
     # El reproductor de canciones debe poder sonar sin que hagas clic en la página
     # Menos memoria de Chromium (el vídeo está oculto y solo importa el audio): sin GPU, un solo proceso de
     # render y sin funciones que no usamos. Medido: unos 100 MB menos sonando, a cambio de ~3 puntos de CPU.

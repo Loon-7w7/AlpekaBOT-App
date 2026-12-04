@@ -353,7 +353,7 @@ def test_pagina_directo_sin_conexion_desactiva(env):
 
 
 # -------------------------------------------------------------------- !clip
-SUB = ("subscriber",)  # !clip pide al menos suscriptor
+SUB = ("subscriber",)
 def _clip_env(env, clock):
     bot, service = env
     bot.stream._clock = clock
@@ -391,12 +391,12 @@ def test_clip_fuera_de_directo_y_en_kick(env):
 def test_clip_no_lo_crea_un_viewer_sin_rango(env):
     from conftest import FakeClock
     bot, service, tw = _clip_env(env, FakeClock())
+    bot.stream.set_clip_permission(Permission.SUBSCRIBER)
     assert handle(service, "!clip") is None and tw.clips == []
 
 
-def test_clip_permiso_configurable(env):
+def test_clip_por_defecto_lo_usa_cualquiera(env):
     from conftest import FakeClock
     bot, service, tw = _clip_env(env, FakeClock())
-    bot.stream.set_clip_permission(Permission.EVERYONE)
-    assert handle(service, "!clip").startswith("@pepe Clip creado")  # ahora cualquiera
+    assert handle(service, "!clip").startswith("@pepe Clip creado")  # sin rango
     assert bot.stream._config.clip_permission == 0

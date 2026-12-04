@@ -148,7 +148,7 @@ class StreamControl:
         try:
             return Permission(self._config.clip_permission)
         except ValueError:  # config.json editado a mano
-            return Permission.SUBSCRIBER
+            return Permission.EVERYONE
 
     def set_clip_permission(self, permission: Permission) -> None:
         self._config.clip_permission = int(permission)
