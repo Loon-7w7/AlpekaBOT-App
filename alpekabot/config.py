@@ -112,6 +112,8 @@ class AssistantConfig:
     # frases que disparan cada orden {"category": [...], "clip": [...], "music": [...]}; falta = las de por defecto
     phrases: dict = field(default_factory=dict)
     disabled: list = field(default_factory=list)  # órdenes apagadas (claves)
+    model: str = "base"           # tamaño de Whisper: tiny / base / small (más grande = entiende mejor, tarda más)
+    mic_threshold: int = 10       # volumen (1-100) desde el que cuenta como voz
 
 
 @dataclass

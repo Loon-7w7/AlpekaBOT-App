@@ -100,10 +100,8 @@ DEFAULT_PHRASES = {k: list(v.phrases) for k, v in KINDS.items()}
 NEEDS_NAME = tuple(k for k, v in KINDS.items() if v.needs_name)
 WAKE_WINDOW = 3          # la palabra de activación debe estar entre las primeras palabras («oye alpeka…»)
 SIMILAR = 0.65           # Whisper no escribe siempre igual («pon música» → «por música», «alpeka» → «alpaca»)
+JOINED_SIMILAR = 0.8    # más estricto: aquí se comparan frases enteras sin espacios
 MAX_NAME_CHARS = 100
-# Pista para Whisper: con estos nombres a la vista escribe «Minecraft» y no «mi en craft»
-GAME_HINTS = ["Just Chatting", "Minecraft", "Fortnite", "Valorant", "League of Legends", "Grand Theft Auto V",
-              "Counter-Strike 2", "Roblox", "Apex Legends", "Zelda", "Pokémon", "Elden Ring", "Among Us"]
 _NUMBER_WORDS = {  # Whisper suele escribir cifras; esto cubre cuando escribe palabras
     "cero": 0, "diez": 10, "veinte": 20, "treinta": 30, "cuarenta": 40, "cincuenta": 50, "sesenta": 60,
     "setenta": 70, "ochenta": 80, "noventa": 90, "cien": 100, "ciento": 100,
@@ -129,10 +127,22 @@ def _words(text: str) -> list[str]:
 
 def _eat(folded: list[str], phrase: list[str]) -> int:
     """Cuántas palabras de ``folded`` forman ``phrase`` al principio (0 si no coincide)."""
-    if not phrase or len(folded) < len(phrase):
+    if not phrase:
         return 0
-    same = all(a == b or SequenceMatcher(None, a, b).ratio() >= SIMILAR for a, b in zip(folded, phrase))
-    return len(phrase) if same else 0
+    if len(folded) >= len(phrase) and all(
+            a == b or SequenceMatcher(None, a, b).ratio() >= SIMILAR for a, b in zip(folded, phrase)):
+        return len(phrase)
+    # Whisper parte o junta palabras («al peca» por «alpeka», «sakan clip» por «saca un clip»): se comparan las letras juntas
+    target, best = "".join(phrase), (0.0, 0)
+    for k in range(max(1, len(phrase) - 2), min(len(folded), len(phrase) + 2) + 1):
+        joined = "".join(folded[:k])
+        if abs(len(joined) - len(target)) > len(target) / 4:  # «volumen30» no es «sube el volumen»
+            continue
+        ratio = SequenceMatcher(None, joined, target).ratio()
+        needed = 0.88 if k == 1 < len(phrase) else JOINED_SIMILAR  # fundir todo en una palabra exige más parecido
+        if ratio >= needed and ratio > best[0]:
+            best = (ratio, k)
+    return best[1]
 
 
 def phrases_for(config: AssistantConfig) -> dict[str, list[str]]:
@@ -187,10 +197,12 @@ class AssistantService:
         self._requester = requester  # (nombre del streamer, plataforma) para las canciones pedidas por voz
 
     def update(self, **changes) -> None:
-        """Cambia y guarda ajustes (``enabled``, ``wake_word``, ``hotkey``, ``mic_device``)."""
+        """Cambia y guarda ajustes (``enabled``, ``wake_word``, ``hotkey``, ``mic_device``, ``model``, ``mic_threshold``)."""
         for key, value in changes.items():
-            if key not in ("enabled", "wake_word", "hotkey", "mic_device"):
+            if key not in ("enabled", "wake_word", "hotkey", "mic_device", "model", "mic_threshold"):
                 raise ValueError(_("Unknown setting: {0}").format(key))
+            if key == "mic_threshold":
+                value = max(1, min(100, int(value)))
             setattr(self.config, key, value)
         self._save_config()
         self.bus.assistant_changed.emit()

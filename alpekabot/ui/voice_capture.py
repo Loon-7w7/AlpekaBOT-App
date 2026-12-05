@@ -11,7 +11,7 @@ from PySide6.QtMultimedia import QAudioFormat, QAudioSource, QMediaDevices
 
 from .. import i18n
 from ..core.util import spawn
-from ..features.assistant import GAME_HINTS, AssistantService
+from ..features.assistant import AssistantService
 from ..i18n import _
 from ..integrations import speech
 from .hotkey import GlobalHotkey
@@ -20,7 +20,6 @@ from .voice_detector import SAMPLE_RATE, level_of
 
 log = logging.getLogger(__name__)
 
-VAD_LEVEL = 10       # volumen (0-100, el mismo de voice_detector) desde el que hay voz
 END_SILENCE_S = 0.8  # silencio que cierra la frase
 PREROLL_S = 0.4      # se guarda lo anterior al primer sonido para no cortar la primera sílaba
 MIN_UTTERANCE_S = 0.5
@@ -32,12 +31,14 @@ class UtteranceRecorder(QObject):
     """Abre el micrófono y emite cada frase como PCM de 16 bits a 16 kHz mono."""
 
     utterance = Signal(bytes, bool)  # (audio, se pulsó el atajo: no hace falta palabra de activación)
+    level = Signal(int)              # volumen de cada bloque, para el medidor de la página
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self._source: QAudioSource | None = None
         self._io = None
         self._device = ""
+        self.threshold = 10  # volumen (0-100, el mismo de voice_detector) desde el que hay voz
         self._preroll: deque[bytes] = deque()
         self._preroll_bytes = 0
         self._reset()
@@ -91,7 +92,9 @@ class UtteranceRecorder(QObject):
         if not chunk:
             return
         seconds = len(chunk) / 2 / SAMPLE_RATE
-        loud = level_of(chunk) >= VAD_LEVEL
+        level = level_of(chunk)
+        self.level.emit(level)
+        loud = level >= self.threshold
         if self._buf is None:
             self._preroll.append(chunk)
             self._preroll_bytes += len(chunk)
@@ -124,12 +127,14 @@ class VoiceAssistant(QObject):
         self.service, self.bus = service, bus
         self._is_muted = is_muted  # p. ej. mientras suena el TTS: el audio propio no debe dar órdenes
         self.status = "off"
-        self._ready = False
-        self._preparing = False
+        self._ready_model = ""   # el modelo ya cargado
+        self._preparing = ""     # el que se está descargando o cargando
+        self._meter = False       # la página muestra el medidor: el micrófono debe estar abierto
         self._busy = False
         self._transcriber = speech.Transcriber()
         self._recorder = UtteranceRecorder(self)
         self._recorder.utterance.connect(self._on_utterance)
+        self.level = self._recorder.level
         self._hotkey = GlobalHotkey(self)
         self._hotkey.pressed.connect(self._on_hotkey)
         bus.assistant_changed.connect(self.sync)
@@ -139,36 +144,52 @@ class VoiceAssistant(QObject):
             self.status = status
             self.status_changed.emit(status)
 
+    def _model(self) -> str:
+        name = self.service.config.model
+        return name if name in speech.MODELS else speech.DEFAULT_MODEL
+
+    def _is_ready(self) -> bool:
+        cfg = self.service.config
+        return bool(cfg.enabled and cfg.mic_device and self._ready_model == self._model())
+
+    def set_meter(self, on: bool) -> None:
+        self._meter = on
+        self.sync()
+
     def sync(self) -> None:
         cfg = self.service.config
-        if not (cfg.enabled and cfg.mic_device):
-            self._recorder.set_device("")
-            self._hotkey.set("")
-            self._set_status("off")
-            return
-        if not speech.is_installed():
+        self._recorder.threshold = cfg.mic_threshold
+        active = bool(cfg.enabled and cfg.mic_device)
+        if active and not speech.is_installed():
             self._fail(_("The voice recognition is not installed."))
-            return
-        if not self._ready:
-            if not self._preparing:
-                self._preparing = True
-                spawn(self._prepare())
-            return
-        self._recorder.set_device(cfg.mic_device)
-        if not self._hotkey.set(cfg.hotkey):
-            self.bus.assistant_event.emit(_("The shortcut {0} could not be used. Try another one.").format(cfg.hotkey), "error")
-        self._set_status("listening")
+            active = False
+        if active and self._ready_model != self._model() and self._preparing != self._model():
+            self._preparing = self._model()
+            spawn(self._prepare(self._preparing))
+        ready = self._is_ready() and active
+        self._recorder.set_device(cfg.mic_device if (ready or self._meter) and cfg.mic_device else "")
+        if ready:
+            if not self._hotkey.set(cfg.hotkey):
+                self.bus.assistant_event.emit(_("The shortcut {0} could not be used. Try another one.").format(cfg.hotkey), "error")
+            self._set_status("listening")
+        elif not active:
+            self._hotkey.set("")
+            if not cfg.enabled or self.status != "error":
+                self._set_status("off")
 
-    async def _prepare(self) -> None:
-        self._set_status("loading" if speech.is_downloaded() else "downloading")
+    async def _prepare(self, name: str) -> None:
+        self._set_status("loading" if speech.is_downloaded(name) else "downloading")
         try:
-            await self._transcriber.prepare()
+            await self._transcriber.prepare(name)
         except speech.SpeechError as exc:
-            self._preparing = False
-            self._fail(str(exc))
+            self._preparing = ""
+            if self.service.config.enabled:
+                self._fail(str(exc))
+            else:
+                self._set_status("off")
             return
-        self._preparing = False
-        self._ready = True
+        self._preparing = ""
+        self._ready_model = name
         self.sync()
 
     def _fail(self, text: str) -> None:
@@ -180,15 +201,15 @@ class VoiceAssistant(QObject):
         self.bus.assistant_event.emit(_("Listening… say the order."), "info")
 
     def _on_utterance(self, pcm: bytes, forced: bool) -> None:
-        if not self._busy and not self._is_muted():  # si aún se está procesando la anterior, esta se descarta
+        if self._is_ready() and not self._busy and not self._is_muted():  # si aún se está procesando la anterior, esta se descarta
             self._busy = True
             spawn(self._process(pcm, forced))
 
     async def _process(self, pcm: bytes, forced: bool) -> None:
         try:
-            # Solo nombres de juegos: si el prompt llevara la palabra de activación o las frases de las órdenes,
-            # Whisper las repetiría con ruido y el asistente se daría órdenes a sí mismo
-            text = await self._transcriber.transcribe(pcm, i18n.current(), ", ".join(GAME_HINTS))
+            # Sin «initial_prompt»: con la palabra de activación o las frases Whisper las repetiría con ruido y el
+            # asistente se daría órdenes a sí mismo; con nombres de juegos, escribe los verbos peor (medido)
+            text = await self._transcriber.transcribe(self._model(), pcm, i18n.current())
             log.debug("Asistente: oí «%s»", text)  # solo a DEBUG: es todo lo que se dice cerca del micrófono
             if text:
                 await self.service.handle(text, forced)

@@ -11,7 +11,8 @@ from . import theme as t
 from .commands_tab import scroll_page
 from .hotkey import parse_hotkey
 from .voice_detector import input_devices
-from .widgets import Pill, Toggle, button, frame, hbox, icon_label, label, vbox
+from ..integrations import speech
+from .widgets import LevelMeter, Pill, Toggle, button, frame, hbox, icon_label, label, vbox
 
 DEFAULT_WAKE = "alpeka"
 
@@ -117,6 +118,15 @@ class AssistantTab(QWidget):
         self._msg = label("", color=t.RED, size=11, wrap=True)
         self._mic = QComboBox()
         self._mic.currentIndexChanged.connect(self._save_mic)
+        self._model = QComboBox()
+        names = {"tiny": _("Fast"), "base": _("Balanced"), "small": _("Precise")}
+        for name, mb in speech.MODELS.items():
+            self._model.addItem(f"{names[name]} · {mb} MB", name)
+        self._model.setCurrentIndex(max(0, self._model.findData(cfg.model)))
+        self._model.currentIndexChanged.connect(self._save_model)
+        self._meter = LevelMeter(cfg.mic_threshold)
+        self._meter.released.connect(lambda v: self.svc.update(mic_threshold=v))
+        voice.level.connect(self._meter.set_level)
         self._wake = QLineEdit(cfg.wake_word)
         self._wake.setMaxLength(30)
         self._wake.editingFinished.connect(self._save_wake)
@@ -130,6 +140,12 @@ class AssistantTab(QWidget):
             label(_("Give orders with your voice. The recognition runs on this computer: it needs no internet after the first download, and the microphone is only used while this is on."),
                   color=t.TEXT_3, size=11, wrap=True),
             label(_("Microphone"), color=t.TEXT_2, size=12), self._mic,
+            label(_("Sensitivity"), color=t.TEXT_2, size=12), self._meter,
+            label(_("Talk and drag the white marker just below your voice: it only listens when the bar is green."),
+                  color=t.TEXT_3, size=11, wrap=True),
+            label(_("Recognition quality"), color=t.TEXT_2, size=12), self._model,
+            label(_("A bigger one understands better but is slower and downloads more the first time. If it fails to understand you, try “Balanced” or “Precise”."),
+                  color=t.TEXT_3, size=11, wrap=True),
             self._msg,
             spacing=10, margins=(22, 18, 22, 18)))
         activation = frame("card", vbox(
@@ -197,6 +213,11 @@ class AssistantTab(QWidget):
         else:
             self.svc.update(mic_device=mic)
 
+    def _save_model(self) -> None:
+        name = self._model.currentData()
+        if name and name != self.svc.config.model:
+            self.svc.update(model=name)
+
     def _save_wake(self) -> None:
         word = self._wake.text().strip() or DEFAULT_WAKE
         self._wake.setText(word)
@@ -228,4 +249,9 @@ class AssistantTab(QWidget):
     def showEvent(self, event) -> None:  # noqa: N802
         self._stack.setCurrentIndex(0)
         self._fill_mics()
+        self._voice.set_meter(True)  # el medidor necesita el micrófono abierto
         super().showEvent(event)
+
+    def hideEvent(self, event) -> None:  # noqa: N802
+        self._voice.set_meter(False)
+        super().hideEvent(event)

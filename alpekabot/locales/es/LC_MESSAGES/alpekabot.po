@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AlpekaBOT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-04 23:50-0600\n"
+"POT-Creation-Date: 2026-12-05 00:02-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -44,7 +44,7 @@ msgstr "Configura Twitch o Kick en Configuración para empezar."
 msgid "{0}: set up the account in Settings first."
 msgstr "{0}: configura la cuenta en Configuración primero."
 
-#: alpekabot/config.py:124 alpekabot/ui/chat_view.py:327 alpekabot/ui/overlay_dialog.py:179
+#: alpekabot/config.py:126 alpekabot/ui/chat_view.py:327 alpekabot/ui/overlay_dialog.py:179
 msgid "Now playing"
 msgstr "Sonando ahora"
 
@@ -268,106 +268,106 @@ msgstr "Detiene el mensaje del texto a voz que se está leyendo."
 msgid "“Alpeka, silence the voice”"
 msgstr "«Alpeka, calla la voz»"
 
-#: alpekabot/features/assistant.py:193 alpekabot/features/tts.py:302
+#: alpekabot/features/assistant.py:199 alpekabot/features/tts.py:302
 #, python-brace-format
 msgid "Unknown setting: {0}"
 msgstr "Ajuste desconocido: {0}"
 
-#: alpekabot/features/assistant.py:201 alpekabot/features/assistant.py:214
+#: alpekabot/features/assistant.py:209 alpekabot/features/assistant.py:222
 msgid "Unknown order."
 msgstr "Orden desconocida."
 
-#: alpekabot/features/assistant.py:236
+#: alpekabot/features/assistant.py:244
 #, python-brace-format
 msgid "I heard “{0}” but I did not understand the order."
 msgstr "Oí «{0}» pero no entendí la orden."
 
-#: alpekabot/features/assistant.py:238
+#: alpekabot/features/assistant.py:246
 msgid "I did not catch the name. Try again."
 msgstr "No entendí el nombre. Inténtalo otra vez."
 
-#: alpekabot/features/assistant.py:245
+#: alpekabot/features/assistant.py:253
 msgid "Unexpected error (see the console)."
 msgstr "Error inesperado (mira la consola)."
 
-#: alpekabot/features/assistant.py:258
+#: alpekabot/features/assistant.py:266
 #, python-brace-format
 msgid "Added to the queue: {0}"
 msgstr "Añadida a la cola: {0}"
 
-#: alpekabot/features/assistant.py:261
+#: alpekabot/features/assistant.py:269
 #, python-brace-format
 msgid "Skipped: {0}"
 msgstr "Saltada: {0}"
 
-#: alpekabot/features/assistant.py:261 alpekabot/features/assistant.py:267 alpekabot/features/assistant.py:275
-#: alpekabot/features/assistant.py:289
+#: alpekabot/features/assistant.py:269 alpekabot/features/assistant.py:275 alpekabot/features/assistant.py:283
+#: alpekabot/features/assistant.py:297
 msgid "No song is playing."
 msgstr "No suena ninguna canción."
 
-#: alpekabot/features/assistant.py:264
+#: alpekabot/features/assistant.py:272
 #, python-brace-format
 msgid "Back to: {0}"
 msgstr "Vuelvo a: {0}"
 
-#: alpekabot/features/assistant.py:264
+#: alpekabot/features/assistant.py:272
 msgid "There is no previous song."
 msgstr "No hay canción anterior."
 
-#: alpekabot/features/assistant.py:269
+#: alpekabot/features/assistant.py:277
 msgid "Music paused."
 msgstr "Música en pausa."
 
-#: alpekabot/features/assistant.py:272
+#: alpekabot/features/assistant.py:280
 msgid "Music playing."
 msgstr "La música suena."
 
-#: alpekabot/features/assistant.py:275
+#: alpekabot/features/assistant.py:283
 #, python-brace-format
 msgid "Playing: {0}"
 msgstr "Suena: {0}"
 
-#: alpekabot/features/assistant.py:278 alpekabot/features/assistant.py:283
+#: alpekabot/features/assistant.py:286 alpekabot/features/assistant.py:291
 #, python-brace-format
 msgid "Volume: {0}%"
 msgstr "Volumen: {0}%"
 
-#: alpekabot/features/assistant.py:282
+#: alpekabot/features/assistant.py:290
 msgid "I did not catch the number. Try again."
 msgstr "No entendí el número. Inténtalo otra vez."
 
-#: alpekabot/features/assistant.py:285
+#: alpekabot/features/assistant.py:293
 #, python-brace-format
 msgid "Queue cleared ({0} songs)."
 msgstr "Cola vaciada ({0} canciones)."
 
-#: alpekabot/features/assistant.py:291
+#: alpekabot/features/assistant.py:299
 #, python-brace-format
 msgid "{0} is already a favorite."
 msgstr "{0} ya es favorita."
 
-#: alpekabot/features/assistant.py:293
+#: alpekabot/features/assistant.py:301
 #, python-brace-format
 msgid "Added to favorites: {0}"
 msgstr "Añadida a favoritos: {0}"
 
-#: alpekabot/features/assistant.py:296
+#: alpekabot/features/assistant.py:304
 msgid "Voice silenced."
 msgstr "Voz callada."
 
-#: alpekabot/features/assistant.py:301
+#: alpekabot/features/assistant.py:309
 msgid "No platform is connected."
 msgstr "No hay ninguna plataforma conectada."
 
-#: alpekabot/features/assistant.py:310
+#: alpekabot/features/assistant.py:318
 msgid "Title changed."
 msgstr "Título cambiado."
 
-#: alpekabot/features/assistant.py:323
+#: alpekabot/features/assistant.py:331
 msgid "Wait a few seconds before making another clip."
 msgstr "Espera unos segundos antes de hacer otro clip."
 
-#: alpekabot/features/assistant.py:327
+#: alpekabot/features/assistant.py:335
 msgid "Clip created. "
 msgstr "Clip creado. "
 
@@ -1219,15 +1219,15 @@ msgstr "La clave de YouTube no es válida o el servicio no está activado."
 msgid "Port {0} is used by another program. Choose another."
 msgstr "El puerto {0} está ocupado por otro programa. Elige otro."
 
-#: alpekabot/integrations/speech.py:96
+#: alpekabot/integrations/speech.py:98
 msgid "The speech recognition took too long."
 msgstr "El reconocimiento de voz tardó demasiado."
 
-#: alpekabot/integrations/speech.py:99
+#: alpekabot/integrations/speech.py:101
 msgid "The speech recognition stopped working. Try turning the assistant off and on."
 msgstr "El reconocimiento de voz dejó de funcionar. Apaga y vuelve a encender el asistente."
 
-#: alpekabot/integrations/speech.py:102
+#: alpekabot/integrations/speech.py:104
 #, python-brace-format
 msgid "The speech recognition failed ({0})."
 msgstr "El reconocimiento de voz falló ({0})."
@@ -1704,91 +1704,103 @@ msgstr "canjes de puntos"
 msgid "gifted subs"
 msgstr "subs regaladas"
 
-#: alpekabot/ui/assistant_tab.py:21 alpekabot/ui/assistant_tab.py:47 alpekabot/ui/discord_tab.py:204
+#: alpekabot/ui/assistant_tab.py:22 alpekabot/ui/assistant_tab.py:48 alpekabot/ui/discord_tab.py:204
 msgid "OFF"
 msgstr "APAGADO"
 
-#: alpekabot/ui/assistant_tab.py:22
+#: alpekabot/ui/assistant_tab.py:23
 msgid "DOWNLOADING THE VOICE MODEL…"
 msgstr "DESCARGANDO EL MODELO DE VOZ…"
 
-#: alpekabot/ui/assistant_tab.py:23
+#: alpekabot/ui/assistant_tab.py:24
 msgid "LOADING…"
 msgstr "CARGANDO…"
 
-#: alpekabot/ui/assistant_tab.py:24
+#: alpekabot/ui/assistant_tab.py:25
 msgid "LISTENING"
 msgstr "ESCUCHANDO"
 
-#: alpekabot/ui/assistant_tab.py:25
+#: alpekabot/ui/assistant_tab.py:26
 msgid "ERROR"
 msgstr "ERROR"
 
-#: alpekabot/ui/assistant_tab.py:40 alpekabot/ui/discord_tab.py:198
+#: alpekabot/ui/assistant_tab.py:41 alpekabot/ui/discord_tab.py:198
 msgid "Configure"
 msgstr "Configurar"
 
-#: alpekabot/ui/assistant_tab.py:47 alpekabot/ui/discord_tab.py:208
+#: alpekabot/ui/assistant_tab.py:48 alpekabot/ui/discord_tab.py:208
 msgid "ON"
 msgstr "ACTIVO"
 
-#: alpekabot/ui/assistant_tab.py:61
+#: alpekabot/ui/assistant_tab.py:62
 msgid "Type what you would say"
 msgstr "Escribe lo que dirías"
 
-#: alpekabot/ui/assistant_tab.py:64 alpekabot/ui/discord_tab.py:125 alpekabot/ui/tts_tab.py:160
+#: alpekabot/ui/assistant_tab.py:65 alpekabot/ui/discord_tab.py:125 alpekabot/ui/tts_tab.py:160
 #: alpekabot/ui/tts_tab.py:230
 msgid "Back"
 msgstr "Volver"
 
-#: alpekabot/ui/assistant_tab.py:67
+#: alpekabot/ui/assistant_tab.py:68
 msgid "Phrases"
 msgstr "Frases"
 
-#: alpekabot/ui/assistant_tab.py:68
+#: alpekabot/ui/assistant_tab.py:69
 #, python-brace-format
 msgid "Separate them with “;”. {0}"
 msgstr "Sepáralas con «;». {0}"
 
-#: alpekabot/ui/assistant_tab.py:69
+#: alpekabot/ui/assistant_tab.py:70
 msgid "What you say after the phrase is the name."
 msgstr "Lo que digas después de la frase es el nombre."
 
-#: alpekabot/ui/assistant_tab.py:70
+#: alpekabot/ui/assistant_tab.py:71
 msgid "Nothing else is needed after the phrase."
 msgstr "No hace falta decir nada más después de la frase."
 
-#: alpekabot/ui/assistant_tab.py:71
+#: alpekabot/ui/assistant_tab.py:72
 #, python-brace-format
 msgid "Example: {0}"
 msgstr "Ejemplo: {0}"
 
-#: alpekabot/ui/assistant_tab.py:72 alpekabot/ui/frameless.py:260
+#: alpekabot/ui/assistant_tab.py:73 alpekabot/ui/frameless.py:260
 msgid "Restore"
 msgstr "Restaurar"
 
-#: alpekabot/ui/assistant_tab.py:74
+#: alpekabot/ui/assistant_tab.py:75
 msgid "TRY IT"
 msgstr "PRUÉBALA"
 
-#: alpekabot/ui/assistant_tab.py:97
+#: alpekabot/ui/assistant_tab.py:98
 msgid "It would not understand this."
 msgstr "Esto no lo entendería."
 
-#: alpekabot/ui/assistant_tab.py:100
+#: alpekabot/ui/assistant_tab.py:101
 #, python-brace-format
 msgid "It would run: {0}"
 msgstr "Ejecutaría: {0}"
 
-#: alpekabot/ui/assistant_tab.py:104 alpekabot/ui/shell.py:249
+#: alpekabot/ui/assistant_tab.py:105 alpekabot/ui/shell.py:249
 msgid "Voice assistant"
 msgstr "Asistente de voz"
 
-#: alpekabot/ui/assistant_tab.py:128
+#: alpekabot/ui/assistant_tab.py:122
+msgid "Fast"
+msgstr "Rápido"
+
+#: alpekabot/ui/assistant_tab.py:122
+msgid "Balanced"
+msgstr "Equilibrado"
+
+#: alpekabot/ui/assistant_tab.py:122
+msgid "Precise"
+msgstr "Preciso"
+
+#: alpekabot/ui/assistant_tab.py:138
 msgid "VOICE ASSISTANT"
 msgstr "ASISTENTE DE VOZ"
 
-#: alpekabot/ui/assistant_tab.py:130
+#: alpekabot/ui/assistant_tab.py:140
 msgid ""
 "Give orders with your voice. The recognition runs on this computer: it needs no internet after the first "
 "download, and the microphone is only used while this is on."
@@ -1796,19 +1808,39 @@ msgstr ""
 "Da órdenes con tu voz. El reconocimiento se hace en este equipo: no necesita internet después de la primera"
 " descarga, y el micrófono solo se usa mientras esto esté activo."
 
-#: alpekabot/ui/assistant_tab.py:132 alpekabot/ui/tts_tab.py:166
+#: alpekabot/ui/assistant_tab.py:142 alpekabot/ui/tts_tab.py:166
 msgid "Microphone"
 msgstr "Micrófono"
 
-#: alpekabot/ui/assistant_tab.py:136
+#: alpekabot/ui/assistant_tab.py:143 alpekabot/ui/tts_tab.py:167
+msgid "Sensitivity"
+msgstr "Sensibilidad"
+
+#: alpekabot/ui/assistant_tab.py:144
+msgid "Talk and drag the white marker just below your voice: it only listens when the bar is green."
+msgstr "Habla y arrastra la marca blanca justo por debajo de tu voz: solo escucha cuando la barra se pone verde."
+
+#: alpekabot/ui/assistant_tab.py:146
+msgid "Recognition quality"
+msgstr "Calidad del reconocimiento"
+
+#: alpekabot/ui/assistant_tab.py:147
+msgid ""
+"A bigger one understands better but is slower and downloads more the first time. If it fails to understand "
+"you, try “Balanced” or “Precise”."
+msgstr ""
+"Uno más grande entiende mejor, pero es más lento y descarga más la primera vez. Si no te entiende, prueba "
+"«Equilibrado» o «Preciso»."
+
+#: alpekabot/ui/assistant_tab.py:152
 msgid "HOW TO CALL IT"
 msgstr "CÓMO LLAMARLO"
 
-#: alpekabot/ui/assistant_tab.py:137
+#: alpekabot/ui/assistant_tab.py:153
 msgid "Activation word"
 msgstr "Palabra de activación"
 
-#: alpekabot/ui/assistant_tab.py:138
+#: alpekabot/ui/assistant_tab.py:154
 msgid ""
 "Say it before each order. Words that sound alike also work. With speakers, the assistant can hear itself: "
 "use headphones."
@@ -1816,35 +1848,35 @@ msgstr ""
 "Dila antes de cada orden. Las palabras que suenan parecido también sirven. Con altavoces, el asistente "
 "puede oírse a sí mismo: usa audífonos."
 
-#: alpekabot/ui/assistant_tab.py:140
+#: alpekabot/ui/assistant_tab.py:156
 msgid "Shortcut (optional)"
 msgstr "Atajo (opcional)"
 
-#: alpekabot/ui/assistant_tab.py:141 alpekabot/ui/log_panel.py:72 alpekabot/ui/log_panel.py:97
+#: alpekabot/ui/assistant_tab.py:157 alpekabot/ui/log_panel.py:72 alpekabot/ui/log_panel.py:97
 msgid "Clear"
 msgstr "Limpiar"
 
-#: alpekabot/ui/assistant_tab.py:142
+#: alpekabot/ui/assistant_tab.py:158
 msgid "Press it and say the order without the activation word. Use Ctrl or Win with a key."
 msgstr "Púlsalo y di la orden sin la palabra de activación. Usa Ctrl o Win con una tecla."
 
-#: alpekabot/ui/assistant_tab.py:147
+#: alpekabot/ui/assistant_tab.py:163
 msgid "ORDERS"
 msgstr "ÓRDENES"
 
-#: alpekabot/ui/assistant_tab.py:148
+#: alpekabot/ui/assistant_tab.py:164
 msgid "Choose an order to change its phrases, turn it off or try it."
 msgstr "Elige una orden para cambiar sus frases, apagarla o probarla."
 
-#: alpekabot/ui/assistant_tab.py:171 alpekabot/ui/tts_tab.py:180
+#: alpekabot/ui/assistant_tab.py:187 alpekabot/ui/tts_tab.py:180
 msgid "Choose a microphone"
 msgstr "Elegir un micrófono"
 
-#: alpekabot/ui/assistant_tab.py:180 alpekabot/ui/tts_tab.py:199
+#: alpekabot/ui/assistant_tab.py:196 alpekabot/ui/tts_tab.py:199
 msgid "Choose a microphone first."
 msgstr "Primero elige un micrófono."
 
-#: alpekabot/ui/assistant_tab.py:209
+#: alpekabot/ui/assistant_tab.py:230
 msgid "That shortcut is not valid: use Ctrl or Win plus a letter, a number, F1-F12 or Space."
 msgstr "Ese atajo no vale: usa Ctrl o Win más una letra, un número, F1-F12 o Espacio."
 
@@ -3833,10 +3865,6 @@ msgstr ""
 "Mientras hablas, la voz se detiene y los mensajes nuevos esperan. Cuando vuelves a callar, sigue donde iba."
 " La música no se toca."
 
-#: alpekabot/ui/tts_tab.py:167
-msgid "Sensitivity"
-msgstr "Sensibilidad"
-
 #: alpekabot/ui/tts_tab.py:168
 msgid "Talk and drag the white marker just below your voice: green means the voice pauses."
 msgstr "Habla y arrastra la marca blanca justo por debajo de tu voz: en verde, la voz del TTS se pausa."
@@ -4124,16 +4152,16 @@ msgstr "Actualizar ahora"
 msgid "Something went wrong while downloading (see the console)."
 msgstr "Algo salió mal al descargar (mira la consola)."
 
-#: alpekabot/ui/voice_capture.py:150
+#: alpekabot/ui/voice_capture.py:164
 msgid "The voice recognition is not installed."
 msgstr "El reconocimiento de voz no está instalado."
 
-#: alpekabot/ui/voice_capture.py:159
+#: alpekabot/ui/voice_capture.py:173
 #, python-brace-format
 msgid "The shortcut {0} could not be used. Try another one."
 msgstr "No se pudo usar el atajo {0}. Prueba otro."
 
-#: alpekabot/ui/voice_capture.py:180
+#: alpekabot/ui/voice_capture.py:201
 msgid "Listening… say the order."
 msgstr "Escuchando… di la orden."
 

@@ -201,3 +201,17 @@ def test_assistant_page_list_and_editor_preview(bot):
     editor: OrderEditor = page._editors["clip"]  # noqa: SLF001
     editor._try.setText("saca un clip")  # noqa: SLF001
     assert "Make a clip" in editor._result.text() or "Hacer un clip" in editor._result.text()  # noqa: SLF001
+
+
+@pytest.mark.parametrize("text, kind", [
+    ("al peca, saca un clic", CLIP),            # Whisper parte «alpeka» y escribe «clic»
+    ("Alpeca, Sakan Clip.", CLIP),              # junta y cambia letras
+    ("Alpeca su velvo lo men.", "volume_up"),
+    ("Albeca, Bausa La música.", "pause"),
+])
+def test_parse_survives_whisper_misspellings(text, kind):
+    assert parse(text, cfg()).kind == kind
+
+
+def test_parse_does_not_trigger_on_normal_speech():
+    assert parse("buenas tardes a todos, hoy jugamos otra cosa", cfg()) is None
