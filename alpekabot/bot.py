@@ -27,6 +27,7 @@ from .features.reactions import ReactionRepository, ReactionService
 from .integrations.obs_overlay import OverlayServer
 from .integrations.vtube_studio import VTubeStudioClient
 from .features.songs import SongRepository, SongService
+from .features.assistant import AssistantService
 from .features.stream_control import StreamControl
 from .features.timers import TimerRepository, TimerService
 from .features.tts import TtsService
@@ -118,6 +119,8 @@ class AlpekaBot:
             is_managed=lambda p, reward_id: self.reactions.repo.is_managed(p, reward_id),
         )
         self.tts.register_commands(self._command_service)
+        self.assistant = AssistantService(self.bus, config.assistant, self.stream, self.songs, self._voice_requester,
+                                         save_config=save_config, tts=self.tts)
         if real_data:  # las cuentas propias (streamer y bot) entran solas en la lista negra del TTS, una vez
             self.bus.account_changed.connect(self._seed_tts_blocklist)
             for p in Platform:
@@ -328,6 +331,12 @@ class AlpekaBot:
             info = await kick_auth.authorize_account(self.platforms[Platform.KICK].app(), role)
         self.bus.account_changed.emit(platform, role, info)
         return info
+
+    def _voice_requester(self) -> tuple[str, Platform]:
+        """Quién figura como pedidor de las canciones pedidas por voz: el streamer, en la primera plataforma conectada."""
+        platform = next((p for p, c in self.platforms.items() if c.is_connected), Platform.TWITCH)
+        acc = self.account(platform, AccountRole.STREAMER)
+        return (acc.display_name if acc else "Streamer"), platform
 
     def forget(self, platform: Platform, role: AccountRole) -> None:
         module = twitch_auth if platform is Platform.TWITCH else kick_auth

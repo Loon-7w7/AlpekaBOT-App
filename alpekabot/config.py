@@ -102,6 +102,19 @@ class TtsConfig:
 
 
 @dataclass
+class AssistantConfig:
+    """Asistente de voz: «<palabra de activación>, <orden>». Apagado por defecto: no se abre el micrófono sin pedirlo."""
+
+    enabled: bool = False
+    wake_word: str = "alpeka"
+    hotkey: str = ""              # atajo global opcional ("ctrl+alt+space"): habla sin palabra de activación
+    mic_device: str = ""          # id del micrófono ("" = ninguno elegido)
+    # frases que disparan cada orden {"category": [...], "clip": [...], "music": [...]}; falta = las de por defecto
+    phrases: dict = field(default_factory=dict)
+    disabled: list = field(default_factory=list)  # órdenes apagadas (claves)
+
+
+@dataclass
 class OverlayConfig:
     """Overlay «Sonando ahora» para OBS (fuente de navegador servida por la app en 127.0.0.1)."""
 
@@ -206,6 +219,7 @@ class AppConfig:
     moderation: ModerationConfig = field(default_factory=ModerationConfig)
     vtube: VTubeStudioConfig = field(default_factory=VTubeStudioConfig)
     tts: TtsConfig = field(default_factory=TtsConfig)
+    assistant: AssistantConfig = field(default_factory=AssistantConfig)
     overlay: OverlayConfig = field(default_factory=OverlayConfig)
     commands: CommandsConfig = field(default_factory=CommandsConfig)
     discord: DiscordConfig = field(default_factory=DiscordConfig)
@@ -229,6 +243,7 @@ class AppConfig:
             moderation=_from_dict(ModerationConfig, raw.get("moderation", {})),
             vtube=_from_dict(VTubeStudioConfig, raw.get("vtube", {})),
             tts=_from_dict(TtsConfig, _migrate_tts(raw.get("tts", {}))),
+            assistant=_from_dict(AssistantConfig, raw.get("assistant", {})),
             overlay=_from_dict(OverlayConfig, raw.get("overlay", {})),
             commands=_from_dict(CommandsConfig, raw.get("commands", {})),
             discord=_from_dict(DiscordConfig, raw.get("discord", {})),

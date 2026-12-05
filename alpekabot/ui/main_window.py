@@ -48,6 +48,7 @@ from .log_panel import LogPanel, QtLogHandler
 from .moderation_tab import ModerationTab
 from .overlay_dialog import OverlayDialog
 from .settings_dialog import SettingsDialog
+from .assistant_tab import AssistantTab
 from .discord_tab import DiscordTab
 from .stream_tab import StreamTab
 from .shell import COMPACT_BELOW, HEADER_H, NowPlayingBar, Sidebar
@@ -55,6 +56,7 @@ from .songs_tab import SongsTab
 from .timers_tab import TimersTab
 from .tts_player import QtTtsPlayer
 from .tts_tab import TtsTab
+from .voice_capture import VoiceAssistant
 from .voice_detector import VoiceDetector
 from .update_dialog import UpdateDialog
 from .vtube_tab import VTubeTab
@@ -144,6 +146,8 @@ class MainWindow(QMainWindow):
         self.moderation_page = ModerationTab(bot.moderation, bot.bus)
         self.vtube_page = VTubeTab(bot)
         self.discord_page = DiscordTab(bot)
+        self.voice_assistant = VoiceAssistant(bot.assistant, bot.bus, lambda: bot.tts.current is not None, self)
+        self.assistant_page = AssistantTab(bot.assistant, self.voice_assistant, bot.bus)
         self.console_page = LogPanel(log_handler)
 
         # acciones de la cabecera del chat
@@ -166,6 +170,7 @@ class MainWindow(QMainWindow):
             "moderation": (self.moderation_page, ModerationTab.title, ModerationTab.icon, None),
             "vtube": (self.vtube_page, VTubeTab.title, VTubeTab.icon, self.vtube_page.actions),
             "discord": (self.discord_page, DiscordTab.title, DiscordTab.icon, None),
+            "assistant": (self.assistant_page, AssistantTab.title, AssistantTab.icon, None),
             "console": (self.console_page, LogPanel.title, LogPanel.icon, self.console_page.actions),
         }
         self._stack = QStackedWidget()
@@ -230,6 +235,7 @@ class MainWindow(QMainWindow):
         bus.stream_status.connect(self._on_stream_status)
         bus.mod_action.connect(self._on_mod_action)
         bus.song_queued.connect(self._on_song_queued)
+        bus.assistant_event.connect(lambda text, kind: self.chat.add_system(_("Assistant: ") + text, kind))
         bus.song_status.connect(self._on_song_status)
         bus.songs_changed.connect(self._update_counters)
         bus.commands_changed.connect(self._update_counters)
@@ -348,6 +354,7 @@ class MainWindow(QMainWindow):
     # --------------------------------------------------------------- arranque
     def on_startup(self) -> None:
         self.bot.start()
+        self.voice_assistant.sync()  # si quedó activo, vuelve a escuchar
         spawn(self._start_player())
         spawn(self.bot.start_overlay())
         if IS_FROZEN:  # desde el código fuente se actualiza con git
@@ -661,6 +668,7 @@ class MainWindow(QMainWindow):
             spawn(self._shutdown())
 
     async def _shutdown(self) -> None:
+        self.voice_assistant.close()
         try:
             await asyncio.wait_for(self.bot.shutdown(), SHUTDOWN_TIMEOUT_S)
             await self.player.close()

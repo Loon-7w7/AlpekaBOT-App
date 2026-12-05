@@ -159,24 +159,32 @@ class StreamControl:
         if self._commands is not None:
             self._commands.register(CLIP_COMMAND, self._cmd_clip, permission)
 
-    async def _cmd_clip(self, msg: ChatMessage, _args: list[str]) -> str | None:
-        """Clip del directo de la plataforma donde se escribe; solo en directo. Cooldown global."""
-        at = f"@{msg.user_name}"
-        p = msg.platform
+    async def make_clip(self, p: Platform) -> str | None:
+        """Clip del directo de ``p`` (solo en directo, cooldown global). Devuelve el enlace, o None si está en
+        cooldown. Lanza PlatformError con un mensaje para el usuario."""
         if self._clip_busy or (self._clip_last is not None and self._clock() - self._clip_last < CLIP_COOLDOWN_S):
-            return None  # en silencio, como el cooldown de cualquier comando
+            return None
         self._clip_busy = True
         try:
             await self._require_live(p)
             url = await self._client(p).create_clip()
         except PlatformError as exc:
             log.warning("%s: no se pudo crear el clip: %s", p.label, exc)
-            return _("{0} The clip could not be made: {1}").format(at, exc)
+            raise
         finally:
             self._clip_busy = False
         self._clip_last = self._clock()  # el cooldown solo corre tras un clip creado
         self._on_clip(p, url)
-        return _("{0} Clip created: {1}").format(at, url)
+        return url
+
+    async def _cmd_clip(self, msg: ChatMessage, _args: list[str]) -> str | None:
+        """Clip del directo de la plataforma donde se escribe; solo en directo. Cooldown global."""
+        at = f"@{msg.user_name}"
+        try:
+            url = await self.make_clip(msg.platform)
+        except PlatformError as exc:
+            return _("{0} The clip could not be made: {1}").format(at, exc)
+        return None if url is None else _("{0} Clip created: {1}").format(at, url)  # cooldown: en silencio
 
     def _targets(self, msg: ChatMessage, args: list[str]) -> tuple[list[Platform], list[str], str | None]:
         """(plataformas, argumentos sin el prefijo, error). Sin prefijo = todas las conectadas."""
