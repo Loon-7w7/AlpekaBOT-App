@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMessageBox,
     QScrollArea,
+    QStackedWidget,
     QSlider,
     QSpinBox,
     QWidget,
@@ -137,6 +138,62 @@ class TtsSettingsDialog(ModalDialog):
         self.footer.addWidget(button(_("Close"), slot=self.accept))
 
 
+class TtsBlockedTab(QWidget):
+    """Vista «Usuarios bloqueados» dentro de la página TTS (como el editor de avisos de Discord)."""
+
+    def __init__(self, service: TtsService, bus, on_back, parent=None) -> None:
+        super().__init__(parent)
+        self.setObjectName("page")
+        self.svc = service
+        head = hbox(button(_("Back"), slot=on_back), label(_("Blocked users"), size=16, bold=True), None, spacing=12)
+        self.setLayout(vbox(scroll_page(vbox(head, self._build_card(), None, spacing=16, margins=(28, 22, 28, 24))),
+                            spacing=0))
+        bus.tts_changed.connect(self._refresh_blocked)
+        self._refresh_blocked()
+
+    def _build_card(self) -> QFrame:
+        self._block_list = vbox(spacing=6)
+        self._block_platform = QComboBox()
+        for p in Platform:
+            self._block_platform.addItem(p.label, p)
+        self._block_name = QLineEdit()
+        self._block_name.setPlaceholderText(_("User name"))
+        self._block_name.setMaxLength(MAX_NAME_LEN + 1)
+        self._block_name.returnPressed.connect(self._add_blocked)
+        self._block_msg = label("", color=t.RED, size=11, wrap=True)
+        return frame("card", vbox(
+            hbox(icon_label("shield", t.ACCENT_SOFT, 16), label(_("BLOCKED USERS"), "sectionTitle"), None, spacing=8),
+            label(_("Text to voice never reads these users, in any mode. Your own accounts (streamer and bot) are added the first time they are known; you can remove them. Add your other bots here."),
+                  color=t.TEXT_3, size=11, wrap=True),
+            self._block_list,
+            hbox(self._block_platform, self._block_name, button(_("Add"), "plus", "primary", self._add_blocked),
+                 spacing=8),
+            self._block_msg,
+            spacing=10, margins=(22, 18, 22, 18),
+        ))
+
+    def _add_blocked(self) -> None:
+        try:
+            self.svc.block_user(Platform(self._block_platform.currentData()), self._block_name.text())
+        except ValueError as exc:
+            self._block_msg.setText(str(exc))
+            return
+        self._block_msg.clear()
+        self._block_name.clear()
+
+    def _refresh_blocked(self) -> None:
+        clear_layout(self._block_list)
+        blocked = self.svc.blocked_users()
+        for platform, name in blocked:
+            self._block_list.addWidget(frame("cardInner", hbox(
+                Pill(platform.label, t.PLATFORM_COLORS[platform.value], size=10), _plain(name, "font-size: 13px;"),
+                icon_button("trash-2", _("Remove from the list"), lambda _checked=False, p=platform, n=name: self.svc.unblock_user(p, n),
+                            t.TEXT_3, 15),
+                spacing=10, margins=(12, 8, 8, 8))))
+        if not blocked:
+            self._block_list.addWidget(label(_("Nobody is blocked."), color=t.TEXT_3, size=12))
+
+
 class TtsTab(QWidget, RewardHost):
     title = _("Text to voice")
     icon = "audio-lines"
@@ -162,11 +219,16 @@ class TtsTab(QWidget, RewardHost):
 
         # La configuración va en una ventana modal («Ajustes»), como en Song Requests; la página muestra
         # solo lo que suena y la cola
-        self.setLayout(vbox(scroll_page(vbox(self._build_status(), self._build_summary(), self._page_warn,
+        main = QWidget()
+        main.setLayout(vbox(scroll_page(vbox(self._build_status(), self._build_summary(), self._page_warn,
                                              self._build_queue(), None, spacing=16, margins=(28, 22, 28, 24))),
                             spacing=0))
+        self._stack = QStackedWidget()
+        self._stack.addWidget(main)
+        self._stack.addWidget(TtsBlockedTab(service, bus, lambda: self._stack.setCurrentIndex(0)))
+        self.setLayout(vbox(self._stack, spacing=0))
         self._settings_dlg = TtsSettingsDialog(
-            self, [self._build_command(), self._build_blocked(), self._build_voice(), self._build_output()])
+            self, [self._build_command(), self._build_voice(), self._build_output()])
 
         self._devices = QMediaDevices(self)
         self._devices.audioOutputsChanged.connect(self._fill_devices)
@@ -174,6 +236,10 @@ class TtsTab(QWidget, RewardHost):
         bus.tts_changed.connect(self.reload)
         bus.commands_changed.connect(self.reload)  # el aviso de !tts apagado en Comandos
         self.reload()
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        self._stack.setCurrentIndex(0)  # al volver a la página no se queda la lista abierta
+        super().showEvent(event)
 
     def _open_settings(self) -> None:
         self._settings_dlg.open()
@@ -209,7 +275,9 @@ class TtsTab(QWidget, RewardHost):
             text = QWidget()
             text.setLayout(vbox(label(title, "sectionTitle"), value, spacing=4, margins=(0, 0, 0, 0)))
             lay = hbox(icon_label(icon, t.ACCENT_SOFT, 18), text,
-                       icon_button("pencil", _("Change in Settings"), self._open_settings, t.TEXT_2, 15),
+                       icon_button("pencil", _("Edit the list") if key == "blocked" else _("Change in Settings"),
+                                   (lambda: self._stack.setCurrentIndex(1)) if key == "blocked" else self._open_settings,
+                                   t.TEXT_2, 15),
                        spacing=12, margins=(18, 14, 12, 14))
             lay.setStretchFactor(text, 1)
             tiles.append(frame("card", lay))
@@ -388,48 +456,6 @@ class TtsTab(QWidget, RewardHost):
         dlg.open()
         return dlg
 
-    def _build_blocked(self) -> QFrame:
-        self._block_list = vbox(spacing=6)
-        self._block_platform = QComboBox()
-        for p in Platform:
-            self._block_platform.addItem(p.label, p)
-        self._block_name = QLineEdit()
-        self._block_name.setPlaceholderText(_("User name"))
-        self._block_name.setMaxLength(MAX_NAME_LEN + 1)
-        self._block_name.returnPressed.connect(self._add_blocked)
-        self._block_msg = label("", color=t.RED, size=11, wrap=True)
-        return frame("card", vbox(
-            hbox(icon_label("shield", t.ACCENT_SOFT, 16), label(_("BLOCKED USERS"), "sectionTitle"), None, spacing=8),
-            label(_("Text to voice never reads these users, in any mode. Your own accounts (streamer and bot) are added the first time they are known; you can remove them. Add your other bots here."),
-                  color=t.TEXT_3, size=11, wrap=True),
-            self._block_list,
-            hbox(self._block_platform, self._block_name, button(_("Add"), "plus", "primary", self._add_blocked),
-                 spacing=8),
-            self._block_msg,
-            spacing=10, margins=(22, 18, 22, 18),
-        ))
-
-    def _add_blocked(self) -> None:
-        try:
-            self.svc.block_user(self._block_platform.currentData(), self._block_name.text())
-        except ValueError as exc:
-            self._block_msg.setText(str(exc))
-            return
-        self._block_msg.clear()
-        self._block_name.clear()
-
-    def _refresh_blocked(self) -> None:
-        clear_layout(self._block_list)
-        blocked = self.svc.blocked_users()
-        for platform, name in blocked:
-            self._block_list.addWidget(frame("cardInner", hbox(
-                Pill(platform.label, t.PLATFORM_COLORS[platform.value], size=10), _plain(name, "font-size: 13px;"),
-                icon_button("trash-2", _("Remove from the list"), lambda p=platform, n=name: self.svc.unblock_user(p, n),
-                            t.TEXT_3, 15),
-                spacing=10, margins=(12, 8, 8, 8))))
-        if not blocked:
-            self._block_list.addWidget(label(_("Nobody is blocked."), color=t.TEXT_3, size=12))
-
     def _build_voice(self) -> QFrame:
         cfg = self.svc.config
         self._voice = QComboBox()
@@ -596,4 +622,3 @@ class TtsTab(QWidget, RewardHost):
             empty.setMinimumHeight(56)
             self._queue_list.addWidget(empty)
         self._refresh_summary()
-        self._refresh_blocked()

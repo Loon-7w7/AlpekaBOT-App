@@ -857,3 +857,40 @@ def test_own_accounts_are_added_once_and_can_be_removed(h):
     h.svc.unblock_user(Platform.TWITCH, "loon_vt")
     h.svc.seed_blocked(Platform.TWITCH, "streamer", "Loon_VT")  # ya se puso una vez: no vuelve
     assert h.svc.blocked_users() == [(Platform.TWITCH, "alpekabot")]
+
+
+def test_page_add_blocked_button_adds_and_lists_user(h):
+    from PySide6.QtWidgets import QPushButton
+
+    from alpekabot.i18n import _
+    from alpekabot.ui.tts_tab import TtsBlockedTab
+
+    page = TtsBlockedTab(h.svc, h.bot.bus, lambda: None)
+    page._block_name.setText("Nightbot")  # noqa: SLF001
+    next(b for b in page.findChildren(QPushButton) if b.text() == _("Add")).click()  # noqa: SLF001
+    assert (Platform.TWITCH, "nightbot") in h.svc.blocked_users()
+    assert page._block_name.text() == ""  # noqa: SLF001
+
+
+def test_page_trash_button_unblocks_user(h):
+    from PySide6.QtWidgets import QPushButton
+
+    from alpekabot.i18n import _
+    from alpekabot.ui.tts_tab import TtsBlockedTab
+
+    h.svc.block_user(Platform.TWITCH, "nightbot")
+    page = TtsBlockedTab(h.svc, h.bot.bus, lambda: None)
+    next(b for b in page.findChildren(QPushButton) if b.toolTip() == _("Remove from the list")).click()
+    assert h.svc.blocked_users() == []
+
+
+def test_page_blocked_view_opens_and_goes_back(h):
+    from PySide6.QtWidgets import QPushButton
+
+    from alpekabot.i18n import _
+    from alpekabot.ui.tts_tab import TtsTab
+
+    page = TtsTab(h.svc, h.bot.bus)
+    page._stack.setCurrentIndex(1)  # noqa: SLF001
+    next(b for b in page._stack.widget(1).findChildren(QPushButton) if b.text() == _("Back")).click()  # noqa: SLF001
+    assert page._stack.currentIndex() == 0  # noqa: SLF001
