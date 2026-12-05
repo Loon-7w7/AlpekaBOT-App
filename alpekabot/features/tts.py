@@ -67,6 +67,10 @@ CompleteRedemption = Callable[[Platform, str, str, bool], Awaitable[None]]
 
 
 class TtsPlayer(Protocol):
+    def pause(self) -> None: ...
+
+    def resume(self) -> None: ...
+
     async def play(self, audio: bytes, volume: int, device_id: str) -> None:
         """Reproduce y termina cuando acaba el audio. Si se cancela, debe callarse."""
 
@@ -207,6 +211,8 @@ class TtsService:
         self._is_managed = is_managed
         self._last_used: dict[tuple[Platform | None, str], float] = {}  # cooldown por usuario
         self._wake: asyncio.Event | None = None
+        self._talking = False  # el streamer habla: el TTS espera
+        self._quiet: asyncio.Event | None = None
         self._worker: asyncio.Task | None = None
         self._speaking: asyncio.Task | None = None
         self._resolving: set[asyncio.Future] = set()
@@ -235,6 +241,16 @@ class TtsService:
 
     def attach_player(self, player: TtsPlayer) -> None:
         self._player = player
+
+    def set_talking(self, on: bool) -> None:
+        """Lo llama el detector de voz: pausa en seco lo que suena y retiene la cola hasta el silencio."""
+        if on == self._talking:
+            return
+        self._talking = on
+        if self._quiet is not None:
+            self._quiet.clear() if on else self._quiet.set()
+        if self._player is not None:
+            self._player.pause() if on else self._player.resume()
 
     def list_voices(self) -> Awaitable[list[Voice]]:
         return self._voices()
@@ -279,7 +295,8 @@ class TtsService:
     def update(self, **changes) -> None:
         """Cambia y guarda ajustes (los valores numéricos se ajustan a su rango)."""
         limits = {"rate": (MIN_RATE, MAX_RATE), "volume": (0, 100), "cooldown_s": (0, MAX_COOLDOWN_S),
-                  "max_chars": (MIN_CHARS, MAX_CHARS), "max_queue": (MIN_QUEUE, MAX_QUEUE)}
+                  "max_chars": (MIN_CHARS, MAX_CHARS), "max_queue": (MIN_QUEUE, MAX_QUEUE),
+                  "mic_threshold": (1, 100), "mic_silence_ms": (300, 10000)}
         for key, value in changes.items():
             if key in ("command", "modes", "blocked_users", "blocked_seeded") or not hasattr(self.config, key):
                 raise ValueError(_("Unknown setting: {0}").format(key))
@@ -536,6 +553,9 @@ class TtsService:
     def start(self) -> None:
         if self._worker is None:
             self._wake = asyncio.Event()
+            self._quiet = asyncio.Event()
+            if not self._talking:
+                self._quiet.set()
             if self._queue:
                 self._wake.set()
             self._worker = asyncio.ensure_future(self._run())
@@ -557,6 +577,10 @@ class TtsService:
             await self._wake.wait()
             if not self._queue:
                 self._wake.clear()
+                continue
+            while not self._quiet.is_set():  # mientras el streamer habla, los mensajes esperan en la cola
+                await self._quiet.wait()
+            if not self._queue:  # se vació mientras esperaba (saltar, sanción…)
                 continue
             item = self._queue.popleft()
             self._current = item
@@ -587,6 +611,8 @@ class TtsService:
             if self._player is None:
                 raise RuntimeError(_("no player"))
             audio = await asyncio.wait_for(self._synthesize(item.spoken, cfg.voice, cfg.rate), SYNTH_TIMEOUT_S)
+            while not self._quiet.is_set():  # empezó a hablar mientras se sintetizaba
+                await self._quiet.wait()
             await self._player.play(audio, cfg.volume, cfg.output_device)
             self.last_error = ""
             return True

@@ -89,6 +89,11 @@ class TtsConfig:
     rate: int = 0                 # velocidad en %, de -50 a 50
     volume: int = 100
     output_device: str = ""       # id del dispositivo de audio ("" = predeterminado de Windows)
+    # Pausar el TTS mientras el streamer habla (micrófono). Apagado por defecto: no se abre el micrófono sin pedirlo
+    pause_on_voice: bool = False
+    mic_device: str = ""          # id del micrófono ("" = ninguno elegido)
+    mic_threshold: int = 15       # volumen (1-100) desde el que cuenta como voz
+    mic_silence_ms: int = 1500    # silencio necesario para seguir leyendo
     # Lista negra de usuarios que el TTS nunca lee (ni comando, ni canje, ni todo el chat): "plataforma:nombre".
     # Se cambia con TtsService.block_user / unblock_user. «blocked_seeded» recuerda qué cuentas propias
     # (streamer y bot de cada plataforma, «plataforma:rol») ya entraron solas, para no volver a ponerlas si se quitan.

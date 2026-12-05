@@ -55,6 +55,7 @@ from .songs_tab import SongsTab
 from .timers_tab import TimersTab
 from .tts_player import QtTtsPlayer
 from .tts_tab import TtsTab
+from .voice_detector import VoiceDetector
 from .update_dialog import UpdateDialog
 from .vtube_tab import VTubeTab
 from .widgets import SearchBox, button, frame, hbox, icon_button, label, vbox
@@ -137,7 +138,9 @@ class MainWindow(QMainWindow):
         self.tts_player = QtTtsPlayer(self)
         bot.tts.attach_player(self.tts_player)
         step(_("Loading text to voice and moderation…"), 0.82)
-        self.tts_page = TtsTab(bot.tts, bot.bus, bot)
+        self.voice_detector = VoiceDetector(bot.tts, self)
+        self.voice_detector.sync()  # si la función quedó activa, abre el micrófono ya
+        self.tts_page = TtsTab(bot.tts, bot.bus, bot, detector=self.voice_detector)
         self.moderation_page = ModerationTab(bot.moderation, bot.bus)
         self.vtube_page = VTubeTab(bot)
         self.discord_page = DiscordTab(bot)

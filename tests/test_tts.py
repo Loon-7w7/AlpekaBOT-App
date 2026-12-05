@@ -21,7 +21,14 @@ class FakePlayer:
         self.played: list[tuple[bytes, int, str]] = []
         self.volume = None
         self.hold = hold
+        self.paused = False
         self.release: asyncio.Event | None = None
+
+    def pause(self):
+        self.paused = True
+
+    def resume(self):
+        self.paused = False
 
     async def play(self, audio, volume, device):
         self.played.append((audio, volume, device))
@@ -894,3 +901,65 @@ def test_page_blocked_view_opens_and_goes_back(h):
     page._stack.setCurrentIndex(1)  # noqa: SLF001
     next(b for b in page._stack.widget(1).findChildren(QPushButton) if b.text() == _("Back")).click()  # noqa: SLF001
     assert page._stack.currentIndex() == 0  # noqa: SLF001
+
+
+def test_talking_pauses_player_and_holds_queue_until_quiet(h):
+    player = FakePlayer()
+    h.svc.attach_player(player)
+
+    async def main():
+        h.svc.start()
+        h.svc.set_talking(True)
+        assert player.paused
+        h.svc.preview("uno")
+        await settle()
+        assert h.svc.pending and h.svc.current is None  # espera en la cola
+        h.svc.set_talking(False)
+        assert not player.paused
+        await settle()
+        assert h.svc.pending == []
+        await h.svc.stop()
+
+    asyncio.run(main())
+    assert [s[0] for s in h.spoken] == ["uno"]
+
+
+def test_speech_gate_and_level():
+    import array
+
+    from alpekabot.ui.voice_detector import SpeechGate, level_of
+
+    gate = SpeechGate()
+    assert not gate.feed(False, 0.0, 1.5)
+    assert gate.feed(True, 1.0, 1.5)
+    assert gate.feed(False, 2.0, 1.5)  # aún dentro de la espera de silencio
+    assert not gate.feed(False, 2.6, 1.5)
+    assert level_of(b"") == 0
+    assert level_of(array.array("h", [0] * 100).tobytes()) == 0
+    assert level_of(array.array("h", [20000, -20000] * 50).tobytes()) == 100
+
+
+def test_voice_view_needs_a_microphone_before_turning_on(h):
+    from alpekabot.ui.tts_tab import TtsVoiceTab
+
+    page = TtsVoiceTab(h.svc, None, lambda: None)
+    page._on.setChecked(True)  # noqa: SLF001
+    assert not h.config.pause_on_voice and not page._on.isChecked()  # noqa: SLF001
+    h.config.mic_device = "mic1"
+    page._on.setChecked(True)  # noqa: SLF001
+    assert h.config.pause_on_voice
+
+
+def test_level_meter_marker_follows_the_mouse_and_saves_on_release(h):
+    from PySide6.QtCore import QEvent, QPointF, Qt
+    from PySide6.QtGui import QMouseEvent
+
+    from alpekabot.ui.tts_tab import TtsVoiceTab
+
+    page = TtsVoiceTab(h.svc, None, lambda: None)
+    meter = page._meter  # noqa: SLF001
+    meter.resize(212, 30)  # 200 px útiles: 1 px = 0,5 %
+    pos = QPointF(6 + 100, 15)
+    for kind, send in ((QEvent.MouseButtonPress, meter.mousePressEvent), (QEvent.MouseButtonRelease, meter.mouseReleaseEvent)):
+        send(QMouseEvent(kind, pos, pos, Qt.LeftButton, Qt.LeftButton, Qt.NoModifier))
+    assert meter.threshold() == 50 and h.config.mic_threshold == 50

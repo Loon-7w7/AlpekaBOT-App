@@ -46,6 +46,14 @@ class QtTtsPlayer(QObject):
     def set_volume(self, volume: int) -> None:
         self._output.setVolume(max(0, min(100, volume)) / 100)
 
+    def pause(self) -> None:
+        if self._player.playbackState() == QMediaPlayer.PlayingState:
+            self._player.pause()
+
+    def resume(self) -> None:
+        if self._player.playbackState() == QMediaPlayer.PausedState:
+            self._player.play()
+
     async def play(self, audio: bytes, volume: int, device: str) -> None:
         buffer = QBuffer(self)
         buffer.setData(QByteArray(audio))
@@ -56,7 +64,17 @@ class QtTtsPlayer(QObject):
         self._player.setSourceDevice(buffer, QUrl("tts.mp3"))  # la extensión indica el formato
         self._player.play()
         try:
-            await asyncio.wait_for(self._done, MAX_PLAY_S)
+            # El plazo no corre mientras está en pausa (el streamer puede hablar más de dos minutos)
+            played = 0
+            while played < MAX_PLAY_S:
+                await asyncio.wait({self._done}, timeout=1)
+                if self._done.done():
+                    self._done.result()
+                    break
+                if self._player.playbackState() != QMediaPlayer.PausedState:
+                    played += 1
+            else:
+                raise asyncio.TimeoutError
         finally:  # también al saltar el mensaje (cancelación)
             self._done = None
             self._player.stop()

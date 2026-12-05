@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 from ..core.util import spawn
 from ..core.models import Permission, Platform
 from ..features.reactions import RewardLink
+from .voice_detector import input_devices
 from ..features.tts import (
     MAX_CHARS,
     MAX_COOLDOWN_S,
@@ -48,6 +49,7 @@ from .commands_tab import ElidedLabel, scroll_page
 from .tts_player import output_devices
 from .vtube_tab import RewardDialog, RewardHost, RewardPicker
 from .widgets import (
+    LevelMeter,
     ModalDialog,
     Pill,
     Toggle,
@@ -138,6 +140,86 @@ class TtsSettingsDialog(ModalDialog):
         self.footer.addWidget(button(_("Close"), slot=self.accept))
 
 
+class TtsVoiceTab(QWidget):
+    """Vista «Pausar cuando hablo» dentro de la página TTS: micrófono, sensibilidad con medidor y silencio."""
+
+    def __init__(self, service: TtsService, detector, on_back, parent=None) -> None:
+        super().__init__(parent)
+        self.setObjectName("page")
+        self.svc, self._detector = service, detector
+        cfg = service.config
+        self._on = Toggle(cfg.pause_on_voice)
+        self._on.toggled.connect(self._save_on)
+        self._mic = QComboBox()
+        self._mic.currentIndexChanged.connect(self._save_mic)
+        self._meter = LevelMeter(cfg.mic_threshold)
+        self._meter.released.connect(self._save_threshold)
+        self._msg = label("", color=t.RED, size=11, wrap=True)
+        if detector is not None:
+            detector.level.connect(self._meter.set_level)
+        head = hbox(button(_("Back"), slot=on_back), label(_("Pause when I talk"), size=16, bold=True), None, spacing=12)
+        card = frame("card", vbox(
+            hbox(icon_label("audio-lines", t.ACCENT_SOFT, 16), label(_("PAUSE WHEN I TALK"), "sectionTitle"), None,
+                 self._on, spacing=8),
+            label(_("While you talk, the voice stops and the new messages wait. When you are quiet again, it goes on where it was. The music is not touched."),
+                  color=t.TEXT_3, size=11, wrap=True),
+            _field(_("Microphone")), self._mic,
+            _field(_("Sensitivity")), self._meter,
+            label(_("Talk and drag the white marker just below your voice: green means the voice pauses."),
+                  color=t.TEXT_3, size=11, wrap=True),
+            self._msg,
+            label(_("The microphone is only used while this is on or while you see this page. With speakers, the voice can pause itself: use headphones."),
+                  color=t.TEXT_3, size=11, wrap=True),
+            spacing=10, margins=(22, 18, 22, 18),
+        ))
+        self.setLayout(vbox(scroll_page(vbox(head, card, None, spacing=16, margins=(28, 22, 28, 24))), spacing=0))
+
+    def _fill_mics(self) -> None:
+        self._mic.blockSignals(True)
+        self._mic.clear()
+        self._mic.addItem(_("Choose a microphone"), "")
+        for dev_id, name in input_devices():
+            self._mic.addItem(name, dev_id)
+        self._mic.setCurrentIndex(max(0, self._mic.findData(self.svc.config.mic_device)))
+        self._mic.blockSignals(False)
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        self._fill_mics()
+        if self._detector is not None:
+            self._detector.set_meter(True)  # el medidor necesita el micrófono abierto
+        super().showEvent(event)
+
+    def hideEvent(self, event) -> None:  # noqa: N802
+        if self._detector is not None:
+            self._detector.set_meter(False)
+        super().hideEvent(event)
+
+    def _save_on(self, on: bool) -> None:
+        if on and not self.svc.config.mic_device:
+            self._msg.setText(_("Choose a microphone first."))
+            self._on.blockSignals(True)
+            self._on.setChecked(False)
+            self._on.blockSignals(False)
+            return
+        self._msg.clear()
+        self.svc.update(pause_on_voice=on)
+
+    def _save_mic(self) -> None:
+        mic = self._mic.currentData()
+        if mic is not None and mic != self.svc.config.mic_device:
+            if not mic:  # sin micrófono la función no puede quedar encendida
+                self._on.blockSignals(True)
+                self._on.setChecked(False)
+                self._on.blockSignals(False)
+                self.svc.update(mic_device="", pause_on_voice=False)
+            else:
+                self.svc.update(mic_device=mic)
+
+    def _save_threshold(self, value: int) -> None:
+        if value != self.svc.config.mic_threshold:
+            self.svc.update(mic_threshold=value)
+
+
 class TtsBlockedTab(QWidget):
     """Vista «Usuarios bloqueados» dentro de la página TTS (como el editor de avisos de Discord)."""
 
@@ -198,7 +280,7 @@ class TtsTab(QWidget, RewardHost):
     title = _("Text to voice")
     icon = "audio-lines"
 
-    def __init__(self, service: TtsService, bus, bot=None, parent=None) -> None:
+    def __init__(self, service: TtsService, bus, bot=None, parent=None, detector=None) -> None:
         super().__init__(parent)
         self.setObjectName("page")
         self.svc = service
@@ -226,6 +308,7 @@ class TtsTab(QWidget, RewardHost):
         self._stack = QStackedWidget()
         self._stack.addWidget(main)
         self._stack.addWidget(TtsBlockedTab(service, bus, lambda: self._stack.setCurrentIndex(0)))
+        self._stack.addWidget(TtsVoiceTab(service, detector, lambda: self._stack.setCurrentIndex(0)))
         self.setLayout(vbox(self._stack, spacing=0))
         self._settings_dlg = TtsSettingsDialog(
             self, [self._build_command(), self._build_voice(), self._build_output()])
@@ -263,10 +346,12 @@ class TtsTab(QWidget, RewardHost):
     def _build_summary(self) -> QWidget:
         """Tres tarjetas con lo configurado (cómo se activa, voz, salida); el lápiz abre «Ajustes»."""
         tiles = []
+        views = {"blocked": 1, "pause": 2}  # tarjetas que abren una vista propia (índice del QStackedWidget)
         self._tile_values: dict[str, QLabel] = {}
         for key, icon, title in (("modes", "terminal", _("HOW IT TURNS ON")), ("voice", "volume-2", "VOZ"),
                                  ("output", "audio-lines", _("AUDIO OUTPUT")),
-                                 ("blocked", "shield", _("BLOCKED USERS"))):
+                                 ("blocked", "shield", _("BLOCKED USERS")),
+                                 ("pause", "audio-lines", _("PAUSE WHEN I TALK"))):
             value = QLabel()
             value.setTextFormat(Qt.PlainText)
             value.setWordWrap(True)
@@ -275,15 +360,15 @@ class TtsTab(QWidget, RewardHost):
             text = QWidget()
             text.setLayout(vbox(label(title, "sectionTitle"), value, spacing=4, margins=(0, 0, 0, 0)))
             lay = hbox(icon_label(icon, t.ACCENT_SOFT, 18), text,
-                       icon_button("pencil", _("Edit the list") if key == "blocked" else _("Change in Settings"),
-                                   (lambda: self._stack.setCurrentIndex(1)) if key == "blocked" else self._open_settings,
-                                   t.TEXT_2, 15),
+                       icon_button("pencil", _("Edit") if key in views else _("Change in Settings"),
+                                   (lambda _checked=False, i=views[key]: self._stack.setCurrentIndex(i))
+                                   if key in views else self._open_settings, t.TEXT_2, 15),
                        spacing=12, margins=(18, 14, 12, 14))
             lay.setStretchFactor(text, 1)
             tiles.append(frame("card", lay))
         grid = QWidget()  # 2 × 2: con cuatro en una fila la voz se aplasta
         lines = []
-        for pair in (tiles[:2], tiles[2:]):
+        for pair in (tiles[:2], tiles[2:4], tiles[4:]):
             line = hbox(*pair, spacing=16)
             for tile in pair:
                 line.setStretchFactor(tile, 1)
@@ -310,6 +395,7 @@ class TtsTab(QWidget, RewardHost):
         self._tile_values["modes"].setText(modes)
         self._tile_values["voice"].setText(f"{voice_label(cfg.voice)} · {cfg.rate:+d}% · vol. {cfg.volume}%")
         self._tile_values["output"].setText(self._device.currentText() or _("Default"))
+        self._tile_values["pause"].setText(_("On") if cfg.pause_on_voice else _("Off"))
         blocked = len(svc.blocked_users())
         self._tile_values["blocked"].setText(_("Nobody") if not blocked else _("1 user") if blocked == 1
                                              else _("{0} users").format(blocked))

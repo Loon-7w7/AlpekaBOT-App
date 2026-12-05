@@ -339,6 +339,67 @@ def soon(widget: QWidget, what: str = "") -> QWidget:
     return widget
 
 
+class LevelMeter(QWidget):
+    """Barra de volumen con un marcador arrastrable (como la sensibilidad de entrada de Discord):
+    verde si la voz pasa el marcador, gris si no."""
+
+    changed = Signal(int)   # mientras se arrastra
+    released = Signal(int)  # al soltar
+
+    def __init__(self, threshold: int = 15, parent=None) -> None:
+        super().__init__(parent)
+        self._threshold, self._level = threshold, 0.0
+        self._drag = False
+        self.setFixedHeight(30)
+        self.setMinimumWidth(160)
+        self.setCursor(Qt.SizeHorCursor)
+
+    def threshold(self) -> int:
+        return self._threshold
+
+    def set_threshold(self, value: int) -> None:
+        self._threshold = max(1, min(100, value))
+        self.update()
+
+    def set_level(self, level: int) -> None:
+        # sube al instante y baja despacio: así se lee a simple vista
+        self._level = level if level > self._level else self._level * 0.7 + level * 0.3
+        self.update()
+
+    def _set_from_x(self, x: float) -> None:
+        self.set_threshold(round((x - 6) / max(1, self.width() - 12) * 100))
+        self.changed.emit(self._threshold)
+
+    def mousePressEvent(self, e) -> None:  # noqa: N802 (Qt)
+        self._drag = True
+        self._set_from_x(e.position().x())
+
+    def mouseMoveEvent(self, e) -> None:  # noqa: N802 (Qt)
+        if self._drag:
+            self._set_from_x(e.position().x())
+
+    def mouseReleaseEvent(self, _e) -> None:  # noqa: N802 (Qt)
+        if self._drag:
+            self._drag = False
+            self.released.emit(self._threshold)
+
+    def paintEvent(self, _e) -> None:  # noqa: N802 (Qt)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        span = self.width() - 12
+        track = QRectF(6, 9, span, 12)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(t.BG_600))
+        p.drawRoundedRect(track, 6, 6)
+        if self._level > 0:
+            fill = QRectF(6, 9, span * min(100.0, self._level) / 100, 12)
+            p.setBrush(QColor(t.GREEN if self._level >= self._threshold else t.TEXT_3))
+            p.drawRoundedRect(fill, 6, 6)
+        x = 6 + span * self._threshold / 100
+        p.setBrush(QColor("#ffffff"))
+        p.drawRoundedRect(QRectF(x - 2, 3, 4, 24), 2, 2)
+
+
 class Toggle(QAbstractButton):
     """Interruptor tipo píldora (morado cuando está activo)."""
 
