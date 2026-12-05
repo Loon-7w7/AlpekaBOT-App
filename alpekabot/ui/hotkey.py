@@ -41,9 +41,7 @@ class GlobalHotkey(QObject, QAbstractNativeEventFilter):
         QObject.__init__(self, parent)
         QAbstractNativeEventFilter.__init__(self)
         self._registered = False
-        app = QCoreApplication.instance()
-        if app is not None:
-            app.installNativeEventFilter(self)
+        self._installed = False  # el filtro recorre TODOS los mensajes de Windows: solo existe con un atajo registrado
 
     def set(self, text: str) -> bool:
         """Registra el atajo (o lo quita con ""). False si no es válido o Windows no lo concede (ya está en uso)."""
@@ -56,9 +54,19 @@ class GlobalHotkey(QObject, QAbstractNativeEventFilter):
         self._registered = bool(ctypes.windll.user32.RegisterHotKey(None, HOTKEY_ID, parsed[0] | MOD_NOREPEAT, parsed[1]))
         if not self._registered:
             log.warning("Asistente: Windows no concedió el atajo %s (¿lo usa otro programa?)", text)
-        return self._registered
+            return False
+        app = QCoreApplication.instance()
+        if app is not None:
+            app.installNativeEventFilter(self)
+            self._installed = True
+        return True
 
     def _unregister(self) -> None:
+        if self._installed:
+            app = QCoreApplication.instance()
+            if app is not None:
+                app.removeNativeEventFilter(self)
+            self._installed = False
         if self._registered:
             ctypes.windll.user32.UnregisterHotKey(None, HOTKEY_ID)
             self._registered = False

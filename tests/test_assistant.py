@@ -215,3 +215,15 @@ def test_parse_survives_whisper_misspellings(text, kind):
 
 def test_parse_does_not_trigger_on_normal_speech():
     assert parse("buenas tardes a todos, hoy jugamos otra cosa", cfg()) is None
+
+
+def test_hotkey_filter_is_only_installed_while_a_shortcut_is_registered(bot):
+    from alpekabot.ui.hotkey import GlobalHotkey
+
+    hk = GlobalHotkey()
+    assert not hk._installed  # noqa: SLF001
+    if hk.set("ctrl+alt+f12"):  # Windows puede negarlo si otro programa lo usa
+        assert hk._installed  # noqa: SLF001
+        hk.set("")
+    assert not hk._installed  # noqa: SLF001
+    hk.close()
