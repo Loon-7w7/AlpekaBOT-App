@@ -130,6 +130,9 @@ def run() -> int:
         "--autoplay-policy=no-user-gesture-required --disable-gpu --renderer-process-limit=1 "
         "--disable-features=Translate,BackForwardCache,MediaRouter --log-level=3",
     )
+    # Ventanas de Qt siempre con RHI: sin esto, al cargar la primera canción Chromium cambia el modo de dibujo
+    # y Qt recrea la ventana nativa (parpadeo y se pierde el marco propio: ya no se podía redimensionar).
+    os.environ.setdefault("QT_WIDGETS_RHI", "1")
     import PySide6.QtWebEngineWidgets  # noqa: F401 (QtWebEngine exige importarse antes de crear QApplication)
 
     from .ui.splash import Splash
