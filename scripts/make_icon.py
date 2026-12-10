@@ -1,4 +1,4 @@
-"""Genera alpekabot/assets/app.ico y app.png: el logo de la barra lateral, en grande."""
+"""Genera alpekabot/assets/app.ico y app.png con la cabeza de la mascota (assets/brand/mascot-head.png)."""
 
 from __future__ import annotations
 
@@ -8,9 +8,8 @@ from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QRectF, Qt  # noqa: E402
-from PySide6.QtGui import QColor, QGuiApplication, QImage, QLinearGradient, QPainter, QPainterPath  # noqa: E402
-from PySide6.QtSvg import QSvgRenderer  # noqa: E402
+from PySide6.QtCore import QBuffer, QIODevice, QRectF, Qt  # noqa: E402
+from PySide6.QtGui import QGuiApplication, QImage, QPainter  # noqa: E402
 
 ASSETS = Path(__file__).resolve().parent.parent / "alpekabot" / "assets"
 SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
@@ -20,19 +19,10 @@ def render(size: int) -> QImage:
     image = QImage(size, size, QImage.Format_ARGB32_Premultiplied)
     image.fill(Qt.transparent)
     painter = QPainter(image)
-    painter.setRenderHint(QPainter.Antialiasing)
-    path = QPainterPath()
-    path.addRoundedRect(QRectF(0, 0, size, size), size * 0.24, size * 0.24)
-    gradient = QLinearGradient(0, 0, 0, size)
-    gradient.setColorAt(0, QColor("#a56bff"))
-    gradient.setColorAt(1, QColor("#7a2fe6"))
-    painter.fillPath(path, gradient)
-    # En tamaños pequeños el robot ocupa más para que siga leyéndose
-    share = 0.86 if size <= 24 else 0.72
-    side = size * share
+    painter.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform)
+    side = size * 0.96  # la cabeza (fondo transparente) casi llena el icono
     offset = (size - side) / 2
-    svg = (ASSETS / "icons" / "bot.svg").read_text(encoding="utf-8").replace("currentColor", "#ffffff")
-    QSvgRenderer(QByteArray(svg.encode("utf-8"))).render(painter, QRectF(offset, offset, side, side))
+    painter.drawImage(QRectF(offset, offset, side, side), QImage(str(ASSETS / "brand" / "mascot-head.png")))
     painter.end()
     return image
 
@@ -57,7 +47,7 @@ def write_ico(path: Path, images: list[bytes]) -> None:
 
 
 def main() -> None:
-    app = QGuiApplication([])  # noqa: F841 (QSvgRenderer la necesita)
+    app = QGuiApplication([])  # noqa: F841
     images = [png_bytes(render(size)) for size in SIZES]
     write_ico(ASSETS / "app.ico", images)
     (ASSETS / "app.png").write_bytes(images[-1])

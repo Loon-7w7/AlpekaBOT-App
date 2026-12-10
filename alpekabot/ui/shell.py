@@ -218,8 +218,11 @@ class Sidebar(QFrame):
         logo_box = QLabel()
         logo_box.setFixedSize(34, 34)
         logo_box.setAlignment(Qt.AlignCenter)
-        logo_box.setPixmap(t.pixmap("bot", "#ffffff", 20))
-        logo_box.setStyleSheet(f"background: {t.ACCENT}; border-radius: 9px;")
+        ratio = self.devicePixelRatioF()
+        mascot = QPixmap(str(t.ASSETS / "brand" / "mascot-head.png")).scaled(
+            round(34 * ratio), round(34 * ratio), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        mascot.setDevicePixelRatio(ratio)
+        logo_box.setPixmap(mascot)
         self._logo_title = label("ALPEKABOT", size=15, bold=True, mono=True)
         self._logo_version = Pill(f"v{__version__}", t.TEXT_3, bg=0.08, border=0.3, size=10, bold=False)
         self.logo = QWidget()
