@@ -175,6 +175,7 @@ class ChatDelegate(QStyledItemDelegate):
     GAP = 14
     HEADER_H = 22
     CARD_PAD = 14
+    avatars = None  # ChatAvatars: fotos de perfil (None = solo iniciales)
 
     def _is_card(self, e: ChatEntry) -> bool:
         return e.kind in ("bot", "song", "system", "mod")
@@ -251,7 +252,20 @@ class ChatDelegate(QStyledItemDelegate):
             _rounded(p, r, 10, t.qcolor(t.ORANGE, 0.15), t.qcolor(t.ORANGE, 0.5))
             p.drawPixmap(int(x + 10), int(y + 10), t.pixmap("shield", t.ORANGE, 20))
         else:
-            _rounded(p, r.adjusted(0.5, 0.5, -0.5, -0.5), 10, QColor(t.BG_800), QColor(t.BORDER_HI))
+            photo = self.avatars.pixmap(e.msg.platform, e.msg.user_id) if self.avatars and e.msg else None
+            if photo is not None:  # foto redonda con un borde fino
+                p.save()
+                p.setRenderHint(QPainter.SmoothPixmapTransform)
+                circle = QPainterPath()
+                circle.addEllipse(r)
+                p.setClipPath(circle)
+                p.drawPixmap(r.toRect(), photo)
+                p.restore()
+                p.setPen(QColor(t.BORDER_HI))
+                p.setBrush(Qt.NoBrush)
+                p.drawEllipse(r.adjusted(0.5, 0.5, -0.5, -0.5))
+                return
+            _rounded(p, r.adjusted(0.5, 0.5, -0.5, -0.5), self.AVATAR / 2, QColor(t.BG_800), QColor(t.BORDER_HI))
             p.setFont(t.font(14, t.QFont.Bold, mono=True))
             p.setPen(QColor(t.TEXT))
             p.drawText(r, Qt.AlignCenter, initials(e.msg.user_name if e.msg else "?"))
@@ -355,6 +369,7 @@ class ChatView(QWidget):
         self._is_bot: Callable[[ChatMessage], bool] = lambda _m: False
         self._echo: dict[tuple[Platform, str], float] = {}
         self._count = 0
+        self._avatars = None
 
         self.model = ChatModel()
         self._proxy = QSortFilterProxyModel(self)
@@ -362,7 +377,8 @@ class ChatView(QWidget):
         self._proxy.setFilterCaseSensitivity(Qt.CaseInsensitive)
         self._list = QListView()
         self._list.setModel(self._proxy)
-        self._list.setItemDelegate(ChatDelegate(self._list))
+        self._delegate = ChatDelegate(self._list)
+        self._list.setItemDelegate(self._delegate)
         self._list.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
         self._list.verticalScrollBar().setSingleStep(24)
         self._list.setSelectionMode(QAbstractItemView.NoSelection)
@@ -398,6 +414,11 @@ class ChatView(QWidget):
     # ------------------------------------------------------------- públicos
     def set_bot_check(self, is_bot: Callable[[ChatMessage], bool]) -> None:
         self._is_bot = is_bot
+
+    def set_avatars(self, avatars) -> None:
+        """Pone las fotos de perfil (``ChatAvatars``); al llegar una nueva se repinta la lista."""
+        self._avatars = self._delegate.avatars = avatars
+        avatars.updated.connect(self._list.viewport().update)
 
     def set_platforms(self, platforms: list[Platform]) -> None:
         """Plataformas conectadas a las que se puede escribir (con «Ambas» si hay varias)."""
@@ -444,6 +465,8 @@ class ChatView(QWidget):
             self._count += 1
             self.count_changed.emit(self._count)
             self.model.append(ChatEntry("user", msg, when=msg.timestamp))
+            if self._avatars is not None:
+                self._avatars.request(msg)
 
     def add_song_card(self, platform: Platform, bot_name: str, title: str, duration: str,
                       position: int, playing: bool, reply_text: str) -> None:

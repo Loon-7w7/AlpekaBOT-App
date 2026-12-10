@@ -270,6 +270,16 @@ class AlpekaBot:
         self.config.ui.language = code
         self._save_config()
 
+    def set_chat_avatars(self, on: bool) -> None:
+        """Muestra u oculta las fotos de perfil de los usuarios en el chat."""
+        self.config.ui.chat_avatars = on
+        self._save_config()
+        self.bus.chat_avatars_changed.emit()
+
+    def chat_avatar_dir(self) -> Path | None:
+        """Carpeta donde se guardan las fotos del chat (``None`` en modo prueba: no se escribe nada)."""
+        return DATA_DIR / "avatars" / "chat" if self._real_data else None
+
     def set_profile_platform(self, platform: Platform | None) -> None:
         """Elige de qué cuenta de streamer salen el nombre y la foto de la barra lateral (``None`` = automático)."""
         self.config.ui.profile_platform = platform.value if platform else ""

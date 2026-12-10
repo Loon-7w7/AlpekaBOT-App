@@ -212,6 +212,8 @@ class UiConfig:
     profile_platform: str = ""
     # Idioma de la app: "" = el de Windows, o un código de i18n.LANGUAGES. Se aplica al abrir la app
     language: str = ""
+    # Fotos de perfil de los usuarios en el chat (se descargan de Twitch y Kick)
+    chat_avatars: bool = True
 
 
 @dataclass

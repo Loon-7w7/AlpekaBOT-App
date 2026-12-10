@@ -69,6 +69,7 @@ class ChatMessage:
     reply_to_id: str | None = None
     emotes: tuple[str, ...] = ()  # nombres de los emotes de la plataforma que aparecen en el texto
     timestamp: datetime = field(default_factory=datetime.now)
+    avatar_url: str = ""  # foto de perfil si la plataforma la manda en el mensaje (Kick); Twitch la pide aparte
 
     @property
     def is_broadcaster(self) -> bool:

@@ -341,6 +341,16 @@ class TwitchClient(PlatformClient):
         users = [u async for u in api.get_users(user_ids=[streamer_id])]
         return (getattr(users[0], "profile_image_url", None) or None) if users else None
 
+    async def profile_images(self, user_ids: list[str]) -> dict[str, str]:
+        api = self._streamer_api or self._bot_api
+        if api is None or not user_ids:
+            return {}
+        try:  # fotos públicas: no piden permisos. El generador se consume entero (ver profile_image_url)
+            users = [u async for u in api.get_users(user_ids=user_ids[:100])]
+        except TwitchAPIException as exc:
+            raise PlatformError(_("Twitch did not answer ({0})").format(type(exc).__name__)) from None
+        return {u.id: u.profile_image_url for u in users if getattr(u, "profile_image_url", None)}
+
     # ----------------------------------------------- premios (fase 7)
     def _streamer_context(self) -> tuple[Twitch, str]:
         if not self.is_connected or self._streamer_api is None or self.streamer is None:

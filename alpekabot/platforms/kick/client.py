@@ -88,6 +88,7 @@ def chat_message_from_payload(p: dict) -> ChatMessage | None:
         badges=tuple(sorted(badges)),
         reply_to_id=(p.get("replies_to") or {}).get("message_id"),
         emotes=tuple(_EMOTE_RE.findall(str(p.get("content", "")))),
+        avatar_url=str(sender.get("profile_picture") or ""),
     )
 
 

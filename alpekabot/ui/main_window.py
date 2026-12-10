@@ -40,6 +40,7 @@ from ..integrations.vtube_studio import VTSState, VTSStatus
 from ..paths import IS_FROZEN
 from ..platforms.base import PlatformError
 from . import theme as t
+from .chat_avatars import ChatAvatars
 from .chat_view import ChatView
 from .commands_tab import CommandsTab
 from .connections_dialog import ConnectionsDialog
@@ -120,6 +121,9 @@ class MainWindow(QMainWindow):
 
         # ------------------------------------------------------------ páginas
         self.chat = ChatView()
+        self.avatars = ChatAvatars(bot.platforms, lambda: bot.config.ui.chat_avatars, bot.chat_avatar_dir(), self)
+        bot.bus.chat_avatars_changed.connect(self.avatars.updated)  # al activarlas o apagarlas se repinta
+        self.chat.set_avatars(self.avatars)
         self.chat.set_bot_check(self._is_bot_message)
         self.chat.send_requested.connect(self._on_send)
         self.chat.moderation_requested.connect(self._on_moderation_requested)

@@ -228,7 +228,21 @@ class SettingsDialog(ModalDialog):
         lay.addWidget(self._language)
         lay.addWidget(self._language_note)
         lay.addWidget(self._restart_button, 0, Qt.AlignLeft)
-        return self._scrolled(box)
+
+        self._avatars = Toggle(self.bot.config.ui.chat_avatars)
+        self._avatars.toggled.connect(self.bot.set_chat_avatars)
+        avatars_note = QLabel(_("The pictures come from Twitch and Kick and are kept on this computer for 30 days."))
+        avatars_note.setWordWrap(True)
+        avatars_note.setStyleSheet(f"color:{t.TEXT_3}")
+        chat_box = QGroupBox(_("Chat"))
+        chat_lay = QVBoxLayout(chat_box)
+        row = QHBoxLayout()
+        row.addWidget(QLabel(_("Show profile pictures in the chat")))
+        row.addStretch(1)
+        row.addWidget(self._avatars)
+        chat_lay.addLayout(row)
+        chat_lay.addWidget(avatars_note)
+        return self._scrolled(box, chat_box)
 
     def _on_language(self, _index: int) -> None:
         code = self._language.currentData()

@@ -115,6 +115,10 @@ class PlatformClient(ABC):
         """URL de la foto de perfil de la cuenta del streamer, o ``None`` si no se conoce."""
         return None
 
+    async def profile_images(self, user_ids: list[str]) -> dict[str, str]:
+        """Fotos de perfil de varios usuarios a la vez: {id: dirección}. Vacío si la plataforma no lo permite."""
+        return {}
+
     # -------------------------------------------- título y categoría
     async def refresh_stream(self) -> None:
         """Vuelve a consultar el estado del directo (``stream_info``). Errores: ``PlatformError``."""

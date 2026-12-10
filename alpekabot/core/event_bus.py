@@ -39,4 +39,5 @@ class EventBus(QObject):
     # TTS: cambió la cola, el mensaje que suena o el último error
     tts_changed = Signal()
     assistant_changed = Signal()  # cambió un ajuste del asistente
+    chat_avatars_changed = Signal()  # se activaron o apagaron las fotos de perfil del chat
     assistant_event = Signal(str, str)  # (texto, tipo ok|info|error): lo que entendió y lo que hizo el asistente
