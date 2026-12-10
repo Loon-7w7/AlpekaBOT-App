@@ -169,7 +169,8 @@ class TwitchClient(PlatformClient):
             return
         stream = await first(api.get_streams(user_id=[streamer.user_id]))
         if stream is not None:
-            info = StreamInfo(Platform.TWITCH, True, stream.title, stream.game_name, stream.started_at)
+            info = StreamInfo(Platform.TWITCH, True, stream.title, stream.game_name, stream.started_at,
+                              stream.viewer_count)
         else:
             channels = await api.get_channel_information(streamer.user_id)
             ch = channels[0] if channels else None

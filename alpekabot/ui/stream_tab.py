@@ -16,12 +16,14 @@ from PySide6.QtWidgets import QBoxLayout, QComboBox, QCompleter, QFrame, QLabel,
 from ..core.util import spawn
 from ..core.models import ConnectionState, Permission, Platform, StreamInfo
 from ..features.stream_control import category_text
-from ..platforms.base import PlatformError
+from ..platforms.base import PlatformError, open_in_browser
 from ..platforms.twitch.client import MAX_TITLE_LEN
 from ..i18n import _
 from . import theme as t
 from .commands_tab import scroll_page
 from .widgets import FlexWidth, Pill, PlatformPicker, button, frame, hbox, icon_label, label, vbox
+
+TICK_MS = 1000  # el reloj del directo avanza cada segundo, solo mientras la página se ve
 
 log = logging.getLogger(__name__)
 
@@ -56,30 +58,66 @@ class _Elided(QLabel):
         self.setText(self.fontMetrics().elidedText(self._full, Qt.ElideRight, max(40, self.width())))
 
 
-class PlatformStatus(QFrame):
-    """Tarjeta pequeña con el estado actual de una plataforma."""
+class StatCard(QFrame):
+    """Cifra grande con su título (espectadores, tiempo en directo…)."""
 
-    def __init__(self, platform: Platform) -> None:
+    def __init__(self, icon: str, caption: str, color: str) -> None:
+        super().__init__()
+        self.setObjectName("cardInner")
+        self._value = label("—", size=28, bold=True, mono=True)
+        self._hint = _Elided(f"color: {t.TEXT_3}; font-size: 11px;")
+        self.setLayout(vbox(hbox(icon_label(icon, color, 16), label(caption, "sectionTitle"), None, spacing=8),
+                            self._value, self._hint, spacing=6, margins=(18, 14, 18, 14)))
+
+    def show_value(self, value: str, hint: str = "") -> None:
+        self._value.setText(value)
+        self._hint.set_full(hint)
+
+
+class PlatformStatus(QFrame):
+    """Tarjeta con el estado de una plataforma: espectadores, tiempo, título, categoría y accesos rápidos."""
+
+    def __init__(self, platform: Platform, on_open, on_clip) -> None:
         super().__init__()
         self.setObjectName("cardInner")
         self.platform = platform
+        self._info = StreamInfo(platform)
         color = t.PLATFORM_COLORS[platform.value]
+        self.setStyleSheet(f"QFrame#cardInner {{ border-left: 3px solid {color}; }}")  # franja del color de la plataforma
         self._pill = Pill("", t.TEXT_3, size=10)
         self.title_label = _Elided("font-size: 14px; font-weight: 600;")
         self.game_label = _Elided(f"color: {t.TEXT_2}; font-size: 12px;")
+        self._viewers = label("—", size=22, bold=True, mono=True)
+        self._clock = label("—", size=22, bold=True, mono=True)
+        self.open_btn = button(_("Open channel"), "external-link", slot=lambda: on_open(platform))
+        self.clip_btn = button(_("Make clip"), "scissors", slot=lambda: on_clip(platform))
         head = hbox(icon_label("tv" if platform is Platform.TWITCH else "zap", color, 16),
                     label(platform.label, size=13, bold=True), None, self._pill, spacing=8)
-        self.setLayout(vbox(head, self.title_label, self.game_label, spacing=6, margins=(14, 12, 14, 12)))
+        numbers = hbox(vbox(self._viewers, label(_("viewers"), color=t.TEXT_3, size=11), spacing=0),
+                       vbox(self._clock, label(_("live time"), color=t.TEXT_3, size=11), spacing=0),
+                       None, spacing=28)
+        self.setLayout(vbox(head, numbers, self.title_label, self.game_label,
+                            hbox(self.open_btn, self.clip_btn, None, spacing=8), spacing=8, margins=(16, 14, 14, 14)))
 
     def show_info(self, connected: bool, info: StreamInfo) -> None:
+        self._info = info
         if not connected:
             self._pill.set(_("NOT CONNECTED"), t.TEXT_3)
         elif info.is_live:
-            self._pill.set(_("LIVE · {0}").format(info.uptime_text), t.RED)
+            self._pill.set(_("LIVE"), t.RED)
         else:
             self._pill.set("OFFLINE", t.TEXT_2)
+        self._viewers.setText("—" if info.viewers is None or not info.is_live else f"{info.viewers:,}")
         self.title_label.set_full(info.title or ("—" if connected else _("Connect the platform to see it")))
         self.game_label.set_full(_("Category: {0}").format(info.game) if info.game else _("No category"))
+        self.open_btn.setEnabled(connected)
+        self.clip_btn.setEnabled(connected and info.is_live)
+        self.clip_btn.setToolTip("" if info.is_live else _("Only while you are live"))
+        self.tick()
+
+    def tick(self) -> None:
+        """Pone al día el reloj (cada segundo mientras la página se ve)."""
+        self._clock.setText(self._info.uptime_clock)
 
 
 class StreamTab(QWidget):
@@ -94,9 +132,18 @@ class StreamTab(QWidget):
         self._search_task: asyncio.Task | None = None
         self.actions = None
 
-        self._status = {p: PlatformStatus(p) for p in Platform}
+        self._status = {p: PlatformStatus(p, self._open_channel, self._make_clip) for p in Platform}
         status_card = frame("card", vbox(label(_("CURRENT STATUS"), "sectionTitle"), *self._status.values(),
                                          spacing=12, margins=(20, 16, 20, 18)))
+        self._kpi_viewers = StatCard("users", _("VIEWERS"), t.ACCENT)
+        self._kpi_time = StatCard("clock", _("TIME LIVE"), t.GREEN)
+        self._kpi_live = StatCard("radio", _("LIVE ON"), t.RED)
+        kpis = hbox(self._kpi_viewers, self._kpi_time, self._kpi_live, spacing=16)
+        for i in range(3):
+            kpis.setStretchFactor(kpis.itemAt(i).widget(), 1)
+        self._clock_timer = QTimer(self)
+        self._clock_timer.setInterval(TICK_MS)
+        self._clock_timer.timeout.connect(self._tick)
 
         self._picker = PlatformPicker(frozenset(bot.stream.connected() or Platform))
 
@@ -134,7 +181,7 @@ class StreamTab(QWidget):
         self._clip_perm.currentIndexChanged.connect(self._on_clip_permission)
 
         edit_card = frame("cardHi", vbox(
-            hbox(label("CAMBIAR", "sectionTitle"), None, current),
+            hbox(label(_("CHANGE"), "sectionTitle"), None, current),
             label(_("Apply on"), color=t.TEXT_2, size=12), self._picker,
             label(_("Title"), color=t.TEXT_2, size=12),
             hbox(self._title_edit, self._title_count, self._apply_title, spacing=10),
@@ -154,7 +201,7 @@ class StreamTab(QWidget):
         columns = self._columns = hbox(left, right, spacing=22)
         columns.setStretchFactor(left, 1)
         columns.setStretchFactor(right, 1)
-        self.setLayout(vbox(scroll_page(vbox(columns, None, margins=(28, 22, 28, 24))), spacing=0))
+        self.setLayout(vbox(scroll_page(vbox(kpis, columns, None, spacing=20, margins=(28, 22, 28, 24))), spacing=0))
 
         bot.bus.stream_status.connect(lambda _info: self.refresh())
         bot.bus.connection_state.connect(lambda *_args: self.refresh())
@@ -178,7 +225,43 @@ class StreamTab(QWidget):
         for p, card in self._status.items():
             client = self._bot.platforms[p]
             card.show_info(client.state is ConnectionState.CONNECTED, client.stream_info)
+        self._update_kpis()
         self._set_enabled()
+
+    def _update_kpis(self) -> None:
+        live = [(p, c.stream_info) for p, c in self._bot.platforms.items()
+                if c.state is ConnectionState.CONNECTED and c.stream_info.is_live]
+        counted = [(p, i.viewers) for p, i in live if i.viewers is not None]
+        self._kpi_viewers.show_value(f"{sum(v for _p, v in counted):,}" if counted else "—",
+                                     " · ".join(f"{p.label} {v:,}" for p, v in counted))
+        started = [i for _p, i in live if i.started_at is not None]
+        first = min(started, key=lambda i: i.started_at, default=None)
+        self._kpi_time.show_value(first.uptime_clock if first else "—",
+                                  _("since {0}").format(first.started_at.astimezone().strftime("%H:%M")) if first else "")
+        self._kpi_live.show_value(f"{len(live)}/{len(Platform)}",
+                                  ", ".join(p.label for p, _i in live) or _("You are not live"))
+
+    def _tick(self) -> None:
+        for card in self._status.values():
+            card.tick()
+        self._update_kpis()
+
+    def _open_channel(self, platform: Platform) -> None:
+        url = self._bot.platforms[platform].channel_url
+        if url:
+            spawn(open_in_browser(url))
+
+    def _make_clip(self, platform: Platform) -> None:
+        spawn(self._clip(platform))
+
+    async def _clip(self, platform: Platform) -> None:
+        try:
+            url = await self._bot.stream.make_clip(platform)
+        except PlatformError as exc:
+            self._show_result(_("The clip could not be made: {0}").format(exc), False)
+            return
+        self._show_result(_("Clip created: {0}").format(url) if url else _("Wait a little before making another clip."),
+                          bool(url))
 
     def _set_enabled(self) -> None:
         any_on = bool(self._bot.stream.connected())
@@ -188,8 +271,14 @@ class StreamTab(QWidget):
 
     def showEvent(self, event) -> None:  # noqa: N802 (Qt)
         super().showEvent(event)
+        self._clock_timer.start()  # el reloj solo corre mientras la página se ve
+        self._tick()
         if not self._title_edit.text() and not self._game_edit.text():
             self._fill_current()
+
+    def hideEvent(self, event) -> None:  # noqa: N802 (Qt)
+        super().hideEvent(event)
+        self._clock_timer.stop()
 
     def _fill_current(self) -> None:
         """Rellena los campos con lo de la primera plataforma elegida que tenga datos."""

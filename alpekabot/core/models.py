@@ -178,6 +178,16 @@ class StreamInfo:
     title: str = ""
     game: str = ""
     started_at: datetime | None = None  # con zona horaria (UTC)
+    viewers: int | None = None          # None = la plataforma no lo dijo
+
+    @property
+    def uptime_clock(self) -> str:
+        """Tiempo en directo como reloj (1:23:45); «—» si no está en directo."""
+        if not self.is_live or self.started_at is None:
+            return "—"
+        secs = max(0, int((datetime.now(timezone.utc) - self.started_at).total_seconds()))
+        h, rest = divmod(secs, 3600)
+        return f"{h}:{rest // 60:02d}:{rest % 60:02d}"
 
     @property
     def uptime_text(self) -> str:

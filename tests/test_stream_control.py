@@ -352,6 +352,22 @@ def test_pagina_directo_sin_conexion_desactiva(env):
     assert page._result.text() == "Elige al menos una plataforma conectada."
 
 
+def test_pagina_directo_muestra_espectadores_y_tiempo(env):
+    from datetime import datetime, timedelta, timezone
+
+    from alpekabot.ui.stream_tab import StreamTab
+    bot, _service = env
+    started = datetime.now(timezone.utc) - timedelta(hours=1, minutes=2, seconds=3)
+    bot.platforms[Platform.TWITCH].stream_info = StreamInfo(Platform.TWITCH, True, "T", "G", started, 1200)
+    bot.platforms[Platform.KICK].stream_info = StreamInfo(Platform.KICK, True, "T", "G", started, None)  # Kick no dijo
+    page = StreamTab(bot)
+    assert page._kpi_viewers._value.text() == "1,200"       # los que no informan no suman
+    assert page._kpi_time._value.text().startswith("1:02:")
+    assert page._kpi_live._value.text() == "2/2"
+    assert page._status[Platform.TWITCH].clip_btn.isEnabled()
+    assert StreamInfo(Platform.TWITCH).uptime_clock == "—"  # sin directo no hay reloj
+
+
 # -------------------------------------------------------------------- !clip
 SUB = ("subscriber",)
 def _clip_env(env, clock):

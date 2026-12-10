@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AlpekaBOT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-10 14:59-0600\n"
+"POT-Creation-Date: 2026-12-10 15:56-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -46,7 +46,7 @@ msgstr ""
 msgid "Now playing"
 msgstr ""
 
-#: alpekabot/core/models.py:42 alpekabot/ui/shell.py:371
+#: alpekabot/core/models.py:42 alpekabot/ui/shell.py:374
 msgid "Disconnected"
 msgstr ""
 
@@ -146,7 +146,7 @@ msgstr ""
 msgid "“Alpeka, next song”"
 msgstr ""
 
-#: alpekabot/features/assistant.py:65 alpekabot/ui/shell.py:409 alpekabot/ui/songs_tab.py:384
+#: alpekabot/features/assistant.py:65 alpekabot/ui/shell.py:412 alpekabot/ui/songs_tab.py:384
 msgid "Previous song"
 msgstr ""
 
@@ -498,7 +498,7 @@ msgstr ""
 msgid "A new clip of $channel on $platform. Watch it and share it!"
 msgstr ""
 
-#: alpekabot/features/discord.py:91 alpekabot/ui/stream_tab.py:141
+#: alpekabot/features/discord.py:91 alpekabot/ui/stream_tab.py:188
 msgid "Category"
 msgstr ""
 
@@ -748,7 +748,7 @@ msgid "The message is longer than {0} characters."
 msgstr ""
 
 #: alpekabot/features/reactions.py:411 alpekabot/platforms/kick/client.py:98
-#: alpekabot/platforms/twitch/client.py:441 alpekabot/platforms/twitch/client.py:446
+#: alpekabot/platforms/twitch/client.py:442 alpekabot/platforms/twitch/client.py:447
 msgid "Anonymous"
 msgstr ""
 
@@ -946,7 +946,7 @@ msgstr ""
 msgid "🗑 Queue cleared ({0} songs)."
 msgstr ""
 
-#: alpekabot/features/stream_control.py:53 alpekabot/ui/stream_tab.py:268
+#: alpekabot/features/stream_control.py:53 alpekabot/ui/stream_tab.py:357
 msgid " and "
 msgstr ""
 
@@ -1005,7 +1005,7 @@ msgstr ""
 msgid "{0} has no title."
 msgstr ""
 
-#: alpekabot/features/stream_control.py:215 alpekabot/ui/stream_tab.py:268
+#: alpekabot/features/stream_control.py:215 alpekabot/ui/stream_tab.py:357
 #, python-brace-format
 msgid "Title changed on {0}."
 msgstr ""
@@ -1460,82 +1460,82 @@ msgstr ""
 msgid "The Kick keys do not match the saved accounts. Connect them again."
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:361
+#: alpekabot/platforms/kick/client.py:362
 #, python-brace-format
 msgid "Kick could not search the category: {0}"
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:372 alpekabot/platforms/twitch/client.py:297
+#: alpekabot/platforms/kick/client.py:373 alpekabot/platforms/twitch/client.py:298
 msgid "The title cannot be empty"
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:379 alpekabot/platforms/kick/client.py:392
-#: alpekabot/platforms/kick/client.py:442
+#: alpekabot/platforms/kick/client.py:380 alpekabot/platforms/kick/client.py:393
+#: alpekabot/platforms/kick/client.py:443
 msgid " Reconnect the Kick streamer account."
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:380
+#: alpekabot/platforms/kick/client.py:381
 #, python-brace-format
 msgid "Kick did not let the title or category change: {0}{1}"
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:393 alpekabot/platforms/kick/client.py:443
+#: alpekabot/platforms/kick/client.py:394 alpekabot/platforms/kick/client.py:444
 #, python-brace-format
 msgid "Kick did not let me {0}: {1}{2}"
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:396 alpekabot/platforms/twitch/client.py:361
+#: alpekabot/platforms/kick/client.py:397 alpekabot/platforms/twitch/client.py:362
 msgid "read the rewards"
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:401 alpekabot/platforms/twitch/client.py:366
+#: alpekabot/platforms/kick/client.py:402 alpekabot/platforms/twitch/client.py:367
 msgid "create the reward"
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:403
+#: alpekabot/platforms/kick/client.py:404
 msgid "Kick did not return the reward that was made."
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:407 alpekabot/platforms/twitch/client.py:373
+#: alpekabot/platforms/kick/client.py:408 alpekabot/platforms/twitch/client.py:374
 msgid "delete the reward"
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:410 alpekabot/platforms/twitch/client.py:378
+#: alpekabot/platforms/kick/client.py:411 alpekabot/platforms/twitch/client.py:379
 msgid "update the redeem"
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:413
+#: alpekabot/platforms/kick/client.py:414
 #, python-brace-format
 msgid "Kick did not accept the change to the redeem ({0})"
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:421 alpekabot/platforms/kick/client.py:435
+#: alpekabot/platforms/kick/client.py:422 alpekabot/platforms/kick/client.py:436
 msgid "Kick is not connected"
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:423 alpekabot/platforms/twitch/client.py:213
+#: alpekabot/platforms/kick/client.py:424 alpekabot/platforms/twitch/client.py:214
 #, python-brace-format
 msgid "The message is longer than {0} characters"
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:427
+#: alpekabot/platforms/kick/client.py:428
 #, python-brace-format
 msgid "Kick refused the message: {0}"
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:429
+#: alpekabot/platforms/kick/client.py:430
 msgid "Kick dropped the message."
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:447 alpekabot/platforms/twitch/client.py:245
+#: alpekabot/platforms/kick/client.py:448 alpekabot/platforms/twitch/client.py:246
 msgid "delete the message"
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:452 alpekabot/platforms/twitch/client.py:251
+#: alpekabot/platforms/kick/client.py:453 alpekabot/platforms/twitch/client.py:252
 msgid "mute the user"
 msgstr ""
 
-#: alpekabot/platforms/kick/client.py:470
+#: alpekabot/platforms/kick/client.py:471
 #, python-brace-format
 msgid "Kick could not look up that user: {0}"
 msgstr ""
@@ -1624,75 +1624,75 @@ msgstr ""
 msgid "Twitch did not answer ({0})"
 msgstr ""
 
-#: alpekabot/platforms/twitch/client.py:211 alpekabot/platforms/twitch/client.py:229
-#: alpekabot/platforms/twitch/client.py:346
+#: alpekabot/platforms/twitch/client.py:212 alpekabot/platforms/twitch/client.py:230
+#: alpekabot/platforms/twitch/client.py:347
 msgid "Twitch is not connected"
 msgstr ""
 
-#: alpekabot/platforms/twitch/client.py:220
+#: alpekabot/platforms/twitch/client.py:221
 #, python-brace-format
 msgid "Twitch refused the message ({0})"
 msgstr ""
 
-#: alpekabot/platforms/twitch/client.py:222
+#: alpekabot/platforms/twitch/client.py:223
 msgid "unknown reason"
 msgstr ""
 
-#: alpekabot/platforms/twitch/client.py:223
+#: alpekabot/platforms/twitch/client.py:224
 #, python-brace-format
 msgid "Twitch dropped the message: {0}"
 msgstr ""
 
-#: alpekabot/platforms/twitch/client.py:238
+#: alpekabot/platforms/twitch/client.py:239
 msgid "the bot"
 msgstr ""
 
-#: alpekabot/platforms/twitch/client.py:240
+#: alpekabot/platforms/twitch/client.py:241
 #, python-brace-format
 msgid "Twitch did not let me {0} ({1}). Check that {2} is a moderator of the channel (type /mod {3} in your chat)."
 msgstr ""
 
-#: alpekabot/platforms/twitch/client.py:268
+#: alpekabot/platforms/twitch/client.py:269
 msgid "Twitch could not look up that user"
 msgstr ""
 
-#: alpekabot/platforms/twitch/client.py:289
+#: alpekabot/platforms/twitch/client.py:290
 msgid "Twitch could not search the category"
 msgstr ""
 
-#: alpekabot/platforms/twitch/client.py:299
+#: alpekabot/platforms/twitch/client.py:300
 #, python-brace-format
 msgid "The Twitch title allows at most {0} characters"
 msgstr ""
 
-#: alpekabot/platforms/twitch/client.py:309
+#: alpekabot/platforms/twitch/client.py:310
 #, python-brace-format
 msgid ""
 "Twitch did not let the title or category change ({0}). If it keeps happening, connect the Twitch streamer "
 "account again."
 msgstr ""
 
-#: alpekabot/platforms/twitch/client.py:325
+#: alpekabot/platforms/twitch/client.py:326
 #, python-brace-format
 msgid "Twitch did not let the clip be made ({0}). If it keeps happening, connect the streamer account again."
 msgstr ""
 
-#: alpekabot/platforms/twitch/client.py:334
+#: alpekabot/platforms/twitch/client.py:335
 msgid "Twitch did not finish saving the clip"
 msgstr ""
 
-#: alpekabot/platforms/twitch/client.py:356
+#: alpekabot/platforms/twitch/client.py:357
 #, python-brace-format
 msgid ""
 "Twitch did not let me {0} ({1}). Channel points need an affiliate or partner account, and the streamer "
 "account must be connected again with the new permissions."
 msgstr ""
 
-#: alpekabot/platforms/twitch/client.py:393
+#: alpekabot/platforms/twitch/client.py:394
 msgid "channel point rewards"
 msgstr ""
 
-#: alpekabot/platforms/twitch/client.py:397
+#: alpekabot/platforms/twitch/client.py:398
 msgid "gifted subs"
 msgstr ""
 
@@ -1772,7 +1772,7 @@ msgstr ""
 msgid "It would run: {0}"
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:105 alpekabot/ui/shell.py:249
+#: alpekabot/ui/assistant_tab.py:105 alpekabot/ui/shell.py:252
 msgid "Voice assistant"
 msgstr ""
 
@@ -2066,7 +2066,7 @@ msgid "Shows the stream title; mods can change it."
 msgstr ""
 
 #: alpekabot/ui/commands_tab.py:81 alpekabot/ui/commands_tab.py:82 alpekabot/ui/commands_tab.py:83
-#: alpekabot/ui/commands_tab.py:86 alpekabot/ui/shell.py:241
+#: alpekabot/ui/commands_tab.py:86 alpekabot/ui/shell.py:244
 msgid "Live"
 msgstr ""
 
@@ -2407,7 +2407,7 @@ msgstr ""
 msgid "Send test"
 msgstr ""
 
-#: alpekabot/ui/discord_tab.py:139 alpekabot/ui/stream_tab.py:139 alpekabot/ui/vtube_tab.py:787
+#: alpekabot/ui/discord_tab.py:139 alpekabot/ui/stream_tab.py:186 alpekabot/ui/vtube_tab.py:787
 msgid "Title"
 msgstr ""
 
@@ -2457,7 +2457,7 @@ msgstr ""
 msgid "CRITICAL"
 msgstr ""
 
-#: alpekabot/ui/log_panel.py:58 alpekabot/ui/shell.py:251 alpekabot/ui/shell.py:430
+#: alpekabot/ui/log_panel.py:58 alpekabot/ui/shell.py:254 alpekabot/ui/shell.py:433
 msgid "Console & logs"
 msgstr ""
 
@@ -2571,7 +2571,7 @@ msgstr ""
 msgid "Only moderators and the streamer"
 msgstr ""
 
-#: alpekabot/ui/moderation_tab.py:53 alpekabot/ui/shell.py:246
+#: alpekabot/ui/moderation_tab.py:53 alpekabot/ui/shell.py:249
 msgid "Moderation & filters"
 msgstr ""
 
@@ -2992,7 +2992,7 @@ msgstr ""
 msgid "Remove the saved sign-in of the {0} account?"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:158 alpekabot/ui/shell.py:250 alpekabot/ui/songs_tab.py:349
+#: alpekabot/ui/settings_dialog.py:158 alpekabot/ui/shell.py:253 alpekabot/ui/songs_tab.py:349
 #: alpekabot/ui/tts_tab.py:297
 msgid "Settings"
 msgstr ""
@@ -3177,89 +3177,89 @@ msgstr ""
 msgid "You have the latest version."
 msgstr ""
 
-#: alpekabot/ui/shell.py:240
+#: alpekabot/ui/shell.py:243
 msgid "MAIN SECTION"
 msgstr ""
 
-#: alpekabot/ui/shell.py:240
+#: alpekabot/ui/shell.py:243
 msgid "Live chat"
 msgstr ""
 
-#: alpekabot/ui/shell.py:242
+#: alpekabot/ui/shell.py:245
 msgid "Commands"
 msgstr ""
 
-#: alpekabot/ui/shell.py:243
+#: alpekabot/ui/shell.py:246
 msgid "Timers"
 msgstr ""
 
-#: alpekabot/ui/shell.py:244 alpekabot/ui/songs_tab.py:325
+#: alpekabot/ui/shell.py:247 alpekabot/ui/songs_tab.py:325
 msgid "Songs & requests"
 msgstr ""
 
-#: alpekabot/ui/shell.py:245 alpekabot/ui/tts_tab.py:280
+#: alpekabot/ui/shell.py:248 alpekabot/ui/tts_tab.py:280
 msgid "Text to voice"
 msgstr ""
 
-#: alpekabot/ui/shell.py:246
+#: alpekabot/ui/shell.py:249
 msgid "AUTOMATION"
 msgstr ""
 
-#: alpekabot/ui/shell.py:271 alpekabot/ui/shell.py:352
+#: alpekabot/ui/shell.py:274 alpekabot/ui/shell.py:355
 msgid "No account"
 msgstr ""
 
-#: alpekabot/ui/shell.py:276
+#: alpekabot/ui/shell.py:279
 msgid "Connections: connect or disconnect Twitch and Kick"
 msgstr ""
 
-#: alpekabot/ui/shell.py:285 alpekabot/ui/shell.py:345
+#: alpekabot/ui/shell.py:288 alpekabot/ui/shell.py:348
 msgid "Click to choose which account is shown (Twitch or Kick)"
 msgstr ""
 
-#: alpekabot/ui/shell.py:344 alpekabot/ui/shell.py:354
+#: alpekabot/ui/shell.py:347 alpekabot/ui/shell.py:357
 #, python-brace-format
 msgid "{0}: click to choose the account that is shown"
 msgstr ""
 
-#: alpekabot/ui/shell.py:371
+#: alpekabot/ui/shell.py:374
 msgid "Online"
 msgstr ""
 
-#: alpekabot/ui/shell.py:397 alpekabot/ui/shell.py:467 alpekabot/ui/tts_tab.py:684
+#: alpekabot/ui/shell.py:400 alpekabot/ui/shell.py:470 alpekabot/ui/tts_tab.py:684
 msgid "WAITING"
 msgstr ""
 
-#: alpekabot/ui/shell.py:399 alpekabot/ui/shell.py:400 alpekabot/ui/shell.py:469 alpekabot/ui/songs_tab.py:366
+#: alpekabot/ui/shell.py:402 alpekabot/ui/shell.py:403 alpekabot/ui/shell.py:472 alpekabot/ui/songs_tab.py:366
 #: alpekabot/ui/songs_tab.py:810
 msgid "Nothing playing"
 msgstr ""
 
-#: alpekabot/ui/shell.py:410 alpekabot/ui/songs_tab.py:381
+#: alpekabot/ui/shell.py:413 alpekabot/ui/songs_tab.py:381
 msgid "Play / pause"
 msgstr ""
 
-#: alpekabot/ui/shell.py:412 alpekabot/ui/songs_tab.py:385 alpekabot/ui/tts_tab.py:341
+#: alpekabot/ui/shell.py:415 alpekabot/ui/songs_tab.py:385 alpekabot/ui/tts_tab.py:341
 msgid "Skip"
 msgstr ""
 
-#: alpekabot/ui/shell.py:413 alpekabot/ui/songs_tab.py:386
+#: alpekabot/ui/shell.py:416 alpekabot/ui/songs_tab.py:386
 msgid "Stop"
 msgstr ""
 
-#: alpekabot/ui/shell.py:474 alpekabot/ui/songs_tab.py:817
+#: alpekabot/ui/shell.py:477 alpekabot/ui/songs_tab.py:817
 msgid "PAUSED"
 msgstr ""
 
-#: alpekabot/ui/shell.py:474
+#: alpekabot/ui/shell.py:477
 msgid "NOW PLAYING"
 msgstr ""
 
-#: alpekabot/ui/shell.py:475 alpekabot/ui/songs_tab.py:429 alpekabot/ui/songs_tab.py:822
+#: alpekabot/ui/shell.py:478 alpekabot/ui/songs_tab.py:429 alpekabot/ui/songs_tab.py:822
 msgid "Reserve list"
 msgstr ""
 
-#: alpekabot/ui/shell.py:476
+#: alpekabot/ui/shell.py:479
 #, python-brace-format
 msgid "Asked by: <span style='color:{0}'>{1}</span>"
 msgstr ""
@@ -3355,7 +3355,7 @@ msgstr ""
 msgid "The queue is empty. Viewers ask for songs with !sr <link or name>."
 msgstr ""
 
-#: alpekabot/ui/songs_tab.py:485 alpekabot/ui/stream_tab.py:132 alpekabot/ui/tts_tab.py:411
+#: alpekabot/ui/songs_tab.py:485 alpekabot/ui/stream_tab.py:179 alpekabot/ui/tts_tab.py:411
 msgid "All viewers"
 msgstr ""
 
@@ -3533,109 +3533,167 @@ msgstr ""
 msgid "Starting…"
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:76
+#: alpekabot/ui/stream_tab.py:92
+msgid "Open channel"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:93
+msgid "Make clip"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:96
+msgid "viewers"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:97
+msgid "live time"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:105
 msgid "NOT CONNECTED"
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:78
-#, python-brace-format
-msgid "LIVE · {0}"
+#: alpekabot/ui/stream_tab.py:107
+msgid "LIVE"
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:81
+#: alpekabot/ui/stream_tab.py:111
 msgid "Connect the platform to see it"
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:82
+#: alpekabot/ui/stream_tab.py:112
 #, python-brace-format
 msgid "Category: {0}"
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:82
+#: alpekabot/ui/stream_tab.py:112
 msgid "No category"
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:86
-msgid "Live (title and category)"
-msgstr ""
-
-#: alpekabot/ui/stream_tab.py:98
-msgid "CURRENT STATUS"
-msgstr ""
-
-#: alpekabot/ui/stream_tab.py:104
-msgid "Stream title"
-msgstr ""
-
-#: alpekabot/ui/stream_tab.py:110
-msgid "Search a category (for example Just Chatting, Minecraft)"
-msgstr ""
-
-#: alpekabot/ui/stream_tab.py:123
-msgid "Apply title"
+#: alpekabot/ui/stream_tab.py:115
+msgid "Only while you are live"
 msgstr ""
 
 #: alpekabot/ui/stream_tab.py:124
-msgid "Apply category"
+msgid "Live (title and category)"
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:125
-msgid "Use current"
-msgstr ""
-
-#: alpekabot/ui/stream_tab.py:126
-msgid "Copies the current title and category into the fields"
+#: alpekabot/ui/stream_tab.py:136
+msgid "CURRENT STATUS"
 msgstr ""
 
 #: alpekabot/ui/stream_tab.py:138
+msgid "VIEWERS"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:139
+msgid "TIME LIVE"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:140
+msgid "LIVE ON"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:151
+msgid "Stream title"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:157
+msgid "Search a category (for example Just Chatting, Minecraft)"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:170
+msgid "Apply title"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:171
+msgid "Apply category"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:172
+msgid "Use current"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:173
+msgid "Copies the current title and category into the fields"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:184
+msgid "CHANGE"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:185
 msgid "Apply on"
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:145
+#: alpekabot/ui/stream_tab.py:192
 msgid "Who can use !clip (makes a clip of your stream)"
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:147
+#: alpekabot/ui/stream_tab.py:194
 msgid "In chat: !title and !game (mods can change them; “!title twitch …” changes just one platform)."
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:187
+#: alpekabot/ui/stream_tab.py:240
+#, python-brace-format
+msgid "since {0}"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:242
+msgid "You are not live"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:261
+#, python-brace-format
+msgid "The clip could not be made: {0}"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:263
+#, python-brace-format
+msgid "Clip created: {0}"
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:263
+msgid "Wait a little before making another clip."
+msgstr ""
+
+#: alpekabot/ui/stream_tab.py:270
 msgid "Connect Twitch or Kick first"
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:219
+#: alpekabot/ui/stream_tab.py:308
 #, python-brace-format
 msgid "Searching on {0}…"
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:229
+#: alpekabot/ui/stream_tab.py:318
 #, python-brace-format
 msgid "{0} results on {1}"
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:230
+#: alpekabot/ui/stream_tab.py:319
 #, python-brace-format
 msgid "No results on {0}"
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:245
+#: alpekabot/ui/stream_tab.py:334
 #, python-brace-format
 msgid "Type {0}."
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:249
+#: alpekabot/ui/stream_tab.py:338
 msgid "Choose at least one connected platform."
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:255
+#: alpekabot/ui/stream_tab.py:344
 msgid "a title"
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:261
+#: alpekabot/ui/stream_tab.py:350
 msgid "a category"
 msgstr ""
 
-#: alpekabot/ui/stream_tab.py:279
+#: alpekabot/ui/stream_tab.py:368
 msgid "Applying…"
 msgstr ""
 

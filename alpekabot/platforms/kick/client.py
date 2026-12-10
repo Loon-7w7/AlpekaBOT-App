@@ -312,6 +312,7 @@ class KickClient(PlatformClient):
         self._set_stream(StreamInfo(
             Platform.KICK, live, ch.get("stream_title", ""), (ch.get("category") or {}).get("name", ""),
             parse_time(stream.get("start_time")) if live else None,
+            viewers if live and isinstance(viewers := stream.get("viewer_count"), int) else None,
         ))
 
     # ------------------------------------------------------------ eventos
@@ -328,14 +329,14 @@ class KickClient(PlatformClient):
             cur = self.stream_info
             self._set_stream(StreamInfo(
                 Platform.KICK, live, payload.get("title") or cur.title, cur.game,
-                parse_time(payload.get("started_at")) if live else None,
+                parse_time(payload.get("started_at")) if live else None, cur.viewers if live else None,
             ))
         elif ev_type == "livestream.metadata.updated":
             meta = payload.get("metadata") or {}
             cur = self.stream_info
             self._set_stream(StreamInfo(
                 Platform.KICK, cur.is_live, meta.get("title") or cur.title,
-                (meta.get("category") or {}).get("name") or cur.game, cur.started_at,
+                (meta.get("category") or {}).get("name") or cur.game, cur.started_at, cur.viewers,
             ))
         else:
             ev = channel_event_from_payload(ev_type, payload)
