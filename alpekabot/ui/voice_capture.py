@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from collections import deque
@@ -14,6 +15,7 @@ from ..core.util import spawn
 from ..features.assistant import AssistantService
 from ..i18n import _
 from ..integrations import speech
+from .assistant_sounds import AssistantSounds
 from .hotkey import GlobalHotkey
 from .tts_player import device_id
 from .voice_detector import SAMPLE_RATE, level_of
@@ -117,14 +119,25 @@ class UtteranceRecorder(QObject):
                 self.utterance.emit(audio, forced)
 
 
+def _loop_running() -> bool:
+    try:
+        asyncio.get_running_loop()
+        return True
+    except RuntimeError:
+        return False
+
+
 class VoiceAssistant(QObject):
     """Une micrófono, Whisper y las órdenes. Se mantiene al día con ``bus.assistant_changed``."""
 
     status_changed = Signal(str)  # off | downloading | loading | listening | error
 
-    def __init__(self, service: AssistantService, bus, is_muted=lambda: False, parent=None) -> None:
+    def __init__(self, service: AssistantService, bus, is_muted=lambda: False, output_device=lambda: "",
+                 parent=None) -> None:
         super().__init__(parent)
         self.service, self.bus = service, bus
+        self._sounds = AssistantSounds(output_device, self)
+        bus.assistant_event.connect(self._on_event)
         self._is_muted = is_muted  # p. ej. mientras suena el TTS: el audio propio no debe dar órdenes
         self.status = "off"
         self._ready_model = ""   # el modelo ya cargado
@@ -163,7 +176,10 @@ class VoiceAssistant(QObject):
         if active and not speech.is_installed():
             self._fail(_("The voice recognition is not installed."))
             active = False
-        if active and self._ready_model != self._model() and self._preparing != self._model():
+        if active and self._ready_model != self._model() and self._preparing != self._model() and _loop_running():
+            # Sin bucle en marcha (la ventana llama a sync() al construirse, con la pantalla de carga procesando
+            # eventos) la tarea fallaba con «no running event loop» y el modelo se quedaba cargando; on_startup
+            # vuelve a llamar a sync() ya con el bucle corriendo.
             self._preparing = self._model()
             spawn(self._prepare(self._preparing))
         ready = self._is_ready() and active
@@ -181,8 +197,11 @@ class VoiceAssistant(QObject):
         self._set_status("loading" if speech.is_downloaded(name) else "downloading")
         try:
             await self._transcriber.prepare(name)
-        except speech.SpeechError as exc:
+        except Exception as exc:  # noqa: BLE001 (cualquier fallo debe sacar al asistente de «cargando»)
             self._preparing = ""
+            if not isinstance(exc, speech.SpeechError):
+                log.exception("Asistente: falló la carga del modelo")
+                exc = speech.SpeechError(_("The speech recognition failed ({0}).").format(type(exc).__name__))
             if self.service.config.enabled:
                 self._fail(str(exc))
             else:
@@ -191,6 +210,10 @@ class VoiceAssistant(QObject):
         self._preparing = ""
         self._ready_model = name
         self.sync()
+
+    def _on_event(self, _text: str, kind: str) -> None:
+        if self.service.config.sounds and kind in ("ok", "error"):
+            self._sounds.play(kind)
 
     def _fail(self, text: str) -> None:
         self._set_status("error")

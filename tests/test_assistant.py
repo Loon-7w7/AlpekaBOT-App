@@ -203,8 +203,39 @@ def test_assistant_page_list_and_editor_preview(bot):
     assert "Make a clip" in editor._result.text() or "Hacer un clip" in editor._result.text()  # noqa: SLF001
 
 
+def test_beeps_play_only_for_ok_and_error_and_can_be_turned_off(bot):
+    import io
+    import wave
+
+    from alpekabot.ui.assistant_sounds import TONES, make_wav
+    from alpekabot.ui.voice_capture import VoiceAssistant
+
+    with wave.open(io.BytesIO(make_wav(TONES["ok"]))) as w:  # un WAV válido y con la duración de sus notas
+        assert w.getnframes() == sum(w.getframerate() * ms // 1000 for _f, ms in TONES["ok"])
+    svc, _stream, _songs = service(bot)
+    va = VoiceAssistant(svc, bot.bus)
+    played = []
+    va._sounds.play = played.append  # noqa: SLF001
+    for kind in ("ok", "error", "info"):
+        bot.bus.assistant_event.emit("x", kind)
+    svc.update(sounds=False)
+    bot.bus.assistant_event.emit("x", "ok")
+    assert played == ["ok", "error"]
+
+
+def test_sync_without_running_loop_does_not_start_loading(bot):
+    """Al construir la ventana aún no corre el bucle: preparar el modelo entonces lo dejaba «cargando» para siempre."""
+    from alpekabot.ui.voice_capture import VoiceAssistant
+
+    svc, _stream, _songs = service(bot)
+    svc.config.enabled, svc.config.mic_device = True, "mic"
+    va = VoiceAssistant(svc, bot.bus)
+    va.sync()
+    assert va._preparing == "" and va.status != "loading"  # noqa: SLF001
+
+
 @pytest.mark.parametrize("text, kind", [
-    ("al peca, saca un clic", CLIP),            # Whisper parte «alpeka» y escribe «clic»
+    ("al peca, saca un clic", CLIP),           # Whisper parte «alpeka» y escribe «clic»
     ("Alpeca, Sakan Clip.", CLIP),              # junta y cambia letras
     ("Alpeca su velvo lo men.", "volume_up"),
     ("Albeca, Bausa La música.", "pause"),

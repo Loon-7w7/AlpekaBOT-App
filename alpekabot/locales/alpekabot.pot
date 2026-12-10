@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AlpekaBOT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 00:02-0600\n"
+"POT-Creation-Date: 2026-12-10 14:59-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,19 +17,19 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: alpekabot/app.py:145
+#: alpekabot/app.py:148
 msgid "Loading modules…"
 msgstr ""
 
-#: alpekabot/app.py:159
+#: alpekabot/app.py:162
 msgid "Getting the bot ready…"
 msgstr ""
 
-#: alpekabot/app.py:161
+#: alpekabot/app.py:164
 msgid "Building the screens…"
 msgstr ""
 
-#: alpekabot/app.py:166
+#: alpekabot/app.py:169
 msgid "Ready"
 msgstr ""
 
@@ -42,7 +42,7 @@ msgstr ""
 msgid "{0}: set up the account in Settings first."
 msgstr ""
 
-#: alpekabot/config.py:126 alpekabot/ui/chat_view.py:327 alpekabot/ui/overlay_dialog.py:179
+#: alpekabot/config.py:127 alpekabot/ui/chat_view.py:327 alpekabot/ui/overlay_dialog.py:179
 msgid "Now playing"
 msgstr ""
 
@@ -266,106 +266,106 @@ msgstr ""
 msgid "“Alpeka, silence the voice”"
 msgstr ""
 
-#: alpekabot/features/assistant.py:199 alpekabot/features/tts.py:302
+#: alpekabot/features/assistant.py:203 alpekabot/features/tts.py:302
 #, python-brace-format
 msgid "Unknown setting: {0}"
 msgstr ""
 
-#: alpekabot/features/assistant.py:209 alpekabot/features/assistant.py:222
+#: alpekabot/features/assistant.py:213 alpekabot/features/assistant.py:226
 msgid "Unknown order."
 msgstr ""
 
-#: alpekabot/features/assistant.py:244
+#: alpekabot/features/assistant.py:248
 #, python-brace-format
 msgid "I heard “{0}” but I did not understand the order."
 msgstr ""
 
-#: alpekabot/features/assistant.py:246
+#: alpekabot/features/assistant.py:250
 msgid "I did not catch the name. Try again."
 msgstr ""
 
-#: alpekabot/features/assistant.py:253
+#: alpekabot/features/assistant.py:257
 msgid "Unexpected error (see the console)."
 msgstr ""
 
-#: alpekabot/features/assistant.py:266
+#: alpekabot/features/assistant.py:270
 #, python-brace-format
 msgid "Added to the queue: {0}"
 msgstr ""
 
-#: alpekabot/features/assistant.py:269
+#: alpekabot/features/assistant.py:273
 #, python-brace-format
 msgid "Skipped: {0}"
 msgstr ""
 
-#: alpekabot/features/assistant.py:269 alpekabot/features/assistant.py:275 alpekabot/features/assistant.py:283
-#: alpekabot/features/assistant.py:297
+#: alpekabot/features/assistant.py:273 alpekabot/features/assistant.py:279 alpekabot/features/assistant.py:287
+#: alpekabot/features/assistant.py:301
 msgid "No song is playing."
 msgstr ""
 
-#: alpekabot/features/assistant.py:272
+#: alpekabot/features/assistant.py:276
 #, python-brace-format
 msgid "Back to: {0}"
 msgstr ""
 
-#: alpekabot/features/assistant.py:272
+#: alpekabot/features/assistant.py:276
 msgid "There is no previous song."
 msgstr ""
 
-#: alpekabot/features/assistant.py:277
+#: alpekabot/features/assistant.py:281
 msgid "Music paused."
 msgstr ""
 
-#: alpekabot/features/assistant.py:280
+#: alpekabot/features/assistant.py:284
 msgid "Music playing."
 msgstr ""
 
-#: alpekabot/features/assistant.py:283
+#: alpekabot/features/assistant.py:287
 #, python-brace-format
 msgid "Playing: {0}"
 msgstr ""
 
-#: alpekabot/features/assistant.py:286 alpekabot/features/assistant.py:291
+#: alpekabot/features/assistant.py:290 alpekabot/features/assistant.py:295
 #, python-brace-format
 msgid "Volume: {0}%"
 msgstr ""
 
-#: alpekabot/features/assistant.py:290
+#: alpekabot/features/assistant.py:294
 msgid "I did not catch the number. Try again."
 msgstr ""
 
-#: alpekabot/features/assistant.py:293
+#: alpekabot/features/assistant.py:297
 #, python-brace-format
 msgid "Queue cleared ({0} songs)."
 msgstr ""
 
-#: alpekabot/features/assistant.py:299
+#: alpekabot/features/assistant.py:303
 #, python-brace-format
 msgid "{0} is already a favorite."
 msgstr ""
 
-#: alpekabot/features/assistant.py:301
+#: alpekabot/features/assistant.py:305
 #, python-brace-format
 msgid "Added to favorites: {0}"
 msgstr ""
 
-#: alpekabot/features/assistant.py:304
+#: alpekabot/features/assistant.py:308
 msgid "Voice silenced."
 msgstr ""
 
-#: alpekabot/features/assistant.py:309
+#: alpekabot/features/assistant.py:313
 msgid "No platform is connected."
 msgstr ""
 
-#: alpekabot/features/assistant.py:318
+#: alpekabot/features/assistant.py:322
 msgid "Title changed."
 msgstr ""
 
-#: alpekabot/features/assistant.py:331
+#: alpekabot/features/assistant.py:335
 msgid "Wait a few seconds before making another clip."
 msgstr ""
 
-#: alpekabot/features/assistant.py:335
+#: alpekabot/features/assistant.py:339
 msgid "Clip created. "
 msgstr ""
 
@@ -543,11 +543,11 @@ msgstr ""
 msgid "Deleted"
 msgstr ""
 
-#: alpekabot/features/moderation.py:47 alpekabot/ui/main_window.py:487 alpekabot/ui/main_window.py:497
+#: alpekabot/features/moderation.py:47 alpekabot/ui/main_window.py:488 alpekabot/ui/main_window.py:498
 msgid "Mute"
 msgstr ""
 
-#: alpekabot/features/moderation.py:48 alpekabot/ui/main_window.py:497 alpekabot/ui/songs_tab.py:608
+#: alpekabot/features/moderation.py:48 alpekabot/ui/main_window.py:498 alpekabot/ui/songs_tab.py:608
 msgid "Block"
 msgstr ""
 
@@ -645,7 +645,7 @@ msgstr ""
 msgid "@{0} Use: !permit user"
 msgstr ""
 
-#: alpekabot/features/moderation.py:596 alpekabot/ui/main_window.py:517
+#: alpekabot/features/moderation.py:596 alpekabot/ui/main_window.py:518
 #, python-brace-format
 msgid "@{0} you can send a link for {1}."
 msgstr ""
@@ -1225,7 +1225,7 @@ msgstr ""
 msgid "The speech recognition stopped working. Try turning the assistant off and on."
 msgstr ""
 
-#: alpekabot/integrations/speech.py:104
+#: alpekabot/integrations/speech.py:104 alpekabot/ui/voice_capture.py:204
 #, python-brace-format
 msgid "The speech recognition failed ({0})."
 msgstr ""
@@ -1788,81 +1788,91 @@ msgstr ""
 msgid "Precise"
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:138
+#: alpekabot/ui/assistant_tab.py:140
 msgid "VOICE ASSISTANT"
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:140
+#: alpekabot/ui/assistant_tab.py:142
 msgid ""
 "Give orders with your voice. The recognition runs on this computer: it needs no internet after the first "
 "download, and the microphone is only used while this is on."
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:142 alpekabot/ui/tts_tab.py:166
+#: alpekabot/ui/assistant_tab.py:144 alpekabot/ui/tts_tab.py:166
 msgid "Microphone"
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:143 alpekabot/ui/tts_tab.py:167
+#: alpekabot/ui/assistant_tab.py:145 alpekabot/ui/tts_tab.py:167
 msgid "Sensitivity"
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:144
+#: alpekabot/ui/assistant_tab.py:146
 msgid "Talk and drag the white marker just below your voice: it only listens when the bar is green."
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:146
+#: alpekabot/ui/assistant_tab.py:148
 msgid "Recognition quality"
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:147
+#: alpekabot/ui/assistant_tab.py:149
 msgid ""
 "A bigger one understands better but is slower and downloads more the first time. If it fails to understand "
 "you, try “Balanced” or “Precise”."
 msgstr ""
 
+#: alpekabot/ui/assistant_tab.py:151
+msgid "Beeps"
+msgstr ""
+
 #: alpekabot/ui/assistant_tab.py:152
+msgid ""
+"A high beep when the order worked and a low one when it was not understood. They play on the same output as"
+" the text to voice."
+msgstr ""
+
+#: alpekabot/ui/assistant_tab.py:157
 msgid "HOW TO CALL IT"
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:153
+#: alpekabot/ui/assistant_tab.py:158
 msgid "Activation word"
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:154
+#: alpekabot/ui/assistant_tab.py:159
 msgid ""
 "Say it before each order. Words that sound alike also work. With speakers, the assistant can hear itself: "
 "use headphones."
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:156
+#: alpekabot/ui/assistant_tab.py:161
 msgid "Shortcut (optional)"
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:157 alpekabot/ui/log_panel.py:72 alpekabot/ui/log_panel.py:97
+#: alpekabot/ui/assistant_tab.py:162 alpekabot/ui/log_panel.py:72 alpekabot/ui/log_panel.py:97
 msgid "Clear"
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:158
+#: alpekabot/ui/assistant_tab.py:163
 msgid "Press it and say the order without the activation word. Use Ctrl or Win with a key."
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:163
+#: alpekabot/ui/assistant_tab.py:168
 msgid "ORDERS"
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:164
+#: alpekabot/ui/assistant_tab.py:169
 msgid "Choose an order to change its phrases, turn it off or try it."
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:187 alpekabot/ui/tts_tab.py:180
+#: alpekabot/ui/assistant_tab.py:192 alpekabot/ui/tts_tab.py:180
 msgid "Choose a microphone"
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:196 alpekabot/ui/tts_tab.py:199
+#: alpekabot/ui/assistant_tab.py:201 alpekabot/ui/tts_tab.py:199
 msgid "Choose a microphone first."
 msgstr ""
 
-#: alpekabot/ui/assistant_tab.py:230
+#: alpekabot/ui/assistant_tab.py:235
 msgid "That shortcut is not valid: use Ctrl or Win plus a letter, a number, F1-F12 or Space."
 msgstr ""
 
@@ -2487,73 +2497,73 @@ msgstr ""
 msgid "Loading text to voice and moderation…"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:154
+#: alpekabot/ui/main_window.py:155
 msgid "Search messages or users…"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:158
+#: alpekabot/ui/main_window.py:159
 msgid "Clear the app chat"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:162
+#: alpekabot/ui/main_window.py:163
 msgid "Building the window…"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:164
+#: alpekabot/ui/main_window.py:165
 msgid "Live chat (Twitch + Kick)"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:238
+#: alpekabot/ui/main_window.py:239
 msgid "Assistant: "
 msgstr ""
 
-#: alpekabot/ui/main_window.py:364
+#: alpekabot/ui/main_window.py:365
 msgid "Welcome to AlpekaBOT. Set up Twitch or Kick in “Settings” to start."
 msgstr ""
 
-#: alpekabot/ui/main_window.py:371
+#: alpekabot/ui/main_window.py:372
 msgid "Press the power button (bottom left) to connect to the chat."
 msgstr ""
 
-#: alpekabot/ui/main_window.py:412
+#: alpekabot/ui/main_window.py:413
 #, python-brace-format
 msgid "AlpekaBOT {0} is available: Settings → Updates."
 msgstr ""
 
-#: alpekabot/ui/main_window.py:469
+#: alpekabot/ui/main_window.py:470
 #, python-brace-format
 msgid "{0}: error sending the message"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:487
+#: alpekabot/ui/main_window.py:488
 #, python-brace-format
 msgid "Minutes to mute {0}:"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:496
+#: alpekabot/ui/main_window.py:497
 #, python-brace-format
 msgid "Reason (optional) for blocking {0}:"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:496
+#: alpekabot/ui/main_window.py:497
 #, python-brace-format
 msgid "Reason (optional) for muting {0}:"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:523
+#: alpekabot/ui/main_window.py:524
 msgid "Unexpected error while moderating (see the console)"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:570
+#: alpekabot/ui/main_window.py:571
 #, python-brace-format
 msgid "{0}: error while connecting ({1})"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:602
+#: alpekabot/ui/main_window.py:603
 msgid "no account"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:626
+#: alpekabot/ui/main_window.py:627
 msgid "No streamer account is connected yet"
 msgstr ""
 
@@ -4048,16 +4058,16 @@ msgstr ""
 msgid "Something went wrong while downloading (see the console)."
 msgstr ""
 
-#: alpekabot/ui/voice_capture.py:164
+#: alpekabot/ui/voice_capture.py:177
 msgid "The voice recognition is not installed."
 msgstr ""
 
-#: alpekabot/ui/voice_capture.py:173
+#: alpekabot/ui/voice_capture.py:189
 #, python-brace-format
 msgid "The shortcut {0} could not be used. Try another one."
 msgstr ""
 
-#: alpekabot/ui/voice_capture.py:201
+#: alpekabot/ui/voice_capture.py:224
 msgid "Listening… say the order."
 msgstr ""
 

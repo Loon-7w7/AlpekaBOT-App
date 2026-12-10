@@ -146,7 +146,8 @@ class MainWindow(QMainWindow):
         self.moderation_page = ModerationTab(bot.moderation, bot.bus)
         self.vtube_page = VTubeTab(bot)
         self.discord_page = DiscordTab(bot)
-        self.voice_assistant = VoiceAssistant(bot.assistant, bot.bus, lambda: bot.tts.current is not None, self)
+        self.voice_assistant = VoiceAssistant(bot.assistant, bot.bus, lambda: bot.tts.current is not None,
+                                          lambda: bot.config.tts.output_device, self)
         self.assistant_page = AssistantTab(bot.assistant, self.voice_assistant, bot.bus)
         self.console_page = LogPanel(log_handler)
 

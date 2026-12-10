@@ -127,6 +127,8 @@ class AssistantTab(QWidget):
         self._meter = LevelMeter(cfg.mic_threshold)
         self._meter.released.connect(lambda v: self.svc.update(mic_threshold=v))
         voice.level.connect(self._meter.set_level)
+        self._sounds = Toggle(cfg.sounds)
+        self._sounds.toggled.connect(lambda on: self.svc.update(sounds=on))
         self._wake = QLineEdit(cfg.wake_word)
         self._wake.setMaxLength(30)
         self._wake.editingFinished.connect(self._save_wake)
@@ -145,6 +147,9 @@ class AssistantTab(QWidget):
                   color=t.TEXT_3, size=11, wrap=True),
             label(_("Recognition quality"), color=t.TEXT_2, size=12), self._model,
             label(_("A bigger one understands better but is slower and downloads more the first time. If it fails to understand you, try “Balanced” or “Precise”."),
+                  color=t.TEXT_3, size=11, wrap=True),
+            hbox(label(_("Beeps"), color=t.TEXT_2, size=12), None, self._sounds, spacing=8),
+            label(_("A high beep when the order worked and a low one when it was not understood. They play on the same output as the text to voice."),
                   color=t.TEXT_3, size=11, wrap=True),
             self._msg,
             spacing=10, margins=(22, 18, 22, 18)))

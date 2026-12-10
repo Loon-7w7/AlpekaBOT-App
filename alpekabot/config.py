@@ -114,6 +114,7 @@ class AssistantConfig:
     disabled: list = field(default_factory=list)  # órdenes apagadas (claves)
     model: str = "base"           # tamaño de Whisper: tiny / base / small (más grande = entiende mejor, tarda más)
     mic_threshold: int = 10       # volumen (1-100) desde el que cuenta como voz
+    sounds: bool = True           # pitido al lograr la orden y otro al no entenderla (salida del TTS)
 
 
 @dataclass

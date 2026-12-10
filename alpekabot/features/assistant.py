@@ -199,7 +199,7 @@ class AssistantService:
     def update(self, **changes) -> None:
         """Cambia y guarda ajustes (``enabled``, ``wake_word``, ``hotkey``, ``mic_device``, ``model``, ``mic_threshold``)."""
         for key, value in changes.items():
-            if key not in ("enabled", "wake_word", "hotkey", "mic_device", "model", "mic_threshold"):
+            if key not in ("enabled", "wake_word", "hotkey", "mic_device", "model", "mic_threshold", "sounds"):
                 raise ValueError(_("Unknown setting: {0}").format(key))
             if key == "mic_threshold":
                 value = max(1, min(100, int(value)))
