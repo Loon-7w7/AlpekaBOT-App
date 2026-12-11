@@ -26,6 +26,7 @@ from ..core.models import Permission
 from ..features.moderation import ModAction, ModerationService, format_escalation, parse_escalation
 from ..i18n import _
 from . import theme as t
+from .pager import Pager
 from .widgets import button, fill as _fill, hbox, table as _table
 
 _EXEMPT_LEVELS = (Permission.SUBSCRIBER, Permission.VIP, Permission.MODERATOR)
@@ -211,6 +212,8 @@ class ModerationTab(QWidget):
         row.addWidget(add)
         self._word_msg = QLabel()
         self._word_table = _table([_("Word"), _("Type")], 0)
+        self._word_pager = Pager()
+        self._word_pager.changed.connect(self._reload_words)
         info = QLabel(
             _("<span style='color:{0}'>The whole word (and its plural) is searched, ignoring capital letters and accents, and it catches tricks like “puuuta”, “p.u.t.a” or “pvt4”; “computadora” does not trigger. Patterns are applied to the text in lowercase and without accents.</span>").format(_GRAY)
         )
@@ -220,6 +223,7 @@ class ModerationTab(QWidget):
         lay.addLayout(row)
         lay.addWidget(self._word_msg)
         lay.addWidget(self._word_table, 1)
+        lay.addWidget(self._word_pager)
         lay.addLayout(hbox(button(_("Remove"), "trash-2", slot=self._remove_word), None))
         lay.addWidget(info)
         return w
@@ -239,21 +243,24 @@ class ModerationTab(QWidget):
             self._svc.repo.word_remove(self._words[r].id)
 
     def _reload_words(self) -> None:
-        self._words = self._svc.repo.words_list()
+        self._words = self._word_pager.slice(self._svc.repo.words_list())  # solo la página visible: _remove_word usa la fila
         _fill(self._word_table, [[w.pattern, _("Pattern") if w.is_regex else _("Word")] for w in self._words])
 
     # ------------------------------------------------------------ historial
     def _build_history(self) -> QWidget:
         self._history = _table([_("Date"), _("Platform"), _("User"), _("Action"), _("Reason"), _("By"), _("Message")], 6)
+        self._history_pager = Pager()
+        self._history_pager.changed.connect(self._reload_history)
         w = QWidget()
         lay = QVBoxLayout(w)
         lay.addLayout(hbox(button(_("Clear history"), "trash-2", "danger", self._clear_history, icon_color="#fca5a5"), None))
         lay.addWidget(self._history, 1)
+        lay.addWidget(self._history_pager)
         lay.addWidget(QLabel(_("<span style='color:{0}'>The 500 most recent actions are shown.</span>").format(_GRAY)))
         return w
 
     def _reload_history(self) -> None:
-        self._actions = self._svc.repo.recent_actions()
+        self._actions = self._history_pager.slice(self._svc.repo.recent_actions())
         _fill(self._history, [
             [_local_time(a.created_at), a.platform.label, a.user_name, a.label, a.reason,
              f"{a.moderator} (auto)" if a.source == "auto" else a.moderator, a.message]

@@ -36,6 +36,7 @@ from ..integrations.vtube_studio import VTSError, VTSState, VTSStatus
 from ..platforms.base import PlatformError
 from ..i18n import _
 from . import theme as t
+from .pager import Pager
 from .commands_tab import ElidedLabel, VariablesBar, platform_line, scroll_page
 from .widgets import (
     Dot,
@@ -202,8 +203,10 @@ class VTubeTab(QWidget):
         self._reactions_empty = label(_("No reactions yet. Create one with “New reaction”."), color=t.TEXT_3,
                                       size=13)
 
-        content = vbox(status_card, self.notice, 6, reactions_head, info, self._reactions, self._reactions_empty, None,
-                       spacing=14, margins=(28, 20, 28, 24))
+        self._pager = Pager()
+        self._pager.changed.connect(self.reload)
+        content = vbox(status_card, self.notice, 6, reactions_head, info, self._reactions, self._reactions_empty,
+                       self._pager, None, spacing=14, margins=(28, 20, 28, 24))
         self.setLayout(vbox(scroll_page(content), spacing=0))
 
         bot.bus.vts_status.connect(self._on_status)
@@ -275,7 +278,7 @@ class VTubeTab(QWidget):
         items = self.repo.list_all()
         self._reactions_count.setText(_count(len(items), _("reaction"), "reacciones"))
         clear_layout(self._reactions)
-        for r in items:
+        for r in self._pager.slice(items):
             self._reactions.addWidget(ReactionRow(self, r))
         self._reactions_empty.setVisible(not items)
 

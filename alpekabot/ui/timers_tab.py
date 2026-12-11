@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QCheckBox, QFrame, QLineEdit, QMessageBox, QPlainT
 from ..features.timers import Timer, TimerRepository
 from ..i18n import _
 from . import theme as t
+from .pager import Pager
 from .commands_tab import ElidedLabel, VariablesBar, clip_label, platform_line, scroll_page
 from .widgets import (
     StatLine,
@@ -77,8 +78,10 @@ class TimersTab(QWidget):
         head, self._count = section_header("clock", _("Automatic messages"))
         self._list = vbox(spacing=10)
         self._empty = label(_("No timers yet. Create one with “New timer”."), color=t.TEXT_3, size=13)
+        self._pager = Pager()
+        self._pager.changed.connect(self.reload)
         content = vbox(hbox(info, 20, self._stats), VariablesBar(TIMER_VARIABLES), 6, head, self._list,
-                       self._empty, None, spacing=14, margins=(28, 20, 28, 24))
+                       self._empty, self._pager, None, spacing=14, margins=(28, 20, 28, 24))
         self.setLayout(vbox(scroll_page(content), spacing=0))
 
         bus.timers_changed.connect(self.reload)
@@ -94,7 +97,7 @@ class TimersTab(QWidget):
         self._stats.set([(t.GREEN, _("{0} On").format(active)), (t.AMBER, _("{0} Paused").format(len(self._timers) - active))])
         self._count.setText(f"{len(self._timers)} timers")
         clear_layout(self._list)
-        for x in self._timers:
+        for x in self._pager.slice(self._timers):
             self._list.addWidget(TimerRow(self, x))
         self._empty.setVisible(not self._timers)
 

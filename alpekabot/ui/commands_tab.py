@@ -23,6 +23,7 @@ from ..core.models import Permission, Platform
 from ..features.commands import MAX_REPLY_LEN, Command, CommandRepository, parse_aliases
 from ..i18n import _
 from . import theme as t
+from .pager import Pager
 from .widgets import (
     copy_text,
     StatLine,
@@ -294,9 +295,12 @@ class CommandsTab(QWidget):
         self._builtin_list = vbox(spacing=10)
         self._empty = label(_("No commands match. Create one with “New command” or in chat with !addcmd !name answer."), color=t.TEXT_3, size=13, wrap=True)
         self._custom_box = QWidget()
-        self._custom_box.setLayout(vbox(custom_head, self._custom_list, self._empty, spacing=10))
+        self._custom_pager, self._builtin_pager = Pager(), Pager()
+        for pager in (self._custom_pager, self._builtin_pager):
+            pager.changed.connect(self.reload)
+        self._custom_box.setLayout(vbox(custom_head, self._custom_list, self._empty, self._custom_pager, spacing=10))
         self._builtin_box = QWidget()
-        self._builtin_box.setLayout(vbox(builtin_head, self._builtin_list, spacing=10))
+        self._builtin_box.setLayout(vbox(builtin_head, self._builtin_list, self._builtin_pager, spacing=10))
 
         content = vbox(filters, VariablesBar(VARIABLES), 6, self._custom_box, 10, self._builtin_box, None,
                        spacing=14, margins=(28, 20, 28, 24))
@@ -341,11 +345,12 @@ class CommandsTab(QWidget):
         self._custom_count.setText(f"{len(custom)} comandos")
         self._builtin_count.setText(f"{len(system)} comandos")
 
+        key = (query, frozenset(plats))  # otro filtro = otra lista: se vuelve a la página 1
         clear_layout(self._custom_list)
-        for c in custom:
+        for c in self._custom_pager.slice(custom, key):
             self._custom_list.addWidget(CommandRow(self, c))
         clear_layout(self._builtin_list)
-        for name, perm in system:
+        for name, perm in self._builtin_pager.slice(system, key):
             self._builtin_list.addWidget(BuiltinRow(
                 name, perm, self._builtin_info(), self._builtin_enabled(name), self._set_builtin_enabled,
                 self._builtin_aliases(name), self.open_alias_dialog if self._set_builtin_aliases else None))

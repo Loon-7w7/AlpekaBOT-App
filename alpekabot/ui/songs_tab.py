@@ -32,6 +32,7 @@ from ..core.models import Permission, Platform
 from ..features.songs import BLACKLIST_KINDS, Song, SongService, SongStatus
 from ..features.youtube import API_KEY_SECRET, YouTubeError, format_clock
 from . import theme as t
+from .pager import Pager
 from .commands_tab import ElidedLabel
 from .widgets import (
     ChipGroup,
@@ -445,8 +446,11 @@ class SongsTab(QWidget):
         self._queue_list = vbox(spacing=10)
         self._queue_empty = label(_("The queue is empty. Viewers ask for songs with !sr <link or name>."),
                                   color=t.TEXT_3, size=13, wrap=True)
+        self._queue_pager = Pager()
+        self._queue_pager.changed.connect(self.reload)
         queue_page = QWidget()
-        queue_page.setLayout(vbox(queue_head, self._req_msg, self._queue_list, self._queue_empty, None, spacing=12))
+        queue_page.setLayout(vbox(queue_head, self._req_msg, self._queue_list, self._queue_empty, self._queue_pager,
+                                  None, spacing=12))
         # Las dos páginas van en el mismo layout y solo se ve una (un QStackedWidget no daba
         # a la lista la altura que necesita dentro del área con scroll)
         self._queue_page, self._backup_page = queue_page, self._build_backup()
@@ -580,13 +584,15 @@ class SongsTab(QWidget):
         self._backup_msg = label("", size=11, wrap=True)
         self._backup_list = vbox(spacing=10)
         self._backup_empty = label("", color=t.TEXT_3, size=13, wrap=True)
+        self._backup_pager = Pager()
+        self._backup_pager.changed.connect(self._reload_backup)
         page = QWidget()
         page.setLayout(vbox(
             hbox(self._backup_input, icon_button("plus", _("Add to the reserve list"), self._add_backup, t.TEXT, 16, "iconBox"),
                  12, self._backup_filter, spacing=8),
             label(_("It plays in a loop when nobody has asked for a song (only while the player is running), in order or shuffled with the shuffle button. The ★ on a request also adds it here."),
                   color=t.TEXT_3, size=12, wrap=True),
-            self._backup_msg, self._backup_list, self._backup_empty, None,
+            self._backup_msg, self._backup_list, self._backup_empty, self._backup_pager, None,
             spacing=12,
         ))
         return page
@@ -602,12 +608,14 @@ class SongsTab(QWidget):
         self._bl_list = vbox(spacing=10)
         self._bl_empty = label(_("The blocklist is empty. What you block shows up here; remove it with the trash can."),
                                color=t.TEXT_3, size=13, wrap=True)
+        self._bl_pager = Pager()
+        self._bl_pager.changed.connect(self.reload)
         page = QWidget()
         page.setLayout(vbox(
             hbox(self._bl_kind, self._bl_value,
                  icon_button("plus", _("Block"), self._add_blacklist, t.TEXT, 16, "iconBox"), spacing=8),
             label(_("Videos, channels or words in this list are not accepted as requests. The button on the player card blocks and skips what is playing."), color=t.TEXT_3, size=12, wrap=True),
-            self._bl_msg, self._bl_list, self._bl_empty, None,
+            self._bl_msg, self._bl_list, self._bl_empty, self._bl_pager, None,
             spacing=12,
         ))
         return page
@@ -756,20 +764,21 @@ class SongsTab(QWidget):
         eta = (max(0, int(self._dur - self._pos)) if self._dur else cur.duration_s) if cur else 0
         clear_layout(self._queue_list)
         favorites = {s.video_id for s in backup}
-        shown = 0
+        matches = []  # (posición, canción, espera estimada): el cálculo cuenta TODAS las anteriores, se vean o no
         for i, s in enumerate(pending, 1):
             if (not query or query in s.title.lower() or query in s.requested_by.lower()) and \
                     (source is None or s.platform is source):
-                self._queue_list.addWidget(QueueRow(self, s, i, eta, s.video_id in favorites))
-                shown += 1
+                matches.append((i, s, eta))
             eta += s.duration_s
-        self._queue_empty.setVisible(shown == 0)
+        for i, s, wait in self._queue_pager.slice(matches, (query, source)):
+            self._queue_list.addWidget(QueueRow(self, s, i, wait, s.video_id in favorites))
+        self._queue_empty.setVisible(not matches)
         self._reload_backup(backup)
 
         blocked = repo.blacklist_list()
         self._tabs.set_text("blacklist", _("Blocklist ({0})").format(len(blocked)))
         clear_layout(self._bl_list)
-        for e in blocked:
+        for e in self._bl_pager.slice(blocked):
             self._bl_list.addWidget(BlacklistRow(self, e))
         self._bl_empty.setVisible(not blocked)
         self._update_favorite()
@@ -781,11 +790,11 @@ class SongsTab(QWidget):
         st = self._status
         playing_id = st.current.id if st.current is not None and st.from_backup else None
         clear_layout(self._backup_list)
-        shown = 0
-        for i, s in enumerate(backup, 1):
-            if not query or query in s.title.lower() or query in s.channel.lower():
-                self._backup_list.addWidget(BackupRow(self, s, i, s.id == playing_id))
-                shown += 1
+        matches = [(i, s) for i, s in enumerate(backup, 1)
+                   if not query or query in s.title.lower() or query in s.channel.lower()]
+        for i, s in self._backup_pager.slice(matches, query):
+            self._backup_list.addWidget(BackupRow(self, s, i, s.id == playing_id))
+        shown = len(matches)
         self._backup_empty.setText(_("No matches.") if backup else
                                    _("Empty. Add songs above or with the ★ on a request."))
         self._backup_empty.setVisible(shown == 0)

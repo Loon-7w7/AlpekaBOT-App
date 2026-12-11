@@ -45,6 +45,7 @@ from ..features.tts import (
 )
 from ..i18n import _
 from . import theme as t
+from .pager import Pager
 from .commands_tab import ElidedLabel, scroll_page
 from .tts_player import output_devices
 from .vtube_tab import RewardDialog, RewardHost, RewardPicker
@@ -235,6 +236,8 @@ class TtsBlockedTab(QWidget):
 
     def _build_card(self) -> QFrame:
         self._block_list = vbox(spacing=6)
+        self._block_pager = Pager()
+        self._block_pager.changed.connect(self._refresh_blocked)
         self._block_platform = QComboBox()
         for p in Platform:
             self._block_platform.addItem(p.label, p)
@@ -248,6 +251,7 @@ class TtsBlockedTab(QWidget):
             label(_("Text to voice never reads these users, in any mode. Your own accounts (streamer and bot) are added the first time they are known; you can remove them. Add your other bots here."),
                   color=t.TEXT_3, size=11, wrap=True),
             self._block_list,
+            self._block_pager,
             hbox(self._block_platform, self._block_name, button(_("Add"), "plus", "primary", self._add_blocked),
                  spacing=8),
             self._block_msg,
@@ -266,7 +270,7 @@ class TtsBlockedTab(QWidget):
     def _refresh_blocked(self) -> None:
         clear_layout(self._block_list)
         blocked = self.svc.blocked_users()
-        for platform, name in blocked:
+        for platform, name in self._block_pager.slice(blocked):
             self._block_list.addWidget(frame("cardInner", hbox(
                 Pill(platform.label, t.PLATFORM_COLORS[platform.value], size=10), _plain(name, "font-size: 13px;"),
                 icon_button("trash-2", _("Remove from the list"), lambda _checked=False, p=platform, n=name: self.svc.unblock_user(p, n),
@@ -379,7 +383,10 @@ class TtsTab(QWidget, RewardHost):
     def _build_queue(self) -> QFrame:
         self._queue_title = label("", "sectionTitle")
         self._queue_list = vbox(spacing=8)
-        return frame("card", vbox(self._queue_title, self._queue_list, spacing=12, margins=(22, 18, 22, 18)))
+        self._queue_pager = Pager()
+        self._queue_pager.changed.connect(self.reload)
+        return frame("card", vbox(self._queue_title, self._queue_list, self._queue_pager,
+                                  spacing=12, margins=(22, 18, 22, 18)))
 
     def _refresh_summary(self) -> None:
         svc, cfg = self.svc, self.svc.config
@@ -699,7 +706,8 @@ class TtsTab(QWidget, RewardHost):
         pending = svc.pending
         self._queue_title.setText(_("WAITING ({0})").format(len(pending)))
         clear_layout(self._queue_list)
-        for position, item in enumerate(pending, 1):
+        numbered = list(enumerate(pending, 1))
+        for position, item in self._queue_pager.slice(numbered):
             self._queue_list.addWidget(QueueRow(self, item, position))
         if not pending:
             empty = label(_("No messages waiting. When someone uses text to voice, it will show here."),

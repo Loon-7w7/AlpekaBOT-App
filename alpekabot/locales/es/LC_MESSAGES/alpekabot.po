@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AlpekaBOT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-10 16:09-0600\n"
+"POT-Creation-Date: 2026-12-10 16:21-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -60,15 +60,15 @@ msgstr "Conectando…"
 msgid "Connected"
 msgstr "Conectado"
 
-#: alpekabot/core/models.py:98 alpekabot/ui/commands_tab.py:55
+#: alpekabot/core/models.py:98 alpekabot/ui/commands_tab.py:56
 msgid "Everyone"
 msgstr "Todos"
 
-#: alpekabot/core/models.py:98 alpekabot/ui/commands_tab.py:447
+#: alpekabot/core/models.py:98 alpekabot/ui/commands_tab.py:452
 msgid "Subscribers"
 msgstr "Suscriptores"
 
-#: alpekabot/core/models.py:98 alpekabot/ui/commands_tab.py:449
+#: alpekabot/core/models.py:98 alpekabot/ui/commands_tab.py:454
 msgid "Moderators"
 msgstr "Moderadores"
 
@@ -148,7 +148,7 @@ msgstr "Salta la canción que suena."
 msgid "“Alpeka, next song”"
 msgstr "«Alpeka, siguiente canción»"
 
-#: alpekabot/features/assistant.py:65 alpekabot/ui/shell.py:412 alpekabot/ui/songs_tab.py:384
+#: alpekabot/features/assistant.py:65 alpekabot/ui/shell.py:412 alpekabot/ui/songs_tab.py:385
 msgid "Previous song"
 msgstr "Canción anterior"
 
@@ -549,7 +549,7 @@ msgstr "Borrado"
 msgid "Mute"
 msgstr "Silenciar"
 
-#: alpekabot/features/moderation.py:48 alpekabot/ui/main_window.py:502 alpekabot/ui/songs_tab.py:608
+#: alpekabot/features/moderation.py:48 alpekabot/ui/main_window.py:502 alpekabot/ui/songs_tab.py:616
 msgid "Block"
 msgstr "Bloquear"
 
@@ -731,7 +731,7 @@ msgstr "Máximo {0} pasos."
 msgid "Unknown step."
 msgstr "Paso desconocido."
 
-#: alpekabot/features/reactions.py:214 alpekabot/ui/vtube_tab.py:101
+#: alpekabot/features/reactions.py:214 alpekabot/ui/vtube_tab.py:102
 msgid "One step has no hotkey or expression chosen."
 msgstr "Hay un paso sin hotkey o expresión elegida."
 
@@ -1232,7 +1232,7 @@ msgstr "El reconocimiento de voz dejó de funcionar. Apaga y vuelve a encender e
 msgid "The speech recognition failed ({0})."
 msgstr "El reconocimiento de voz falló ({0})."
 
-#: alpekabot/integrations/vtube_studio.py:56 alpekabot/ui/tts_tab.py:398
+#: alpekabot/integrations/vtube_studio.py:56 alpekabot/ui/tts_tab.py:405
 msgid "Off"
 msgstr "Desactivado"
 
@@ -1736,8 +1736,8 @@ msgstr "ACTIVO"
 msgid "Type what you would say"
 msgstr "Escribe lo que dirías"
 
-#: alpekabot/ui/assistant_tab.py:65 alpekabot/ui/discord_tab.py:125 alpekabot/ui/tts_tab.py:160
-#: alpekabot/ui/tts_tab.py:230
+#: alpekabot/ui/assistant_tab.py:65 alpekabot/ui/discord_tab.py:125 alpekabot/ui/tts_tab.py:161
+#: alpekabot/ui/tts_tab.py:231
 msgid "Back"
 msgstr "Volver"
 
@@ -1808,11 +1808,11 @@ msgstr ""
 "Da órdenes con tu voz. El reconocimiento se hace en este equipo: no necesita internet después de la primera"
 " descarga, y el micrófono solo se usa mientras esto esté activo."
 
-#: alpekabot/ui/assistant_tab.py:144 alpekabot/ui/tts_tab.py:166
+#: alpekabot/ui/assistant_tab.py:144 alpekabot/ui/tts_tab.py:167
 msgid "Microphone"
 msgstr "Micrófono"
 
-#: alpekabot/ui/assistant_tab.py:145 alpekabot/ui/tts_tab.py:167
+#: alpekabot/ui/assistant_tab.py:145 alpekabot/ui/tts_tab.py:168
 msgid "Sensitivity"
 msgstr "Sensibilidad"
 
@@ -1880,11 +1880,11 @@ msgstr "ÓRDENES"
 msgid "Choose an order to change its phrases, turn it off or try it."
 msgstr "Elige una orden para cambiar sus frases, apagarla o probarla."
 
-#: alpekabot/ui/assistant_tab.py:192 alpekabot/ui/tts_tab.py:180
+#: alpekabot/ui/assistant_tab.py:192 alpekabot/ui/tts_tab.py:181
 msgid "Choose a microphone"
 msgstr "Elegir un micrófono"
 
-#: alpekabot/ui/assistant_tab.py:201 alpekabot/ui/tts_tab.py:199
+#: alpekabot/ui/assistant_tab.py:201 alpekabot/ui/tts_tab.py:200
 msgid "Choose a microphone first."
 msgstr "Primero elige un micrófono."
 
@@ -1904,9 +1904,9 @@ msgstr "Suscriptor"
 msgid "Founder"
 msgstr "Fundador"
 
-#: alpekabot/ui/chat_view.py:283 alpekabot/ui/chat_view.py:486 alpekabot/ui/commands_tab.py:76
-#: alpekabot/ui/commands_tab.py:77 alpekabot/ui/commands_tab.py:78 alpekabot/ui/commands_tab.py:79
-#: alpekabot/ui/commands_tab.py:85
+#: alpekabot/ui/chat_view.py:283 alpekabot/ui/chat_view.py:486 alpekabot/ui/commands_tab.py:77
+#: alpekabot/ui/commands_tab.py:78 alpekabot/ui/commands_tab.py:79 alpekabot/ui/commands_tab.py:80
+#: alpekabot/ui/commands_tab.py:86
 msgid "Moderation"
 msgstr "Moderación"
 
@@ -1972,387 +1972,387 @@ msgstr "Desbloquear / quitar silencio"
 msgid "Allow one link (!permit)"
 msgstr "Permitir un enlace (!permit)"
 
-#: alpekabot/ui/commands_tab.py:56
+#: alpekabot/ui/commands_tab.py:57
 msgid "Subs"
 msgstr "Subs"
 
-#: alpekabot/ui/commands_tab.py:64
+#: alpekabot/ui/commands_tab.py:65
 msgid "[link/text]"
 msgstr "[enlace/texto]"
 
-#: alpekabot/ui/commands_tab.py:64
+#: alpekabot/ui/commands_tab.py:65
 msgid "Adds a YouTube song to the queue."
 msgstr "Agrega una canción de YouTube a la cola."
 
-#: alpekabot/ui/commands_tab.py:65
+#: alpekabot/ui/commands_tab.py:66
 msgid "Says which song is playing and who asked for it."
 msgstr "Dice qué canción suena y quién la pidió."
 
-#: alpekabot/ui/commands_tab.py:66
+#: alpekabot/ui/commands_tab.py:67
 msgid "Shows the next songs in the queue."
 msgstr "Muestra las próximas canciones de la cola."
 
-#: alpekabot/ui/commands_tab.py:67
+#: alpekabot/ui/commands_tab.py:68
 msgid "Removes your last song that is still waiting."
 msgstr "Quita tu última canción que aún espera."
 
-#: alpekabot/ui/commands_tab.py:68
+#: alpekabot/ui/commands_tab.py:69
 msgid "Skips the current song."
 msgstr "Salta la canción actual."
 
-#: alpekabot/ui/commands_tab.py:69
+#: alpekabot/ui/commands_tab.py:70
 msgid "Pauses the music."
 msgstr "Pausa la música."
 
-#: alpekabot/ui/commands_tab.py:70
+#: alpekabot/ui/commands_tab.py:71
 msgid "Resumes the music."
 msgstr "Reanuda la música."
 
-#: alpekabot/ui/commands_tab.py:71
+#: alpekabot/ui/commands_tab.py:72
 msgid "Shows or changes the music volume."
 msgstr "Muestra o cambia el volumen de la música."
 
-#: alpekabot/ui/commands_tab.py:72
+#: alpekabot/ui/commands_tab.py:73
 msgid "Empties the song queue."
 msgstr "Vacía la cola de canciones."
 
-#: alpekabot/ui/commands_tab.py:73 alpekabot/ui/commands_tab.py:74
+#: alpekabot/ui/commands_tab.py:74 alpekabot/ui/commands_tab.py:75
 msgid "!name answer"
 msgstr "!nombre respuesta"
 
-#: alpekabot/ui/commands_tab.py:73
+#: alpekabot/ui/commands_tab.py:74
 msgid "Creates a command from chat."
 msgstr "Crea un comando desde el chat."
 
-#: alpekabot/ui/commands_tab.py:73 alpekabot/ui/commands_tab.py:74 alpekabot/ui/commands_tab.py:75
-#: alpekabot/ui/commands_tab.py:85
+#: alpekabot/ui/commands_tab.py:74 alpekabot/ui/commands_tab.py:75 alpekabot/ui/commands_tab.py:76
+#: alpekabot/ui/commands_tab.py:86
 msgid "Management"
 msgstr "Gestión"
 
-#: alpekabot/ui/commands_tab.py:74
+#: alpekabot/ui/commands_tab.py:75
 msgid "Changes what a command answers."
 msgstr "Cambia lo que responde un comando."
 
-#: alpekabot/ui/commands_tab.py:75
+#: alpekabot/ui/commands_tab.py:76
 msgid "!name"
 msgstr "!nombre"
 
-#: alpekabot/ui/commands_tab.py:75
+#: alpekabot/ui/commands_tab.py:76
 msgid "Deletes a command."
 msgstr "Elimina un comando."
 
-#: alpekabot/ui/commands_tab.py:76
+#: alpekabot/ui/commands_tab.py:77
 msgid "user [10m] [reason]"
 msgstr "usuario [10m] [motivo]"
 
-#: alpekabot/ui/commands_tab.py:76
+#: alpekabot/ui/commands_tab.py:77
 msgid "Mutes a user for a while (10 minutes if you give no time)."
 msgstr "Silencia a un usuario por un rato (10 minutos si no pones otro tiempo)."
 
-#: alpekabot/ui/commands_tab.py:77
+#: alpekabot/ui/commands_tab.py:78
 msgid "user [reason]"
 msgstr "usuario [motivo]"
 
-#: alpekabot/ui/commands_tab.py:77
+#: alpekabot/ui/commands_tab.py:78
 msgid "Blocks a user for good."
 msgstr "Bloquea a un usuario para siempre."
 
-#: alpekabot/ui/commands_tab.py:78 alpekabot/ui/commands_tab.py:79
+#: alpekabot/ui/commands_tab.py:79 alpekabot/ui/commands_tab.py:80
 msgid "user"
 msgstr "usuario"
 
-#: alpekabot/ui/commands_tab.py:78
+#: alpekabot/ui/commands_tab.py:79
 msgid "Removes the block or mute from a user."
 msgstr "Quita el bloqueo o el silencio de un usuario."
 
-#: alpekabot/ui/commands_tab.py:79
+#: alpekabot/ui/commands_tab.py:80
 msgid "Lets a user send one link for one minute."
 msgstr "Deja que un usuario envíe un enlace durante un minuto."
 
-#: alpekabot/ui/commands_tab.py:80
+#: alpekabot/ui/commands_tab.py:81
 msgid "Stops the voice message that is playing."
 msgstr "Calla el mensaje de voz que está sonando."
 
-#: alpekabot/ui/commands_tab.py:81
+#: alpekabot/ui/commands_tab.py:82
 msgid "[twitch|kick] [title]"
 msgstr "[twitch|kick] [título]"
 
-#: alpekabot/ui/commands_tab.py:81
+#: alpekabot/ui/commands_tab.py:82
 msgid "Shows the stream title; mods can change it."
 msgstr "Muestra el título del directo; los moderadores pueden cambiarlo."
 
-#: alpekabot/ui/commands_tab.py:81 alpekabot/ui/commands_tab.py:82 alpekabot/ui/commands_tab.py:83
-#: alpekabot/ui/commands_tab.py:86 alpekabot/ui/shell.py:244
+#: alpekabot/ui/commands_tab.py:82 alpekabot/ui/commands_tab.py:83 alpekabot/ui/commands_tab.py:84
+#: alpekabot/ui/commands_tab.py:87 alpekabot/ui/shell.py:244
 msgid "Live"
 msgstr "Directo"
 
-#: alpekabot/ui/commands_tab.py:82
+#: alpekabot/ui/commands_tab.py:83
 msgid "Makes a clip of the Twitch stream (only while live; 30 seconds between clips)."
 msgstr "Crea un clip del directo de Twitch (solo en directo; 30 segundos entre clips)."
 
-#: alpekabot/ui/commands_tab.py:83
+#: alpekabot/ui/commands_tab.py:84
 msgid "[twitch|kick] [category]"
 msgstr "[twitch|kick] [categoría]"
 
-#: alpekabot/ui/commands_tab.py:83
+#: alpekabot/ui/commands_tab.py:84
 msgid "Shows the category; mods can change it."
 msgstr "Muestra la categoría; los moderadores pueden cambiarla."
 
-#: alpekabot/ui/commands_tab.py:117
+#: alpekabot/ui/commands_tab.py:118
 msgid "Click a variable to copy it"
 msgstr "Haz clic en una variable para copiarla"
 
-#: alpekabot/ui/commands_tab.py:192 alpekabot/ui/timers_tab.py:51 alpekabot/ui/vtube_tab.py:144
+#: alpekabot/ui/commands_tab.py:193 alpekabot/ui/timers_tab.py:52 alpekabot/ui/vtube_tab.py:145
 msgid "Turn on / pause"
 msgstr "Activar / pausar"
 
-#: alpekabot/ui/commands_tab.py:194 alpekabot/ui/timers_tab.py:53 alpekabot/ui/tts_tab.py:363
-#: alpekabot/ui/vtube_tab.py:148
+#: alpekabot/ui/commands_tab.py:195 alpekabot/ui/timers_tab.py:54 alpekabot/ui/tts_tab.py:367
+#: alpekabot/ui/vtube_tab.py:149
 msgid "Edit"
 msgstr "Editar"
 
-#: alpekabot/ui/commands_tab.py:195 alpekabot/ui/commands_tab.py:509
+#: alpekabot/ui/commands_tab.py:196 alpekabot/ui/commands_tab.py:514
 msgid "test the command"
 msgstr "probar el comando"
 
-#: alpekabot/ui/commands_tab.py:210
+#: alpekabot/ui/commands_tab.py:211
 msgid "Built-in command."
 msgstr "Comando incluido."
 
-#: alpekabot/ui/commands_tab.py:210
+#: alpekabot/ui/commands_tab.py:211
 msgid "System"
 msgstr "Sistema"
 
-#: alpekabot/ui/commands_tab.py:221
+#: alpekabot/ui/commands_tab.py:222
 msgid " · turned off: the bot ignores it"
 msgstr " · apagado: el bot lo ignora"
 
-#: alpekabot/ui/commands_tab.py:222
+#: alpekabot/ui/commands_tab.py:223
 #, python-brace-format
 msgid "Other names: {0}"
 msgstr "Otros nombres: {0}"
 
-#: alpekabot/ui/commands_tab.py:222
+#: alpekabot/ui/commands_tab.py:223
 msgid "No other names"
 msgstr "Sin otros nombres"
 
-#: alpekabot/ui/commands_tab.py:223
+#: alpekabot/ui/commands_tab.py:224
 #, python-brace-format
 msgid "{0} · Built into AlpekaBOT{1}"
 msgstr "{0} · Incluido en AlpekaBOT{1}"
 
-#: alpekabot/ui/commands_tab.py:229
+#: alpekabot/ui/commands_tab.py:230
 msgid "Turn this command on or off in chat"
 msgstr "Activar o apagar este comando en el chat"
 
-#: alpekabot/ui/commands_tab.py:232
+#: alpekabot/ui/commands_tab.py:233
 msgid "Edit other names"
 msgstr "Editar otros nombres"
 
-#: alpekabot/ui/commands_tab.py:244
+#: alpekabot/ui/commands_tab.py:245
 msgid "Commands (!commands)"
 msgstr "Comandos (!commands)"
 
-#: alpekabot/ui/commands_tab.py:262
+#: alpekabot/ui/commands_tab.py:263
 msgid "Search commands…"
 msgstr "Buscar comando…"
 
-#: alpekabot/ui/commands_tab.py:266
+#: alpekabot/ui/commands_tab.py:267
 msgid "import / export commands"
 msgstr "importar / exportar comandos"
 
-#: alpekabot/ui/commands_tab.py:267
+#: alpekabot/ui/commands_tab.py:268
 msgid "New command"
 msgstr "Nuevo comando"
 
-#: alpekabot/ui/commands_tab.py:272 alpekabot/ui/log_panel.py:67
+#: alpekabot/ui/commands_tab.py:273 alpekabot/ui/log_panel.py:67
 msgid "All"
 msgstr "Todos"
 
-#: alpekabot/ui/commands_tab.py:272
+#: alpekabot/ui/commands_tab.py:273
 msgid "Custom"
 msgstr "Personalizados"
 
-#: alpekabot/ui/commands_tab.py:273
+#: alpekabot/ui/commands_tab.py:274
 msgid "Built-in"
 msgstr "Incluidos"
 
-#: alpekabot/ui/commands_tab.py:290
+#: alpekabot/ui/commands_tab.py:291
 msgid "Your commands & community"
 msgstr "Tus comandos y los de la comunidad"
 
-#: alpekabot/ui/commands_tab.py:293
+#: alpekabot/ui/commands_tab.py:294
 msgid "Built-in commands: music, moderation and more"
 msgstr "Comandos incluidos: música, moderación y más"
 
-#: alpekabot/ui/commands_tab.py:295
+#: alpekabot/ui/commands_tab.py:296
 msgid "No commands match. Create one with “New command” or in chat with !addcmd !name answer."
 msgstr "No hay comandos que coincidan. Crea uno con «Nuevo comando» o desde el chat con !addcmd !nombre respuesta."
 
-#: alpekabot/ui/commands_tab.py:337
+#: alpekabot/ui/commands_tab.py:341
 #, python-brace-format
 msgid "All  {0}"
 msgstr "Todos  {0}"
 
-#: alpekabot/ui/commands_tab.py:338
+#: alpekabot/ui/commands_tab.py:342
 #, python-brace-format
 msgid "Custom  {0}"
 msgstr "Personalizados  {0}"
 
-#: alpekabot/ui/commands_tab.py:339
+#: alpekabot/ui/commands_tab.py:343
 #, python-brace-format
 msgid "Built-in  {0}"
 msgstr "Incluidos  {0}"
 
-#: alpekabot/ui/commands_tab.py:340 alpekabot/ui/timers_tab.py:94
+#: alpekabot/ui/commands_tab.py:344 alpekabot/ui/timers_tab.py:97
 #, python-brace-format
 msgid "{0} On"
 msgstr "{0} Activos"
 
-#: alpekabot/ui/commands_tab.py:340 alpekabot/ui/timers_tab.py:94
+#: alpekabot/ui/commands_tab.py:344 alpekabot/ui/timers_tab.py:97
 #, python-brace-format
 msgid "{0} Paused"
 msgstr "{0} En pausa"
 
-#: alpekabot/ui/commands_tab.py:390
+#: alpekabot/ui/commands_tab.py:395
 #, python-brace-format
 msgid "Other names for !{0}"
 msgstr "Otros nombres de !{0}"
 
-#: alpekabot/ui/commands_tab.py:390
+#: alpekabot/ui/commands_tab.py:395
 msgid "Other names the chat can use for this command."
 msgstr "Otros nombres con los que el chat puede usar este comando."
 
-#: alpekabot/ui/commands_tab.py:399
+#: alpekabot/ui/commands_tab.py:404
 msgid "Other names"
 msgstr "Otros nombres"
 
-#: alpekabot/ui/commands_tab.py:399
+#: alpekabot/ui/commands_tab.py:404
 msgid "separated by commas, no '!'"
 msgstr "separados por comas, sin '!'"
 
-#: alpekabot/ui/commands_tab.py:404 alpekabot/ui/commands_tab.py:506 alpekabot/ui/settings_dialog.py:108
-#: alpekabot/ui/settings_dialog.py:504 alpekabot/ui/timers_tab.py:166 alpekabot/ui/update_dialog.py:58
-#: alpekabot/ui/vtube_tab.py:620 alpekabot/ui/vtube_tab.py:802
+#: alpekabot/ui/commands_tab.py:409 alpekabot/ui/commands_tab.py:511 alpekabot/ui/settings_dialog.py:108
+#: alpekabot/ui/settings_dialog.py:504 alpekabot/ui/timers_tab.py:169 alpekabot/ui/update_dialog.py:58
+#: alpekabot/ui/vtube_tab.py:623 alpekabot/ui/vtube_tab.py:805
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: alpekabot/ui/commands_tab.py:406 alpekabot/ui/discord_tab.py:135 alpekabot/ui/settings_dialog.py:179
+#: alpekabot/ui/commands_tab.py:411 alpekabot/ui/discord_tab.py:135 alpekabot/ui/settings_dialog.py:179
 msgid "Save"
 msgstr "Guardar"
 
-#: alpekabot/ui/commands_tab.py:421
+#: alpekabot/ui/commands_tab.py:426
 msgid "Edit command"
 msgstr "Editar comando"
 
-#: alpekabot/ui/commands_tab.py:421
+#: alpekabot/ui/commands_tab.py:426
 msgid "Create new command"
 msgstr "Crear comando nuevo"
 
-#: alpekabot/ui/commands_tab.py:422
+#: alpekabot/ui/commands_tab.py:427
 msgid "Choose the answer, who can use it, the platforms and the waiting time."
 msgstr "Elige la respuesta, quién puede usarlo, las plataformas y el tiempo de espera."
 
-#: alpekabot/ui/commands_tab.py:436
+#: alpekabot/ui/commands_tab.py:441
 msgid "Command name"
 msgstr "Nombre del comando"
 
-#: alpekabot/ui/commands_tab.py:436
+#: alpekabot/ui/commands_tab.py:441
 msgid "no '!' or spaces"
 msgstr "sin '!' ni espacios"
 
-#: alpekabot/ui/commands_tab.py:437
+#: alpekabot/ui/commands_tab.py:442
 msgid "Extra names"
 msgstr "Otros nombres"
 
-#: alpekabot/ui/commands_tab.py:437
+#: alpekabot/ui/commands_tab.py:442
 msgid "separated by commas"
 msgstr "separados por comas"
 
-#: alpekabot/ui/commands_tab.py:442 alpekabot/ui/timers_tab.py:123
+#: alpekabot/ui/commands_tab.py:447 alpekabot/ui/timers_tab.py:126
 msgid "Active platforms"
 msgstr "Plataformas activas"
 
-#: alpekabot/ui/commands_tab.py:446
+#: alpekabot/ui/commands_tab.py:451
 msgid "Everyone (public)"
 msgstr "Todos (público)"
 
-#: alpekabot/ui/commands_tab.py:450
+#: alpekabot/ui/commands_tab.py:455
 msgid "Streamer only"
 msgstr "Solo el streamer"
 
-#: alpekabot/ui/commands_tab.py:453
+#: alpekabot/ui/commands_tab.py:458
 msgid "Who can use this command?"
 msgstr "¿Quién puede usar este comando?"
 
-#: alpekabot/ui/commands_tab.py:457
+#: alpekabot/ui/commands_tab.py:462
 #, python-brace-format
 msgid "<b>Message / bot answer</b> <span style='color:{0}'>*</span>"
 msgstr "<b>Mensaje / respuesta del bot</b> <span style='color:{0}'>*</span>"
 
-#: alpekabot/ui/commands_tab.py:461
+#: alpekabot/ui/commands_tab.py:466
 msgid " joined the giveaway! Good luck 🎉"
 msgstr "¡$user ha entrado al sorteo! Buena suerte 🎉"
 
-#: alpekabot/ui/commands_tab.py:464 alpekabot/ui/timers_tab.py:129 alpekabot/ui/vtube_tab.py:596
+#: alpekabot/ui/commands_tab.py:469 alpekabot/ui/timers_tab.py:132 alpekabot/ui/vtube_tab.py:599
 msgid "Insert:"
 msgstr "Insertar:"
 
-#: alpekabot/ui/commands_tab.py:480
+#: alpekabot/ui/commands_tab.py:485
 msgid "Waiting time (everyone)"
 msgstr "Tiempo de espera (todos)"
 
-#: alpekabot/ui/commands_tab.py:482
+#: alpekabot/ui/commands_tab.py:487
 msgid "Least time between uses (for everyone, mods too)."
 msgstr "Tiempo mínimo entre usos (para todos, también moderadores)."
 
-#: alpekabot/ui/commands_tab.py:484 alpekabot/ui/commands_tab.py:485
+#: alpekabot/ui/commands_tab.py:489 alpekabot/ui/commands_tab.py:490
 msgid "waiting time per person"
 msgstr "tiempo de espera por persona"
 
-#: alpekabot/ui/commands_tab.py:487
+#: alpekabot/ui/commands_tab.py:492
 msgid "Waiting time per person"
 msgstr "Tiempo de espera por persona"
 
-#: alpekabot/ui/commands_tab.py:488
+#: alpekabot/ui/commands_tab.py:493
 msgid "coming soon"
 msgstr "próximamente"
 
-#: alpekabot/ui/commands_tab.py:490
+#: alpekabot/ui/commands_tab.py:495
 msgid "Stops one person from repeating it again and again."
 msgstr "Evita que una persona lo repita muchas veces."
 
-#: alpekabot/ui/commands_tab.py:494
+#: alpekabot/ui/commands_tab.py:499
 msgid "Command is on"
 msgstr "Comando activo"
 
-#: alpekabot/ui/commands_tab.py:496
+#: alpekabot/ui/commands_tab.py:501
 msgid "Whisper only / private message to the user"
 msgstr "Solo mensaje privado al usuario"
 
-#: alpekabot/ui/commands_tab.py:496
+#: alpekabot/ui/commands_tab.py:501
 msgid "replies by private message"
 msgstr "respuestas por mensaje privado"
 
-#: alpekabot/ui/commands_tab.py:505 alpekabot/ui/commands_tab.py:558 alpekabot/ui/timers_tab.py:165
-#: alpekabot/ui/timers_tab.py:201 alpekabot/ui/vtube_tab.py:619 alpekabot/ui/vtube_tab.py:769
+#: alpekabot/ui/commands_tab.py:510 alpekabot/ui/commands_tab.py:563 alpekabot/ui/timers_tab.py:168
+#: alpekabot/ui/timers_tab.py:204 alpekabot/ui/vtube_tab.py:622 alpekabot/ui/vtube_tab.py:772
 msgid "Delete"
 msgstr "Eliminar"
 
-#: alpekabot/ui/commands_tab.py:508
+#: alpekabot/ui/commands_tab.py:513
 msgid "Test command"
 msgstr "Probar comando"
 
-#: alpekabot/ui/commands_tab.py:510
+#: alpekabot/ui/commands_tab.py:515
 msgid "Save command"
 msgstr "Guardar comando"
 
-#: alpekabot/ui/commands_tab.py:526
+#: alpekabot/ui/commands_tab.py:531
 #, python-brace-format
 msgid "<span style='color:{0}'>{1} / {2} chars</span>"
 msgstr "<span style='color:{0}'>{1} / {2} car.</span>"
 
-#: alpekabot/ui/commands_tab.py:558
+#: alpekabot/ui/commands_tab.py:563
 #, python-brace-format
 msgid "Delete the command !{0}?"
 msgstr "¿Eliminar el comando !{0}?"
@@ -2366,7 +2366,7 @@ msgid "Connect or disconnect each platform on its own."
 msgstr "Conecta o desconecta cada plataforma por separado."
 
 #: alpekabot/ui/connections_dialog.py:52 alpekabot/ui/frameless.py:246 alpekabot/ui/overlay_dialog.py:110
-#: alpekabot/ui/settings_dialog.py:177 alpekabot/ui/songs_tab.py:952 alpekabot/ui/tts_tab.py:140
+#: alpekabot/ui/settings_dialog.py:177 alpekabot/ui/songs_tab.py:961 alpekabot/ui/tts_tab.py:141
 msgid "Close"
 msgstr "Cerrar"
 
@@ -2399,7 +2399,7 @@ msgstr "Imagen en vivo de tu directo"
 msgid "Kick banner (could not load the preview)"
 msgstr "Banner de Kick (no se pudo cargar la vista previa)"
 
-#: alpekabot/ui/discord_tab.py:126 alpekabot/ui/tts_tab.py:398
+#: alpekabot/ui/discord_tab.py:126 alpekabot/ui/tts_tab.py:405
 msgid "On"
 msgstr "Activado"
 
@@ -2423,7 +2423,7 @@ msgstr "Enlace del webhook (el canal de Discord donde se envía)"
 msgid "Send test"
 msgstr "Enviar prueba"
 
-#: alpekabot/ui/discord_tab.py:139 alpekabot/ui/stream_tab.py:186 alpekabot/ui/vtube_tab.py:787
+#: alpekabot/ui/discord_tab.py:139 alpekabot/ui/stream_tab.py:186 alpekabot/ui/vtube_tab.py:790
 msgid "Title"
 msgstr "Título"
 
@@ -2585,35 +2585,35 @@ msgstr "sin cuenta"
 msgid "No streamer account is connected yet"
 msgstr "Aún no hay ninguna cuenta de streamer conectada"
 
-#: alpekabot/ui/moderation_tab.py:45
+#: alpekabot/ui/moderation_tab.py:46
 msgid "Only moderators and the streamer"
 msgstr "Solo moderadores y streamer"
 
-#: alpekabot/ui/moderation_tab.py:53 alpekabot/ui/shell.py:249
+#: alpekabot/ui/moderation_tab.py:54 alpekabot/ui/shell.py:249
 msgid "Moderation & filters"
 msgstr "Moderación y filtros"
 
-#: alpekabot/ui/moderation_tab.py:65
+#: alpekabot/ui/moderation_tab.py:66
 msgid "Filters"
 msgstr "Filtros"
 
-#: alpekabot/ui/moderation_tab.py:66 alpekabot/ui/moderation_tab.py:140
+#: alpekabot/ui/moderation_tab.py:67 alpekabot/ui/moderation_tab.py:141
 msgid "Banned words"
 msgstr "Palabras prohibidas"
 
-#: alpekabot/ui/moderation_tab.py:67
+#: alpekabot/ui/moderation_tab.py:68
 msgid "History"
 msgstr "Historial"
 
-#: alpekabot/ui/moderation_tab.py:81
+#: alpekabot/ui/moderation_tab.py:82
 msgid "Automatic filters are on"
 msgstr "Filtros automáticos activados"
 
-#: alpekabot/ui/moderation_tab.py:83
+#: alpekabot/ui/moderation_tab.py:84
 msgid "Tell the chat about each automatic penalty"
 msgstr "Avisar en el chat de cada sanción automática"
 
-#: alpekabot/ui/moderation_tab.py:87
+#: alpekabot/ui/moderation_tab.py:88
 msgid ""
 "What happens on the 1st, 2nd, 3rd… break, separated by commas.\n"
 "warn = delete the message and warn · 60, 10m, 1h = mute for that long · ban = blocked for good.\n"
@@ -2623,24 +2623,24 @@ msgstr ""
 "aviso = borrar el mensaje y avisar · 60, 10m, 1h = silencio por ese tiempo · ban = bloqueo para siempre.\n"
 "Después del último paso se repite el último."
 
-#: alpekabot/ui/moderation_tab.py:91
+#: alpekabot/ui/moderation_tab.py:92
 #, python-brace-format
 msgid "<span style='color:{0}'>warn = delete + warn · 60, 10m, 1h = mute · ban</span>"
 msgstr "<span style='color:{0}'>aviso = borrar + avisar · 60, 10m, 1h = silencio · ban</span>"
 
-#: alpekabot/ui/moderation_tab.py:98 alpekabot/ui/settings_dialog.py:166
+#: alpekabot/ui/moderation_tab.py:99 alpekabot/ui/settings_dialog.py:166
 msgid "General"
 msgstr "General"
 
-#: alpekabot/ui/moderation_tab.py:102
+#: alpekabot/ui/moderation_tab.py:103
 msgid "Steps:"
 msgstr "Pasos:"
 
-#: alpekabot/ui/moderation_tab.py:104
+#: alpekabot/ui/moderation_tab.py:105
 msgid "Forget broken rules after:"
 msgstr "Olvidar faltas tras:"
 
-#: alpekabot/ui/moderation_tab.py:106
+#: alpekabot/ui/moderation_tab.py:107
 #, python-brace-format
 msgid ""
 "<span style='color:{0}'>Broken rules are counted for each person and platform, adding up all filters. "
@@ -2649,35 +2649,35 @@ msgstr ""
 "<span style='color:{0}'>Las faltas se cuentan por persona y plataforma, sumando todos los filtros. Los "
 "moderadores y el streamer nunca se filtran.</span>"
 
-#: alpekabot/ui/moderation_tab.py:111
+#: alpekabot/ui/moderation_tab.py:112
 msgid "Delete links"
 msgstr "Borrar enlaces"
 
-#: alpekabot/ui/moderation_tab.py:115
+#: alpekabot/ui/moderation_tab.py:116
 msgid "One website per line, e.g. youtube.com"
 msgstr "Una web por línea, por ejemplo youtube.com"
 
-#: alpekabot/ui/moderation_tab.py:117
+#: alpekabot/ui/moderation_tab.py:118
 msgid "Save allowed list"
 msgstr "Guardar lista permitida"
 
-#: alpekabot/ui/moderation_tab.py:124
+#: alpekabot/ui/moderation_tab.py:125
 msgid "Links"
 msgstr "Enlaces"
 
-#: alpekabot/ui/moderation_tab.py:127
+#: alpekabot/ui/moderation_tab.py:128
 msgid "Who can post links:"
 msgstr "Quién puede poner enlaces:"
 
-#: alpekabot/ui/moderation_tab.py:128
+#: alpekabot/ui/moderation_tab.py:129
 msgid "Allowed websites:"
 msgstr "Webs permitidas:"
 
-#: alpekabot/ui/moderation_tab.py:130
+#: alpekabot/ui/moderation_tab.py:131
 msgid "!permit time:"
 msgstr "Duración de !permit:"
 
-#: alpekabot/ui/moderation_tab.py:132
+#: alpekabot/ui/moderation_tab.py:133
 #, python-brace-format
 msgid ""
 "<span style='color:{0}'>Other pages of the same website also count (www.youtube.com, m.youtube.com). "
@@ -2686,15 +2686,15 @@ msgstr ""
 "<span style='color:{0}'>Las otras páginas de la misma web también valen (www.youtube.com, m.youtube.com). "
 "<b>!permit usuario</b> le deja enviar un solo enlace.</span>"
 
-#: alpekabot/ui/moderation_tab.py:137
+#: alpekabot/ui/moderation_tab.py:138
 msgid "Delete messages with banned words"
 msgstr "Borrar mensajes con palabras prohibidas"
 
-#: alpekabot/ui/moderation_tab.py:143
+#: alpekabot/ui/moderation_tab.py:144
 msgid "Not affected:"
 msgstr "Quién se libra:"
 
-#: alpekabot/ui/moderation_tab.py:153
+#: alpekabot/ui/moderation_tab.py:154
 #, python-brace-format
 msgid ""
 "<span style='color:{0}'>Commands for mods (Twitch and Kick): <b>!timeout user [600 | 10m | 1h] "
@@ -2705,31 +2705,31 @@ msgstr ""
 "[motivo]</b>, <b>!ban usuario [motivo]</b>, <b>!unban usuario</b>, <b>!permit usuario</b>. También puedes "
 "hacer clic derecho sobre el nombre de alguien en el chat.</span>"
 
-#: alpekabot/ui/moderation_tab.py:188
+#: alpekabot/ui/moderation_tab.py:189
 msgid "<span style='color:#3FB950'>Saved</span>"
 msgstr "<span style='color:#3FB950'>Guardado</span>"
 
-#: alpekabot/ui/moderation_tab.py:203
+#: alpekabot/ui/moderation_tab.py:204
 msgid "Banned word or phrase"
 msgstr "Palabra o frase prohibida"
 
-#: alpekabot/ui/moderation_tab.py:205
+#: alpekabot/ui/moderation_tab.py:206
 msgid "Pattern (advanced)"
 msgstr "Patrón (avanzado)"
 
-#: alpekabot/ui/moderation_tab.py:206 alpekabot/ui/songs_tab.py:868 alpekabot/ui/tts_tab.py:251
+#: alpekabot/ui/moderation_tab.py:207 alpekabot/ui/songs_tab.py:877 alpekabot/ui/tts_tab.py:255
 msgid "Add"
 msgstr "Añadir"
 
-#: alpekabot/ui/moderation_tab.py:213 alpekabot/ui/moderation_tab.py:243
+#: alpekabot/ui/moderation_tab.py:214 alpekabot/ui/moderation_tab.py:247
 msgid "Word"
 msgstr "Palabra"
 
-#: alpekabot/ui/moderation_tab.py:213
+#: alpekabot/ui/moderation_tab.py:214
 msgid "Type"
 msgstr "Tipo"
 
-#: alpekabot/ui/moderation_tab.py:215
+#: alpekabot/ui/moderation_tab.py:218
 #, python-brace-format
 msgid ""
 "<span style='color:{0}'>The whole word (and its plural) is searched, ignoring capital letters and accents, "
@@ -2740,52 +2740,52 @@ msgstr ""
 "detecta trucos como «puuuta», «p.u.t.a» o «pvt4»; «computadora» no salta. Los patrones se aplican al texto "
 "en minúsculas y sin acentos.</span>"
 
-#: alpekabot/ui/moderation_tab.py:223 alpekabot/ui/vtube_tab.py:331
+#: alpekabot/ui/moderation_tab.py:227 alpekabot/ui/vtube_tab.py:334
 msgid "Remove"
 msgstr "Quitar"
 
-#: alpekabot/ui/moderation_tab.py:243
+#: alpekabot/ui/moderation_tab.py:247
 msgid "Pattern"
 msgstr "Patrón"
 
-#: alpekabot/ui/moderation_tab.py:247
+#: alpekabot/ui/moderation_tab.py:251
 msgid "Date"
 msgstr "Fecha"
 
-#: alpekabot/ui/moderation_tab.py:247
+#: alpekabot/ui/moderation_tab.py:251
 msgid "Platform"
 msgstr "Plataforma"
 
-#: alpekabot/ui/moderation_tab.py:247
+#: alpekabot/ui/moderation_tab.py:251
 msgid "User"
 msgstr "Usuario"
 
-#: alpekabot/ui/moderation_tab.py:247
+#: alpekabot/ui/moderation_tab.py:251
 msgid "Action"
 msgstr "Acción"
 
-#: alpekabot/ui/moderation_tab.py:247
+#: alpekabot/ui/moderation_tab.py:251
 msgid "Reason"
 msgstr "Motivo"
 
-#: alpekabot/ui/moderation_tab.py:247
+#: alpekabot/ui/moderation_tab.py:251
 msgid "By"
 msgstr "Por"
 
-#: alpekabot/ui/moderation_tab.py:247 alpekabot/ui/timers_tab.py:130
+#: alpekabot/ui/moderation_tab.py:251 alpekabot/ui/timers_tab.py:133
 msgid "Message"
 msgstr "Mensaje"
 
-#: alpekabot/ui/moderation_tab.py:250 alpekabot/ui/moderation_tab.py:264
+#: alpekabot/ui/moderation_tab.py:256 alpekabot/ui/moderation_tab.py:271
 msgid "Clear history"
 msgstr "Borrar historial"
 
-#: alpekabot/ui/moderation_tab.py:252
+#: alpekabot/ui/moderation_tab.py:259
 #, python-brace-format
 msgid "<span style='color:{0}'>The 500 most recent actions are shown.</span>"
 msgstr "<span style='color:{0}'>Se muestran las 500 acciones más recientes.</span>"
 
-#: alpekabot/ui/moderation_tab.py:264
+#: alpekabot/ui/moderation_tab.py:271
 msgid "Clear all the moderation history?"
 msgstr "¿Borrar todo el historial de moderación?"
 
@@ -2877,7 +2877,7 @@ msgstr "Ocultar en pausa"
 msgid "Show the reserve list songs"
 msgstr "Mostrar las canciones de la lista de reserva"
 
-#: alpekabot/ui/overlay_dialog.py:81 alpekabot/ui/songs_tab.py:404 alpekabot/ui/songs_tab.py:651
+#: alpekabot/ui/overlay_dialog.py:81 alpekabot/ui/songs_tab.py:405 alpekabot/ui/songs_tab.py:659
 msgid "OBS overlay"
 msgstr "Panel de OBS"
 
@@ -2923,7 +2923,7 @@ msgstr ""
 "En OBS: <b>+</b> → <b>Navegador</b> → pega el enlace. Tamaño recomendado: el ancho de la tarjeta + 40 px y "
 "200 px de alto. Solo funciona en este PC y con la app abierta."
 
-#: alpekabot/ui/overlay_dialog.py:157 alpekabot/ui/vtube_tab.py:189
+#: alpekabot/ui/overlay_dialog.py:157 alpekabot/ui/vtube_tab.py:190
 msgid "Port"
 msgstr "Puerto"
 
@@ -2963,6 +2963,19 @@ msgstr "Apagado: OBS no mostrará la tarjeta."
 #: alpekabot/ui/overlay_dialog.py:306
 msgid "Copied!"
 msgstr "¡Copiado!"
+
+#: alpekabot/ui/pager.py:42
+msgid "Previous page"
+msgstr "Página anterior"
+
+#: alpekabot/ui/pager.py:43
+msgid "Next page"
+msgstr "Página siguiente"
+
+#: alpekabot/ui/pager.py:87
+#, python-brace-format
+msgid "{0}–{1} of {2}"
+msgstr "{0}–{1} de {2}"
 
 #: alpekabot/ui/settings_dialog.py:43
 msgid ""
@@ -3037,8 +3050,8 @@ msgstr "Olvidar cuenta"
 msgid "Remove the saved sign-in of the {0} account?"
 msgstr "¿Borrar la sesión guardada de la cuenta del {0}?"
 
-#: alpekabot/ui/settings_dialog.py:158 alpekabot/ui/shell.py:253 alpekabot/ui/songs_tab.py:349
-#: alpekabot/ui/tts_tab.py:297
+#: alpekabot/ui/settings_dialog.py:158 alpekabot/ui/shell.py:253 alpekabot/ui/songs_tab.py:350
+#: alpekabot/ui/tts_tab.py:301
 msgid "Settings"
 msgstr "Configuración"
 
@@ -3173,7 +3186,7 @@ msgstr ""
 msgid "Use my own Kick app and ngrok"
 msgstr "Usar mi propia app de Kick y ngrok"
 
-#: alpekabot/ui/settings_dialog.py:383 alpekabot/ui/songs_tab.py:537
+#: alpekabot/ui/settings_dialog.py:383 alpekabot/ui/songs_tab.py:541
 msgid "Advanced"
 msgstr "Avanzado"
 
@@ -3267,11 +3280,11 @@ msgstr "Comandos"
 msgid "Timers"
 msgstr "Timers"
 
-#: alpekabot/ui/shell.py:247 alpekabot/ui/songs_tab.py:325
+#: alpekabot/ui/shell.py:247 alpekabot/ui/songs_tab.py:326
 msgid "Songs & requests"
 msgstr "Canciones y pedidos"
 
-#: alpekabot/ui/shell.py:248 alpekabot/ui/tts_tab.py:280
+#: alpekabot/ui/shell.py:248 alpekabot/ui/tts_tab.py:284
 msgid "Text to voice"
 msgstr "Texto a voz"
 
@@ -3300,28 +3313,28 @@ msgstr "{0}: clic para elegir la cuenta que se muestra"
 msgid "Online"
 msgstr "En línea"
 
-#: alpekabot/ui/shell.py:400 alpekabot/ui/shell.py:470 alpekabot/ui/tts_tab.py:684
+#: alpekabot/ui/shell.py:400 alpekabot/ui/shell.py:470 alpekabot/ui/tts_tab.py:691
 msgid "WAITING"
 msgstr "EN ESPERA"
 
-#: alpekabot/ui/shell.py:402 alpekabot/ui/shell.py:403 alpekabot/ui/shell.py:472 alpekabot/ui/songs_tab.py:366
-#: alpekabot/ui/songs_tab.py:810
+#: alpekabot/ui/shell.py:402 alpekabot/ui/shell.py:403 alpekabot/ui/shell.py:472 alpekabot/ui/songs_tab.py:367
+#: alpekabot/ui/songs_tab.py:819
 msgid "Nothing playing"
 msgstr "Nada sonando"
 
-#: alpekabot/ui/shell.py:413 alpekabot/ui/songs_tab.py:381
+#: alpekabot/ui/shell.py:413 alpekabot/ui/songs_tab.py:382
 msgid "Play / pause"
 msgstr "Reproducir / pausar"
 
-#: alpekabot/ui/shell.py:415 alpekabot/ui/songs_tab.py:385 alpekabot/ui/tts_tab.py:341
+#: alpekabot/ui/shell.py:415 alpekabot/ui/songs_tab.py:386 alpekabot/ui/tts_tab.py:345
 msgid "Skip"
 msgstr "Saltar"
 
-#: alpekabot/ui/shell.py:416 alpekabot/ui/songs_tab.py:386
+#: alpekabot/ui/shell.py:416 alpekabot/ui/songs_tab.py:387
 msgid "Stop"
 msgstr "Detener"
 
-#: alpekabot/ui/shell.py:477 alpekabot/ui/songs_tab.py:817
+#: alpekabot/ui/shell.py:477 alpekabot/ui/songs_tab.py:826
 msgid "PAUSED"
 msgstr "EN PAUSA"
 
@@ -3329,7 +3342,7 @@ msgstr "EN PAUSA"
 msgid "NOW PLAYING"
 msgstr "SONANDO AHORA"
 
-#: alpekabot/ui/shell.py:478 alpekabot/ui/songs_tab.py:429 alpekabot/ui/songs_tab.py:822
+#: alpekabot/ui/shell.py:478 alpekabot/ui/songs_tab.py:430 alpekabot/ui/songs_tab.py:831
 msgid "Reserve list"
 msgstr "Lista de reserva"
 
@@ -3338,72 +3351,72 @@ msgstr "Lista de reserva"
 msgid "Asked by: <span style='color:{0}'>{1}</span>"
 msgstr "Pedida por: <span style='color:{0}'>{1}</span>"
 
-#: alpekabot/ui/songs_tab.py:158
+#: alpekabot/ui/songs_tab.py:159
 msgid "Remove from favorites (it leaves the reserve list)"
 msgstr "Quitar de favoritos (sale de la lista de reserva)"
 
-#: alpekabot/ui/songs_tab.py:159
+#: alpekabot/ui/songs_tab.py:160
 msgid "Add to favorites (it goes to the reserve list)"
 msgstr "Añadir a favoritos (pasa a la lista de reserva)"
 
-#: alpekabot/ui/songs_tab.py:185
+#: alpekabot/ui/songs_tab.py:186
 msgid "Click or drag to jump ahead"
 msgstr "Haz clic o arrastra para adelantar"
 
-#: alpekabot/ui/songs_tab.py:243 alpekabot/ui/songs_tab.py:825
+#: alpekabot/ui/songs_tab.py:244 alpekabot/ui/songs_tab.py:834
 #, python-brace-format
 msgid "Asked by: <b style='color:{0}'>{1}</b>"
 msgstr "Pedida por: <b style='color:{0}'>{1}</b>"
 
-#: alpekabot/ui/songs_tab.py:258
+#: alpekabot/ui/songs_tab.py:259
 msgid "Play now (the one playing goes back to the queue)"
 msgstr "Reproducir ya (la que suena vuelve a la cola)"
 
-#: alpekabot/ui/songs_tab.py:260 alpekabot/ui/songs_tab.py:291 alpekabot/ui/vtube_tab.py:339
+#: alpekabot/ui/songs_tab.py:261 alpekabot/ui/songs_tab.py:292 alpekabot/ui/vtube_tab.py:342
 msgid "Move up"
 msgstr "Subir"
 
-#: alpekabot/ui/songs_tab.py:261 alpekabot/ui/songs_tab.py:292 alpekabot/ui/vtube_tab.py:340
+#: alpekabot/ui/songs_tab.py:262 alpekabot/ui/songs_tab.py:293 alpekabot/ui/vtube_tab.py:343
 msgid "Move down"
 msgstr "Bajar"
 
-#: alpekabot/ui/songs_tab.py:262 alpekabot/ui/tts_tab.py:112
+#: alpekabot/ui/songs_tab.py:263 alpekabot/ui/tts_tab.py:113
 msgid "Remove from the queue"
 msgstr "Quitar de la cola"
 
-#: alpekabot/ui/songs_tab.py:290
+#: alpekabot/ui/songs_tab.py:291
 msgid "Play now"
 msgstr "Reproducir ya"
 
-#: alpekabot/ui/songs_tab.py:293
+#: alpekabot/ui/songs_tab.py:294
 msgid "Remove from the reserve list"
 msgstr "Quitar de la lista de reserva"
 
-#: alpekabot/ui/songs_tab.py:317
+#: alpekabot/ui/songs_tab.py:318
 msgid "Remove from the blocklist"
 msgstr "Quitar de la lista negra"
 
-#: alpekabot/ui/songs_tab.py:342 alpekabot/ui/tts_tab.py:342
+#: alpekabot/ui/songs_tab.py:343 alpekabot/ui/tts_tab.py:346
 msgid "Clear queue"
 msgstr "Vaciar cola"
 
-#: alpekabot/ui/songs_tab.py:345
+#: alpekabot/ui/songs_tab.py:346
 msgid "Request / link"
 msgstr "Petición / enlace"
 
-#: alpekabot/ui/songs_tab.py:350
+#: alpekabot/ui/songs_tab.py:351
 msgid "Song request rules and audio output"
 msgstr "Reglas de pedidos de canciones y salida de audio"
 
-#: alpekabot/ui/songs_tab.py:374
+#: alpekabot/ui/songs_tab.py:375
 msgid "Block this video (blocklist) and skip it"
 msgstr "Bloquear este vídeo (lista negra) y saltarlo"
 
-#: alpekabot/ui/songs_tab.py:405
+#: alpekabot/ui/songs_tab.py:406
 msgid "“Now playing” card with cover for OBS (browser source): design, link and on/off."
 msgstr "Tarjeta «Sonando ahora» con portada para OBS (fuente de navegador): diseño, enlace y activar/desactivar."
 
-#: alpekabot/ui/songs_tab.py:406
+#: alpekabot/ui/songs_tab.py:407
 msgid ""
 "Show the video (only to watch; use these buttons to control it. If YouTube asks to accept cookies, you can "
 "answer there)"
@@ -3411,67 +3424,67 @@ msgstr ""
 "Mostrar el vídeo (solo para verlo; se controla con estos botones. Si YouTube pide aceptar las cookies, se "
 "puede responder ahí)"
 
-#: alpekabot/ui/songs_tab.py:428
+#: alpekabot/ui/songs_tab.py:429
 msgid "Song queue"
 msgstr "Cola de canciones"
 
-#: alpekabot/ui/songs_tab.py:430
+#: alpekabot/ui/songs_tab.py:431
 msgid "Blocklist"
 msgstr "Lista negra"
 
-#: alpekabot/ui/songs_tab.py:435
+#: alpekabot/ui/songs_tab.py:436
 msgid "Filter the queue…"
 msgstr "Buscar en la cola…"
 
-#: alpekabot/ui/songs_tab.py:440
+#: alpekabot/ui/songs_tab.py:441
 msgid "All sources"
 msgstr "Todas las fuentes"
 
-#: alpekabot/ui/songs_tab.py:446
+#: alpekabot/ui/songs_tab.py:447
 msgid "The queue is empty. Viewers ask for songs with !sr <link or name>."
 msgstr "La cola está vacía. Los espectadores piden canciones con !sr <enlace o nombre>."
 
-#: alpekabot/ui/songs_tab.py:485 alpekabot/ui/stream_tab.py:179 alpekabot/ui/tts_tab.py:411
+#: alpekabot/ui/songs_tab.py:489 alpekabot/ui/stream_tab.py:179 alpekabot/ui/tts_tab.py:418
 msgid "All viewers"
 msgstr "Todos los espectadores"
 
-#: alpekabot/ui/songs_tab.py:503
+#: alpekabot/ui/songs_tab.py:507
 msgid "SONG REQUEST RULES"
 msgstr "REGLAS DE LOS PEDIDOS"
 
-#: alpekabot/ui/songs_tab.py:506
+#: alpekabot/ui/songs_tab.py:510
 msgid "Allow requests from:"
 msgstr "Permitir pedidos de:"
 
-#: alpekabot/ui/songs_tab.py:508
+#: alpekabot/ui/songs_tab.py:512
 msgid "Most songs per person"
 msgstr "Máx. canciones por persona"
 
-#: alpekabot/ui/songs_tab.py:510
+#: alpekabot/ui/songs_tab.py:514
 msgid "Longest video"
 msgstr "Duración máxima por vídeo"
 
-#: alpekabot/ui/songs_tab.py:512
+#: alpekabot/ui/songs_tab.py:516
 msgid "Require channel points (Twitch)"
 msgstr "Pedir puntos de canal (Twitch)"
 
-#: alpekabot/ui/songs_tab.py:513
+#: alpekabot/ui/songs_tab.py:517
 msgid "channel points"
 msgstr "puntos de canal"
 
-#: alpekabot/ui/songs_tab.py:514
+#: alpekabot/ui/songs_tab.py:518
 msgid "The streamer has no limit on length or queue."
 msgstr "El streamer no tiene límite de duración ni de cola."
 
-#: alpekabot/ui/songs_tab.py:523
+#: alpekabot/ui/songs_tab.py:527
 msgid "Paste your key here (optional)"
 msgstr "Pega aquí tu clave (opcional)"
 
-#: alpekabot/ui/songs_tab.py:525
+#: alpekabot/ui/songs_tab.py:529
 msgid "Show or hide the key"
 msgstr "Mostrar u ocultar la clave"
 
-#: alpekabot/ui/songs_tab.py:529
+#: alpekabot/ui/songs_tab.py:533
 msgid ""
 "It is <b>optional</b>: without a key, !sr still searches. With one, the search uses the official YouTube "
 "service (free, about 100 text searches a day) and, if that fails, goes back to the no-key way.<br>1. <a "
@@ -3487,15 +3500,15 @@ msgstr ""
 "<b>Crear credenciales → Clave de API</b>.<br>3. Recomendado: limita la clave solo a <i>YouTube Data API "
 "v3</i> y pégala aquí."
 
-#: alpekabot/ui/songs_tab.py:533
+#: alpekabot/ui/songs_tab.py:537
 msgid "YOUTUBE KEY"
 msgstr "CLAVE DE YOUTUBE"
 
-#: alpekabot/ui/songs_tab.py:562 alpekabot/ui/tts_tab.py:352 alpekabot/ui/tts_tab.py:583
+#: alpekabot/ui/songs_tab.py:566 alpekabot/ui/tts_tab.py:356 alpekabot/ui/tts_tab.py:590
 msgid "AUDIO OUTPUT"
 msgstr "SALIDA DE AUDIO"
 
-#: alpekabot/ui/songs_tab.py:563
+#: alpekabot/ui/songs_tab.py:567
 msgid ""
 "To send the music to another channel or device, play a song and set <b>QtWebEngineProcess</b> in Wave Link "
 "or in Windows Settings → System → Sound → Volume mixer."
@@ -3503,19 +3516,19 @@ msgstr ""
 "Para enviar la música a otro canal o dispositivo, pon una canción y asigna <b>QtWebEngineProcess</b> en "
 "Wave Link o en Configuración de Windows → Sistema → Sonido → Mezclador de volumen."
 
-#: alpekabot/ui/songs_tab.py:574
+#: alpekabot/ui/songs_tab.py:578
 msgid "Add: YouTube link or song name"
 msgstr "Añadir: enlace de YouTube o nombre de la canción"
 
-#: alpekabot/ui/songs_tab.py:576
+#: alpekabot/ui/songs_tab.py:580
 msgid "Filter the reserve list…"
 msgstr "Buscar en la lista de reserva…"
 
-#: alpekabot/ui/songs_tab.py:585
+#: alpekabot/ui/songs_tab.py:591
 msgid "Add to the reserve list"
 msgstr "Añadir a la lista de reserva"
 
-#: alpekabot/ui/songs_tab.py:587
+#: alpekabot/ui/songs_tab.py:593
 msgid ""
 "It plays in a loop when nobody has asked for a song (only while the player is running), in order or "
 "shuffled with the shuffle button. The ★ on a request also adds it here."
@@ -3523,15 +3536,15 @@ msgstr ""
 "Suena en bucle cuando nadie pide canciones (solo si el reproductor está en marcha), en orden o al azar con "
 "el botón de aleatorio. La ★ de un pedido también la añade aquí."
 
-#: alpekabot/ui/songs_tab.py:599
+#: alpekabot/ui/songs_tab.py:605
 msgid "Video link, channel or word in the title"
 msgstr "Enlace de vídeo, canal o palabra del título"
 
-#: alpekabot/ui/songs_tab.py:603
+#: alpekabot/ui/songs_tab.py:609
 msgid "The blocklist is empty. What you block shows up here; remove it with the trash can."
 msgstr "La lista negra está vacía. Aquí aparece lo que bloquees; se quita con la papelera."
 
-#: alpekabot/ui/songs_tab.py:609
+#: alpekabot/ui/songs_tab.py:617
 msgid ""
 "Videos, channels or words in this list are not accepted as requests. The button on the player card blocks "
 "and skips what is playing."
@@ -3539,81 +3552,81 @@ msgstr ""
 "Los vídeos, canales o palabras de esta lista no se aceptan como pedido. El botón de la tarjeta del "
 "reproductor bloquea y salta lo que suena."
 
-#: alpekabot/ui/songs_tab.py:695 alpekabot/ui/songs_tab.py:696
+#: alpekabot/ui/songs_tab.py:703 alpekabot/ui/songs_tab.py:704
 msgid "No limit"
 msgstr "Sin límite"
 
-#: alpekabot/ui/songs_tab.py:700
+#: alpekabot/ui/songs_tab.py:708
 msgid "Saved"
 msgstr "Guardado"
 
-#: alpekabot/ui/songs_tab.py:708 alpekabot/ui/songs_tab.py:733
+#: alpekabot/ui/songs_tab.py:716 alpekabot/ui/songs_tab.py:741
 #, python-brace-format
 msgid "<span style='color:{0}'>Searching…</span>"
 msgstr "<span style='color:{0}'>Buscando…</span>"
 
-#: alpekabot/ui/songs_tab.py:716
+#: alpekabot/ui/songs_tab.py:724
 #, python-brace-format
 msgid "<span style='color:{0}'>Added: {1}</span>"
 msgstr "<span style='color:{0}'>Añadida: {1}</span>"
 
-#: alpekabot/ui/songs_tab.py:751
+#: alpekabot/ui/songs_tab.py:759
 #, python-brace-format
 msgid "Song queue ({0})"
 msgstr "Cola de canciones ({0})"
 
-#: alpekabot/ui/songs_tab.py:752
+#: alpekabot/ui/songs_tab.py:760
 #, python-brace-format
 msgid "Reserve list ({0})"
 msgstr "Lista de reserva ({0})"
 
-#: alpekabot/ui/songs_tab.py:770
+#: alpekabot/ui/songs_tab.py:779
 #, python-brace-format
 msgid "Blocklist ({0})"
 msgstr "Lista negra ({0})"
 
-#: alpekabot/ui/songs_tab.py:789
+#: alpekabot/ui/songs_tab.py:798
 msgid "No matches."
 msgstr "No hay coincidencias."
 
-#: alpekabot/ui/songs_tab.py:790
+#: alpekabot/ui/songs_tab.py:799
 msgid "Empty. Add songs above or with the ★ on a request."
 msgstr "Vacía. Añade canciones arriba o con la ★ de un pedido."
 
-#: alpekabot/ui/songs_tab.py:803
+#: alpekabot/ui/songs_tab.py:812
 #, python-brace-format
 msgid "Requests: {0}"
 msgstr "Pedidos: {0}"
 
-#: alpekabot/ui/songs_tab.py:811
+#: alpekabot/ui/songs_tab.py:820
 msgid "Press play or wait for the first request"
 msgstr "Pulsa reproducir o espera al primer pedido"
 
-#: alpekabot/ui/songs_tab.py:819
+#: alpekabot/ui/songs_tab.py:828
 msgid "PLAYING"
 msgstr "SONANDO"
 
-#: alpekabot/ui/songs_tab.py:834
+#: alpekabot/ui/songs_tab.py:843
 msgid "Shuffle in the reserve list: "
 msgstr "Aleatorio en la lista de reserva: "
 
-#: alpekabot/ui/songs_tab.py:836
+#: alpekabot/ui/songs_tab.py:845
 msgid "Repeat the current song: "
 msgstr "Repetir la canción actual: "
 
-#: alpekabot/ui/songs_tab.py:865
+#: alpekabot/ui/songs_tab.py:874
 msgid "YouTube link or “artist - song”"
 msgstr "Enlace de YouTube o «artista - canción»"
 
-#: alpekabot/ui/songs_tab.py:869 alpekabot/ui/widgets.py:651
+#: alpekabot/ui/songs_tab.py:878 alpekabot/ui/widgets.py:651
 msgid "Close (Esc)"
 msgstr "Cerrar (Esc)"
 
-#: alpekabot/ui/songs_tab.py:932
+#: alpekabot/ui/songs_tab.py:941
 msgid "Song request settings"
 msgstr "Ajustes de pedidos de canciones"
 
-#: alpekabot/ui/songs_tab.py:932
+#: alpekabot/ui/songs_tab.py:941
 msgid "Who can ask for songs, limits, YouTube key and audio output. Changes are saved right away."
 msgstr "Quién puede pedir canciones, límites, clave de YouTube y salida de audio. Los cambios se guardan al momento."
 
@@ -3787,7 +3800,7 @@ msgstr "una categoría"
 msgid "Applying…"
 msgstr "Aplicando…"
 
-#: alpekabot/ui/timers_tab.py:45
+#: alpekabot/ui/timers_tab.py:46
 #, python-brace-format
 msgid ""
 "Every <b style='color:{0}'>{1} min</b> &nbsp;·&nbsp; at least {2} messages in the chat &nbsp;·&nbsp; only "
@@ -3796,15 +3809,15 @@ msgstr ""
 "Cada <b style='color:{0}'>{1} min</b> &nbsp;·&nbsp; mínimo {2} mensajes en el chat &nbsp;·&nbsp; solo en "
 "directo"
 
-#: alpekabot/ui/timers_tab.py:61
+#: alpekabot/ui/timers_tab.py:62
 msgid "Timers (automatic messages)"
 msgstr "Timers (mensajes automáticos)"
 
-#: alpekabot/ui/timers_tab.py:70
+#: alpekabot/ui/timers_tab.py:71
 msgid "New timer"
 msgstr "Nuevo timer"
 
-#: alpekabot/ui/timers_tab.py:75
+#: alpekabot/ui/timers_tab.py:76
 msgid ""
 "They are sent only while live, when the time has passed <b>and</b> other people have written that many "
 "messages since the last one. At most one per platform each time."
@@ -3812,63 +3825,63 @@ msgstr ""
 "Se envían solo en directo, cuando ha pasado el tiempo <b>y</b> otras personas han escrito ese número de "
 "mensajes desde el último. Como máximo uno por plataforma cada vez."
 
-#: alpekabot/ui/timers_tab.py:77
+#: alpekabot/ui/timers_tab.py:78
 msgid "Automatic messages"
 msgstr "Mensajes automáticos"
 
-#: alpekabot/ui/timers_tab.py:79
+#: alpekabot/ui/timers_tab.py:80
 msgid "No timers yet. Create one with “New timer”."
 msgstr "Todavía no hay timers. Crea uno con «Nuevo timer»."
 
-#: alpekabot/ui/timers_tab.py:110
+#: alpekabot/ui/timers_tab.py:113
 msgid "Edit timer"
 msgstr "Editar timer"
 
-#: alpekabot/ui/timers_tab.py:110
+#: alpekabot/ui/timers_tab.py:113
 msgid "Create new timer"
 msgstr "Crear timer nuevo"
 
-#: alpekabot/ui/timers_tab.py:111
+#: alpekabot/ui/timers_tab.py:114
 msgid "A message the bot sends by itself every so often while you are live."
 msgstr "Un mensaje que el bot envía solo cada cierto tiempo mientras estás en directo."
 
-#: alpekabot/ui/timers_tab.py:118
+#: alpekabot/ui/timers_tab.py:121
 msgid "Social media"
 msgstr "Redes sociales"
 
-#: alpekabot/ui/timers_tab.py:120
+#: alpekabot/ui/timers_tab.py:123
 msgid "Timer name"
 msgstr "Nombre del timer"
 
-#: alpekabot/ui/timers_tab.py:127
+#: alpekabot/ui/timers_tab.py:130
 msgid "Follow me on social media! We have been live for $uptime playing $game"
 msgstr "¡Sígueme en redes! Llevamos $uptime en directo jugando $game"
 
-#: alpekabot/ui/timers_tab.py:149
+#: alpekabot/ui/timers_tab.py:152
 msgid "Time between messages"
 msgstr "Tiempo entre mensajes"
 
-#: alpekabot/ui/timers_tab.py:151
+#: alpekabot/ui/timers_tab.py:154
 msgid "Least time between two sends."
 msgstr "Tiempo mínimo entre dos envíos."
 
-#: alpekabot/ui/timers_tab.py:152
+#: alpekabot/ui/timers_tab.py:155
 msgid "Chat activity needed"
 msgstr "Actividad mínima del chat"
 
-#: alpekabot/ui/timers_tab.py:154
+#: alpekabot/ui/timers_tab.py:157
 msgid "Messages from other people since the last send."
 msgstr "Mensajes de otras personas desde el último envío."
 
-#: alpekabot/ui/timers_tab.py:157
+#: alpekabot/ui/timers_tab.py:160
 msgid "Timer is on"
 msgstr "Timer activo"
 
-#: alpekabot/ui/timers_tab.py:168
+#: alpekabot/ui/timers_tab.py:171
 msgid "Save timer"
 msgstr "Guardar timer"
 
-#: alpekabot/ui/timers_tab.py:201
+#: alpekabot/ui/timers_tab.py:204
 #, python-brace-format
 msgid "Delete the timer “{0}”?"
 msgstr "¿Eliminar el timer «{0}»?"
@@ -3877,20 +3890,20 @@ msgstr "¿Eliminar el timer «{0}»?"
 msgid "audio error"
 msgstr "error de audio"
 
-#: alpekabot/ui/tts_tab.py:69
+#: alpekabot/ui/tts_tab.py:70
 #, python-brace-format
 msgid "Command (!{command} message)"
 msgstr "Comando (!{command} mensaje)"
 
-#: alpekabot/ui/tts_tab.py:70
+#: alpekabot/ui/tts_tab.py:71
 msgid "Channel points reward"
 msgstr "Canje de puntos del canal"
 
-#: alpekabot/ui/tts_tab.py:71
+#: alpekabot/ui/tts_tab.py:72
 msgid "Read the whole chat (works alone)"
 msgstr "Leer todo el chat (va solo)"
 
-#: alpekabot/ui/tts_tab.py:74
+#: alpekabot/ui/tts_tab.py:75
 msgid ""
 "With this mode ANY chat message is read out loud (except !something commands).\n"
 "\n"
@@ -3907,7 +3920,7 @@ msgstr ""
 "\n"
 "¿Activar «Leer todo el chat»?"
 
-#: alpekabot/ui/tts_tab.py:76
+#: alpekabot/ui/tts_tab.py:77
 msgid ""
 "A channel points reward for text to voice: the viewer types the message when redeeming it. If it is never "
 "read, the app gives the points back."
@@ -3915,31 +3928,31 @@ msgstr ""
 "Un premio de puntos de canal para la voz: el espectador escribe el mensaje al canjearlo. Si no llega a "
 "leerse, la app devuelve los puntos."
 
-#: alpekabot/ui/tts_tab.py:78
+#: alpekabot/ui/tts_tab.py:79
 msgid "Hello, this is a test of text to voice."
 msgstr "Hola, esta es una prueba del texto a voz."
 
-#: alpekabot/ui/tts_tab.py:107 alpekabot/ui/tts_tab.py:564 alpekabot/ui/vtube_tab.py:622
+#: alpekabot/ui/tts_tab.py:108 alpekabot/ui/tts_tab.py:571 alpekabot/ui/vtube_tab.py:625
 msgid "Test"
 msgstr "Probar"
 
-#: alpekabot/ui/tts_tab.py:122
+#: alpekabot/ui/tts_tab.py:123
 msgid "Text to voice settings"
 msgstr "Ajustes de texto a voz"
 
-#: alpekabot/ui/tts_tab.py:122
+#: alpekabot/ui/tts_tab.py:123
 msgid "What is read, limits, voice and audio output. Changes are saved right away."
 msgstr "Qué se lee, límites, voz y salida de audio. Los cambios se guardan al momento."
 
-#: alpekabot/ui/tts_tab.py:160
+#: alpekabot/ui/tts_tab.py:161
 msgid "Pause when I talk"
 msgstr "Pausar cuando hablo"
 
-#: alpekabot/ui/tts_tab.py:162 alpekabot/ui/tts_tab.py:354
+#: alpekabot/ui/tts_tab.py:163 alpekabot/ui/tts_tab.py:358
 msgid "PAUSE WHEN I TALK"
 msgstr "PAUSAR CUANDO HABLO"
 
-#: alpekabot/ui/tts_tab.py:164
+#: alpekabot/ui/tts_tab.py:165
 msgid ""
 "While you talk, the voice stops and the new messages wait. When you are quiet again, it goes on where it "
 "was. The music is not touched."
@@ -3947,11 +3960,11 @@ msgstr ""
 "Mientras hablas, la voz se detiene y los mensajes nuevos esperan. Cuando vuelves a callar, sigue donde iba."
 " La música no se toca."
 
-#: alpekabot/ui/tts_tab.py:168
+#: alpekabot/ui/tts_tab.py:169
 msgid "Talk and drag the white marker just below your voice: green means the voice pauses."
 msgstr "Habla y arrastra la marca blanca justo por debajo de tu voz: en verde, la voz del TTS se pausa."
 
-#: alpekabot/ui/tts_tab.py:171
+#: alpekabot/ui/tts_tab.py:172
 msgid ""
 "The microphone is only used while this is on or while you see this page. With speakers, the voice can pause"
 " itself: use headphones."
@@ -3959,19 +3972,19 @@ msgstr ""
 "El micrófono solo se usa si esto está activo o mientras ves esta página. Con altavoces, la voz puede "
 "pausarse sola: usa audífonos."
 
-#: alpekabot/ui/tts_tab.py:230
+#: alpekabot/ui/tts_tab.py:231
 msgid "Blocked users"
 msgstr "Usuarios bloqueados"
 
-#: alpekabot/ui/tts_tab.py:242
+#: alpekabot/ui/tts_tab.py:245
 msgid "User name"
 msgstr "Nombre de usuario"
 
-#: alpekabot/ui/tts_tab.py:247 alpekabot/ui/tts_tab.py:353
+#: alpekabot/ui/tts_tab.py:250 alpekabot/ui/tts_tab.py:357
 msgid "BLOCKED USERS"
 msgstr "USUARIOS BLOQUEADOS"
 
-#: alpekabot/ui/tts_tab.py:248
+#: alpekabot/ui/tts_tab.py:251
 msgid ""
 "Text to voice never reads these users, in any mode. Your own accounts (streamer and bot) are added the "
 "first time they are known; you can remove them. Add your other bots here."
@@ -3979,60 +3992,60 @@ msgstr ""
 "El texto a voz nunca lee a estos usuarios, en ningún modo. Tus propias cuentas (streamer y bot) se añaden "
 "la primera vez que se conocen; puedes quitarlas. Aquí añade tus otros bots."
 
-#: alpekabot/ui/tts_tab.py:272
+#: alpekabot/ui/tts_tab.py:276
 msgid "Remove from the list"
 msgstr "Quitar de la lista"
 
-#: alpekabot/ui/tts_tab.py:276
+#: alpekabot/ui/tts_tab.py:280
 msgid "Nobody is blocked."
 msgstr "No hay nadie bloqueado."
 
-#: alpekabot/ui/tts_tab.py:298
+#: alpekabot/ui/tts_tab.py:302
 msgid "Modes, limits, voice and audio output"
 msgstr "Modos, límites, voz y salida de audio"
 
-#: alpekabot/ui/tts_tab.py:351
+#: alpekabot/ui/tts_tab.py:355
 msgid "HOW IT TURNS ON"
 msgstr "CÓMO SE ACTIVA"
 
-#: alpekabot/ui/tts_tab.py:363
+#: alpekabot/ui/tts_tab.py:367
 msgid "Change in Settings"
 msgstr "Cambiar en Ajustes"
 
-#: alpekabot/ui/tts_tab.py:387
+#: alpekabot/ui/tts_tab.py:394
 msgid "The whole chat"
 msgstr "Todo el chat"
 
-#: alpekabot/ui/tts_tab.py:393
+#: alpekabot/ui/tts_tab.py:400
 msgid "Points reward"
 msgstr "Canje de puntos"
 
-#: alpekabot/ui/tts_tab.py:397
+#: alpekabot/ui/tts_tab.py:404
 msgid "Default"
 msgstr "Predeterminada"
 
-#: alpekabot/ui/tts_tab.py:400
+#: alpekabot/ui/tts_tab.py:407
 msgid "Nobody"
 msgstr "Nadie"
 
-#: alpekabot/ui/tts_tab.py:400
+#: alpekabot/ui/tts_tab.py:407
 msgid "1 user"
 msgstr "1 usuario"
 
-#: alpekabot/ui/tts_tab.py:401
+#: alpekabot/ui/tts_tab.py:408
 #, python-brace-format
 msgid "{0} users"
 msgstr "{0} usuarios"
 
-#: alpekabot/ui/tts_tab.py:440
+#: alpekabot/ui/tts_tab.py:447
 msgid "Command on Twitch and Kick:"
 msgstr "Comando en Twitch y Kick:"
 
-#: alpekabot/ui/tts_tab.py:441
+#: alpekabot/ui/tts_tab.py:448
 msgid "Who can use it:"
 msgstr "Quién puede usarlo:"
 
-#: alpekabot/ui/tts_tab.py:443
+#: alpekabot/ui/tts_tab.py:450
 msgid ""
 "⚠ The whole chat is read out loud except commands (!something). Anyone can make the bot talk: keep an eye "
 "on the chat."
@@ -4040,35 +4053,35 @@ msgstr ""
 "⚠ Se lee en voz alta todo el chat menos los comandos (!algo). Cualquiera puede hacer hablar al bot: vigila "
 "el chat."
 
-#: alpekabot/ui/tts_tab.py:445
+#: alpekabot/ui/tts_tab.py:452
 msgid "Waiting time per person:"
 msgstr "Tiempo de espera por persona:"
 
-#: alpekabot/ui/tts_tab.py:448
+#: alpekabot/ui/tts_tab.py:455
 msgid "MODE AND LIMITS"
 msgstr "MODO Y LÍMITES"
 
-#: alpekabot/ui/tts_tab.py:449
+#: alpekabot/ui/tts_tab.py:456
 msgid "What is read:"
 msgstr "Qué se lee:"
 
-#: alpekabot/ui/tts_tab.py:452
+#: alpekabot/ui/tts_tab.py:459
 msgid "Longest message:"
 msgstr "Mensaje más largo:"
 
-#: alpekabot/ui/tts_tab.py:453
+#: alpekabot/ui/tts_tab.py:460
 msgid "Most waiting:"
 msgstr "Máximo en espera:"
 
-#: alpekabot/ui/tts_tab.py:454
+#: alpekabot/ui/tts_tab.py:461
 msgid "Read who wrote it (“Pepe says: …”)"
 msgstr "Leer quién lo escribió («Pepe dice: …»)"
 
-#: alpekabot/ui/tts_tab.py:455
+#: alpekabot/ui/tts_tab.py:462
 msgid "Do not read Twitch and Kick emotes"
 msgstr "No leer los emotes de Twitch y Kick"
 
-#: alpekabot/ui/tts_tab.py:456
+#: alpekabot/ui/tts_tab.py:463
 #, python-brace-format
 msgid ""
 "Moderators can skip the message with !{0}. Links are not read, nor messages that the filters block; if "
@@ -4077,19 +4090,19 @@ msgstr ""
 "Los moderadores pueden saltar el mensaje con !{0}. No se leen los enlaces, ni los mensajes que bloquean los"
 " filtros; si sancionan a alguien, su mensaje sale de la cola."
 
-#: alpekabot/ui/tts_tab.py:469
+#: alpekabot/ui/tts_tab.py:476
 msgid "Rewards are not available."
 msgstr "Los premios no están disponibles."
 
-#: alpekabot/ui/tts_tab.py:477 alpekabot/ui/vtube_tab.py:551
+#: alpekabot/ui/tts_tab.py:484 alpekabot/ui/vtube_tab.py:554
 msgid "Reload the rewards"
 msgstr "Volver a cargar los premios"
 
-#: alpekabot/ui/tts_tab.py:481
+#: alpekabot/ui/tts_tab.py:488
 msgid "Reward that starts the voice:"
 msgstr "Premio que activa la voz:"
 
-#: alpekabot/ui/tts_tab.py:482
+#: alpekabot/ui/tts_tab.py:489
 msgid ""
 "Create the reward with + so it asks for the message and the points are given back if it is not read (empty "
 "text, penalty, failure or too many redemptions waiting). Redemptions do not count toward the queue limit. "
@@ -4099,44 +4112,44 @@ msgstr ""
 " fallo o demasiados canjes en cola). Los canjes no cuentan para la cola máxima. Con un premio ya existente "
 "solo se lee el texto; el premio debe pedir texto al espectador."
 
-#: alpekabot/ui/tts_tab.py:490
+#: alpekabot/ui/tts_tab.py:497
 msgid "Read the whole chat"
 msgstr "Leer todo el chat"
 
-#: alpekabot/ui/tts_tab.py:521
+#: alpekabot/ui/tts_tab.py:528
 msgid "⚠ Reward mode is on, but no reward is chosen."
 msgstr "⚠ El modo canje está encendido, pero no hay ningún premio elegido."
 
-#: alpekabot/ui/tts_tab.py:523
+#: alpekabot/ui/tts_tab.py:530
 #, python-brace-format
 msgid "⚠ !{0} is turned off in Commands → System commands: nobody will be able to use it."
 msgstr "⚠ !{0} está apagado en Comandos → Comandos del sistema: nadie podrá usarlo."
 
-#: alpekabot/ui/tts_tab.py:538
+#: alpekabot/ui/tts_tab.py:545
 msgid "Voice message"
 msgstr "Mensaje de voz"
 
-#: alpekabot/ui/tts_tab.py:539
+#: alpekabot/ui/tts_tab.py:546
 msgid "Type what the bot will say"
 msgstr "Escribe lo que dirá el bot"
 
-#: alpekabot/ui/tts_tab.py:561
+#: alpekabot/ui/tts_tab.py:568
 msgid "Speed"
 msgstr "Velocidad"
 
-#: alpekabot/ui/tts_tab.py:562
+#: alpekabot/ui/tts_tab.py:569
 msgid "Volume"
 msgstr "Volumen"
 
-#: alpekabot/ui/tts_tab.py:563
+#: alpekabot/ui/tts_tab.py:570
 msgid "Test:"
 msgstr "Probar:"
 
-#: alpekabot/ui/tts_tab.py:565
+#: alpekabot/ui/tts_tab.py:572
 msgid "The voices come from the Microsoft Edge service: free, but they need internet."
 msgstr "Las voces son del servicio de Microsoft Edge: gratis, pero necesitan internet."
 
-#: alpekabot/ui/tts_tab.py:585
+#: alpekabot/ui/tts_tab.py:592
 msgid ""
 "Pick a Wave Link channel or a virtual cable to keep the voice apart in OBS. It applies from the next "
 "message."
@@ -4144,59 +4157,59 @@ msgstr ""
 "Elige un canal de Wave Link o un cable virtual para separar la voz en OBS. Se aplica desde el siguiente "
 "mensaje."
 
-#: alpekabot/ui/tts_tab.py:600
+#: alpekabot/ui/tts_tab.py:607
 #, python-brace-format
 msgid "<span style='color:{0}'>Saved: now !{1} is used</span>"
 msgstr "<span style='color:{0}'>Guardado: ahora se usa !{1}</span>"
 
-#: alpekabot/ui/tts_tab.py:623
+#: alpekabot/ui/tts_tab.py:630
 msgid "Type something readable to test the voice."
 msgstr "Escribe algo legible para probar la voz."
 
-#: alpekabot/ui/tts_tab.py:631
+#: alpekabot/ui/tts_tab.py:638
 msgid "Windows default"
 msgstr "Predeterminada de Windows"
 
-#: alpekabot/ui/tts_tab.py:636
+#: alpekabot/ui/tts_tab.py:643
 msgid "Device not connected (it plays on the default one)"
 msgstr "Dispositivo no conectado (suena por la predeterminada)"
 
-#: alpekabot/ui/tts_tab.py:655
+#: alpekabot/ui/tts_tab.py:662
 msgid "Could not load the list of voices. Is there internet?"
 msgstr "No se pudo cargar la lista de voces. ¿Hay internet?"
 
-#: alpekabot/ui/tts_tab.py:676
+#: alpekabot/ui/tts_tab.py:683
 #, python-brace-format
 msgid "Voice: {0}"
 msgstr "Voz: {0}"
 
-#: alpekabot/ui/tts_tab.py:689
+#: alpekabot/ui/tts_tab.py:696
 msgid "The whole chat is read (except commands)"
 msgstr "Se lee todo el chat (menos los comandos)"
 
-#: alpekabot/ui/tts_tab.py:691
+#: alpekabot/ui/tts_tab.py:698
 #, python-brace-format
 msgid "with !{0} message"
 msgstr "con !{0} mensaje"
 
-#: alpekabot/ui/tts_tab.py:691
+#: alpekabot/ui/tts_tab.py:698
 msgid "redeeming the voice reward"
 msgstr "canjeando el premio de voz"
 
-#: alpekabot/ui/tts_tab.py:692
+#: alpekabot/ui/tts_tab.py:699
 msgid "Viewers use it "
 msgstr "Los espectadores lo usan "
 
-#: alpekabot/ui/tts_tab.py:692
+#: alpekabot/ui/tts_tab.py:699
 msgid " or "
 msgstr " o "
 
-#: alpekabot/ui/tts_tab.py:700
+#: alpekabot/ui/tts_tab.py:707
 #, python-brace-format
 msgid "WAITING ({0})"
 msgstr "EN COLA ({0})"
 
-#: alpekabot/ui/tts_tab.py:705
+#: alpekabot/ui/tts_tab.py:713
 msgid "No messages waiting. When someone uses text to voice, it will show here."
 msgstr "No hay mensajes pendientes. Cuando alguien use la voz, aparecerá aquí."
 
@@ -4247,81 +4260,81 @@ msgstr "No se pudo usar el atajo {0}. Prueba otro."
 msgid "Listening… say the order."
 msgstr "Escuchando… di la orden."
 
-#: alpekabot/ui/vtube_tab.py:68
+#: alpekabot/ui/vtube_tab.py:69
 msgid "Fewest subs in the gift"
 msgstr "Mínimo de subs en el regalo"
 
-#: alpekabot/ui/vtube_tab.py:69
+#: alpekabot/ui/vtube_tab.py:70
 msgid "Fewest bits or kicks"
 msgstr "Mínimo de bits o kicks"
 
-#: alpekabot/ui/vtube_tab.py:70
+#: alpekabot/ui/vtube_tab.py:71
 msgid "Fewest viewers"
 msgstr "Mínimo de espectadores"
 
-#: alpekabot/ui/vtube_tab.py:83
+#: alpekabot/ui/vtube_tab.py:84
 msgid "Redeem: "
 msgstr "Canje: "
 
-#: alpekabot/ui/vtube_tab.py:84
+#: alpekabot/ui/vtube_tab.py:85
 #, python-brace-format
 msgid "Redeem of “{0}”"
 msgstr "Canje de «{0}»"
 
-#: alpekabot/ui/vtube_tab.py:86
+#: alpekabot/ui/vtube_tab.py:87
 #, python-brace-format
 msgid "{0}: {1} or more"
 msgstr "{0}: {1} o más"
 
-#: alpekabot/ui/vtube_tab.py:91
+#: alpekabot/ui/vtube_tab.py:92
 msgid "Chat message only"
 msgstr "Solo mensaje al chat"
 
-#: alpekabot/ui/vtube_tab.py:97
+#: alpekabot/ui/vtube_tab.py:98
 msgid "This reaction has no steps: it only sends a chat message, and the test does not send it."
 msgstr "Esta reacción no tiene pasos: solo envía un mensaje al chat, y la prueba no lo envía."
 
-#: alpekabot/ui/vtube_tab.py:99
+#: alpekabot/ui/vtube_tab.py:100
 msgid "To test it, VTube Studio must be connected and allowed."
 msgstr "Para probarla, VTube Studio tiene que estar conectado y autorizado."
 
-#: alpekabot/ui/vtube_tab.py:138
+#: alpekabot/ui/vtube_tab.py:139
 msgid "with chat message"
 msgstr "con mensaje al chat"
 
-#: alpekabot/ui/vtube_tab.py:146
+#: alpekabot/ui/vtube_tab.py:147
 msgid "Try it on the avatar (no chat message)"
 msgstr "Probar en el avatar (sin mensaje al chat)"
 
-#: alpekabot/ui/vtube_tab.py:167
+#: alpekabot/ui/vtube_tab.py:168
 msgid "New reaction"
 msgstr "Nueva reacción"
 
-#: alpekabot/ui/vtube_tab.py:176 alpekabot/ui/vtube_tab.py:271
+#: alpekabot/ui/vtube_tab.py:177 alpekabot/ui/vtube_tab.py:274
 msgid "Allow"
 msgstr "Autorizar"
 
-#: alpekabot/ui/vtube_tab.py:177
+#: alpekabot/ui/vtube_tab.py:178
 msgid "VTube Studio will show a notice to allow the AlpekaBOT plugin"
 msgstr "VTube Studio mostrará un aviso para permitir el plugin AlpekaBOT"
 
-#: alpekabot/ui/vtube_tab.py:183
+#: alpekabot/ui/vtube_tab.py:184
 msgid "VTube Studio port (8001 by default)"
 msgstr "Puerto de VTube Studio (por defecto 8001)"
 
-#: alpekabot/ui/vtube_tab.py:186
+#: alpekabot/ui/vtube_tab.py:187
 msgid "Connect to VTube Studio (it tries again by itself if it is closed)"
 msgstr "Conectar con VTube Studio (reintenta solo si está cerrado)"
 
-#: alpekabot/ui/vtube_tab.py:190
+#: alpekabot/ui/vtube_tab.py:191
 msgid "Turn on"
 msgstr "Activar"
 
-#: alpekabot/ui/vtube_tab.py:199
+#: alpekabot/ui/vtube_tab.py:200
 msgid "Reactions"
 msgstr "Reacciones"
 
-#: alpekabot/ui/vtube_tab.py:200
+#: alpekabot/ui/vtube_tab.py:201
 msgid ""
 "They run one after another, with reward redeems, follows, subs, bits, kicks and raids. If VTube Studio is "
 "closed they are dropped (a reward made by the app gives the points back)."
@@ -4329,224 +4342,224 @@ msgstr ""
 "Se ejecutan una detrás de otra, con canjes de premios, follows, subs, bits, kicks y raids. Si VTube Studio "
 "está cerrado se descartan (un premio creado por la app devuelve los puntos)."
 
-#: alpekabot/ui/vtube_tab.py:202
+#: alpekabot/ui/vtube_tab.py:203
 msgid "No reactions yet. Create one with “New reaction”."
 msgstr "Todavía no hay reacciones. Crea una con «Nueva reacción»."
 
-#: alpekabot/ui/vtube_tab.py:222
+#: alpekabot/ui/vtube_tab.py:225
 msgid "Turn on the connection so your avatar reacts to the channel."
 msgstr "Activa la conexión para que tu avatar reaccione al canal."
 
-#: alpekabot/ui/vtube_tab.py:223
+#: alpekabot/ui/vtube_tab.py:226
 msgid "Your avatar can react now."
 msgstr "Tu avatar ya puede reaccionar."
 
-#: alpekabot/ui/vtube_tab.py:255
+#: alpekabot/ui/vtube_tab.py:258
 msgid "Could not save the settings (see the console)."
 msgstr "No se pudo guardar la configuración (mira la consola)."
 
-#: alpekabot/ui/vtube_tab.py:264
+#: alpekabot/ui/vtube_tab.py:267
 msgid "Accept the notice in VTube Studio…"
 msgstr "Acepta el aviso en VTube Studio…"
 
-#: alpekabot/ui/vtube_tab.py:276
+#: alpekabot/ui/vtube_tab.py:279
 msgid "reaction"
 msgstr "reacción"
 
-#: alpekabot/ui/vtube_tab.py:294
+#: alpekabot/ui/vtube_tab.py:297
 #, python-brace-format
 msgid "Trying “{0}”: watch your avatar. If nothing happens, check “Console & logs”."
 msgstr "Probando «{0}»: mira tu avatar. Si no pasa nada, revisa «Consola y registro»."
 
-#: alpekabot/ui/vtube_tab.py:318 alpekabot/ui/vtube_tab.py:578
+#: alpekabot/ui/vtube_tab.py:321 alpekabot/ui/vtube_tab.py:581
 msgid "Expression"
 msgstr "Expresión"
 
-#: alpekabot/ui/vtube_tab.py:319 alpekabot/ui/vtube_tab.py:579
+#: alpekabot/ui/vtube_tab.py:322 alpekabot/ui/vtube_tab.py:582
 msgid "Wait"
 msgstr "Esperar"
 
-#: alpekabot/ui/vtube_tab.py:330
+#: alpekabot/ui/vtube_tab.py:333
 msgid "Set"
 msgstr "Poner"
 
-#: alpekabot/ui/vtube_tab.py:335
+#: alpekabot/ui/vtube_tab.py:338
 msgid "How long the expression lasts. 0 = it stays on"
 msgstr "Cuánto dura la expresión. 0 = se queda puesta"
 
-#: alpekabot/ui/vtube_tab.py:341
+#: alpekabot/ui/vtube_tab.py:344
 msgid "Remove step"
 msgstr "Quitar paso"
 
-#: alpekabot/ui/vtube_tab.py:353
+#: alpekabot/ui/vtube_tab.py:356
 #, python-brace-format
 msgid "{0} (not available now)"
 msgstr "{0} (no disponible ahora)"
 
-#: alpekabot/ui/vtube_tab.py:381
+#: alpekabot/ui/vtube_tab.py:384
 #, python-brace-format
 msgid "No reward on {0}"
 msgstr "Sin premio en {0}"
 
-#: alpekabot/ui/vtube_tab.py:384
+#: alpekabot/ui/vtube_tab.py:387
 #, python-brace-format
 msgid "Delete this reward from {0}"
 msgstr "Borrar este premio de {0}"
 
-#: alpekabot/ui/vtube_tab.py:428
+#: alpekabot/ui/vtube_tab.py:431
 #, python-brace-format
 msgid "Create a reward on {0}"
 msgstr "Crear un premio en {0}"
 
-#: alpekabot/ui/vtube_tab.py:429
+#: alpekabot/ui/vtube_tab.py:432
 #, python-brace-format
 msgid "Connect {0} to create rewards"
 msgstr "Conecta {0} para crear premios"
 
-#: alpekabot/ui/vtube_tab.py:456
+#: alpekabot/ui/vtube_tab.py:459
 msgid "Connect Twitch or Kick to see their rewards."
 msgstr "Conecta Twitch o Kick para ver sus premios."
 
-#: alpekabot/ui/vtube_tab.py:458
+#: alpekabot/ui/vtube_tab.py:461
 msgid "Loading rewards…"
 msgstr "Cargando premios…"
 
-#: alpekabot/ui/vtube_tab.py:463
+#: alpekabot/ui/vtube_tab.py:466
 msgid "Unexpected error while loading the rewards (see the console)."
 msgstr "Error inesperado al cargar los premios (mira la consola)."
 
-#: alpekabot/ui/vtube_tab.py:470
+#: alpekabot/ui/vtube_tab.py:473
 msgid "No rewards yet: create one with the + button."
 msgstr "Todavía no hay premios: crea uno con el botón +."
 
-#: alpekabot/ui/vtube_tab.py:484
+#: alpekabot/ui/vtube_tab.py:487
 msgid "Delete reward"
 msgstr "Borrar premio"
 
-#: alpekabot/ui/vtube_tab.py:485
+#: alpekabot/ui/vtube_tab.py:488
 #, python-brace-format
 msgid "Delete the reward “{0}” from {1}?{2}"
 msgstr "¿Borrar el premio «{0}» de {1}?{2}"
 
-#: alpekabot/ui/vtube_tab.py:517
+#: alpekabot/ui/vtube_tab.py:520
 msgid "Rewards made by the app give the points back if VTube Studio is closed."
 msgstr "Los premios creados por la app devuelven los puntos si VTube Studio está cerrado."
 
-#: alpekabot/ui/vtube_tab.py:518
+#: alpekabot/ui/vtube_tab.py:521
 msgid "Reactions that use it will stop firing on that platform."
 msgstr "Las reacciones que lo usan dejarán de saltar en esa plataforma."
 
-#: alpekabot/ui/vtube_tab.py:521
+#: alpekabot/ui/vtube_tab.py:524
 msgid "Edit reaction"
 msgstr "Editar reacción"
 
-#: alpekabot/ui/vtube_tab.py:521
+#: alpekabot/ui/vtube_tab.py:524
 msgid "Create new reaction"
 msgstr "Crear reacción nueva"
 
-#: alpekabot/ui/vtube_tab.py:522
+#: alpekabot/ui/vtube_tab.py:525
 msgid "What your avatar does when a redeem or a channel event arrives."
 msgstr "Qué hace tu avatar cuando llega un canje o un evento del canal."
 
-#: alpekabot/ui/vtube_tab.py:535
+#: alpekabot/ui/vtube_tab.py:538
 msgid "Hello when redeemed"
 msgstr "Saludo al canjear"
 
-#: alpekabot/ui/vtube_tab.py:537
+#: alpekabot/ui/vtube_tab.py:540
 msgid "Name"
 msgstr "Nombre"
 
-#: alpekabot/ui/vtube_tab.py:544
+#: alpekabot/ui/vtube_tab.py:547
 msgid "When it fires"
 msgstr "Cuándo salta"
 
-#: alpekabot/ui/vtube_tab.py:556
+#: alpekabot/ui/vtube_tab.py:559
 msgid "Rewards"
 msgstr "Premios"
 
-#: alpekabot/ui/vtube_tab.py:573
+#: alpekabot/ui/vtube_tab.py:576
 msgid "Platforms"
 msgstr "Plataformas"
 
-#: alpekabot/ui/vtube_tab.py:584
+#: alpekabot/ui/vtube_tab.py:587
 msgid "Avatar steps"
 msgstr "Pasos del avatar"
 
-#: alpekabot/ui/vtube_tab.py:584
+#: alpekabot/ui/vtube_tab.py:587
 msgid "Add:"
 msgstr "Añadir:"
 
-#: alpekabot/ui/vtube_tab.py:594
+#: alpekabot/ui/vtube_tab.py:597
 msgid "Optional. Thanks $user for redeeming $reward!"
 msgstr "Opcional. ¡Gracias $user por canjear $reward!"
 
-#: alpekabot/ui/vtube_tab.py:597
+#: alpekabot/ui/vtube_tab.py:600
 msgid "Chat message"
 msgstr "Mensaje al chat"
 
-#: alpekabot/ui/vtube_tab.py:605
+#: alpekabot/ui/vtube_tab.py:608
 msgid "Reaction is on"
 msgstr "Reacción activa"
 
-#: alpekabot/ui/vtube_tab.py:623
+#: alpekabot/ui/vtube_tab.py:626
 msgid "Runs the steps on the avatar without saving or writing in the chat"
 msgstr "Ejecuta los pasos en el avatar sin guardar ni escribir en el chat"
 
-#: alpekabot/ui/vtube_tab.py:624
+#: alpekabot/ui/vtube_tab.py:627
 msgid "Save reaction"
 msgstr "Guardar reacción"
 
-#: alpekabot/ui/vtube_tab.py:657
+#: alpekabot/ui/vtube_tab.py:660
 msgid "VTube Studio is not connected: open it and allow the app to choose hotkeys and expressions from your model."
 msgstr "VTube Studio no está conectado: ábrelo y autoriza la app para elegir hotkeys y expresiones de tu modelo."
 
-#: alpekabot/ui/vtube_tab.py:685
+#: alpekabot/ui/vtube_tab.py:688
 msgid "Your model has no hotkeys or VTube Studio is not connected"
 msgstr "Tu modelo no tiene hotkeys o VTube Studio no está conectado"
 
-#: alpekabot/ui/vtube_tab.py:687
+#: alpekabot/ui/vtube_tab.py:690
 msgid "Your model has no expressions or VTube Studio is not connected"
 msgstr "Tu modelo no tiene expresiones o VTube Studio no está conectado"
 
-#: alpekabot/ui/vtube_tab.py:766
+#: alpekabot/ui/vtube_tab.py:769
 msgid "no name"
 msgstr "sin nombre"
 
-#: alpekabot/ui/vtube_tab.py:769
+#: alpekabot/ui/vtube_tab.py:772
 #, python-brace-format
 msgid "Delete the reaction “{0}”?"
 msgstr "¿Eliminar la reacción «{0}»?"
 
-#: alpekabot/ui/vtube_tab.py:779
+#: alpekabot/ui/vtube_tab.py:782
 #, python-brace-format
 msgid "Create reward on {0}"
 msgstr "Crear premio en {0}"
 
-#: alpekabot/ui/vtube_tab.py:779
+#: alpekabot/ui/vtube_tab.py:782
 msgid "A channel points reward managed by the app: if VTube Studio is closed, it gives the points back."
 msgstr "Un premio de puntos de canal gestionado por la app: si VTube Studio está cerrado, devuelve los puntos."
 
-#: alpekabot/ui/vtube_tab.py:785
+#: alpekabot/ui/vtube_tab.py:788
 msgid "Avatar greeting"
 msgstr "Saludo del avatar"
 
-#: alpekabot/ui/vtube_tab.py:794
+#: alpekabot/ui/vtube_tab.py:797
 msgid "Cost"
 msgstr "Coste"
 
-#: alpekabot/ui/vtube_tab.py:796
+#: alpekabot/ui/vtube_tab.py:799
 msgid "Optional. Shown when it is redeemed"
 msgstr "Opcional. Se muestra al canjearlo"
 
-#: alpekabot/ui/vtube_tab.py:798
+#: alpekabot/ui/vtube_tab.py:801
 msgid "Description"
 msgstr "Descripción"
 
-#: alpekabot/ui/vtube_tab.py:804
+#: alpekabot/ui/vtube_tab.py:807
 msgid "Create reward"
 msgstr "Crear premio"
 
-#: alpekabot/ui/vtube_tab.py:810
+#: alpekabot/ui/vtube_tab.py:813
 msgid "Type a title."
 msgstr "Escribe un título."
 
