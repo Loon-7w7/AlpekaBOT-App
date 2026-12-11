@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QScrollArea,
+    QSystemTrayIcon,
     QTabWidget,
     QToolButton,
     QVBoxLayout,
@@ -27,7 +28,7 @@ from PySide6.QtWidgets import (
 
 from .. import i18n
 from ..i18n import LANGUAGES, _
-from .. import __version__, credentials
+from .. import __version__, autostart, credentials
 from ..bot import AlpekaBot
 from ..core.models import AccountInfo, AccountRole, Platform
 from ..features.updater import UpdateError
@@ -153,6 +154,7 @@ class _AccountRow(QWidget):
 class SettingsDialog(ModalDialog):
     update_found = Signal(object)  # UpdateInfo
     restart_requested = Signal()
+    tray_changed = Signal(bool)
 
     def __init__(self, bot: AlpekaBot, parent=None) -> None:
         super().__init__(_("Settings"), _("Twitch and Kick accounts, general options and updates."),
@@ -242,7 +244,33 @@ class SettingsDialog(ModalDialog):
         row.addWidget(self._avatars)
         chat_lay.addLayout(row)
         chat_lay.addWidget(avatars_note)
-        return self._scrolled(box, chat_box)
+
+        self._tray = Toggle(self.bot.config.ui.close_to_tray)
+        self._tray.toggled.connect(self._on_tray)
+        tray_note = QLabel(_("Use Quit in the tray menu to close AlpekaBOT completely."))
+        tray_note.setWordWrap(True)
+        tray_note.setStyleSheet(f"color:{t.TEXT_3}")
+        bg_box = QGroupBox(_("Run in the background"))
+        bg_lay = QVBoxLayout(bg_box)
+        row = QHBoxLayout()
+        row.addWidget(QLabel(_("Keep running in the tray when I close the window")))
+        row.addStretch(1)
+        row.addWidget(self._tray)
+        bg_lay.addLayout(row)
+        if autostart.AVAILABLE:
+            self._autostart = Toggle(autostart.is_enabled())
+            self._autostart.toggled.connect(autostart.set_enabled)
+            row = QHBoxLayout()
+            row.addWidget(QLabel(_("Start with Windows (hidden in the tray)")))
+            row.addStretch(1)
+            row.addWidget(self._autostart)
+            bg_lay.addLayout(row)
+        bg_lay.addWidget(tray_note)
+        return self._scrolled(box, chat_box, bg_box)
+
+    def _on_tray(self, on: bool) -> None:
+        self.bot.set_close_to_tray(on)
+        self.tray_changed.emit(on and QSystemTrayIcon.isSystemTrayAvailable())
 
     def _on_language(self, _index: int) -> None:
         code = self._language.currentData()

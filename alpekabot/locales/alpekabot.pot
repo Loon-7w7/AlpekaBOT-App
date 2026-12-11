@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AlpekaBOT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-10 16:21-0600\n"
+"POT-Creation-Date: 2026-12-11 15:53-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -543,11 +543,11 @@ msgstr ""
 msgid "Deleted"
 msgstr ""
 
-#: alpekabot/features/moderation.py:47 alpekabot/ui/main_window.py:492 alpekabot/ui/main_window.py:502
+#: alpekabot/features/moderation.py:47 alpekabot/ui/main_window.py:497 alpekabot/ui/main_window.py:507
 msgid "Mute"
 msgstr ""
 
-#: alpekabot/features/moderation.py:48 alpekabot/ui/main_window.py:502 alpekabot/ui/songs_tab.py:616
+#: alpekabot/features/moderation.py:48 alpekabot/ui/main_window.py:507 alpekabot/ui/songs_tab.py:616
 msgid "Block"
 msgstr ""
 
@@ -645,7 +645,7 @@ msgstr ""
 msgid "@{0} Use: !permit user"
 msgstr ""
 
-#: alpekabot/features/moderation.py:596 alpekabot/ui/main_window.py:522
+#: alpekabot/features/moderation.py:596 alpekabot/ui/main_window.py:527
 #, python-brace-format
 msgid "@{0} you can send a link for {1}."
 msgstr ""
@@ -2215,13 +2215,13 @@ msgstr ""
 msgid "separated by commas, no '!'"
 msgstr ""
 
-#: alpekabot/ui/commands_tab.py:409 alpekabot/ui/commands_tab.py:511 alpekabot/ui/settings_dialog.py:108
-#: alpekabot/ui/settings_dialog.py:504 alpekabot/ui/timers_tab.py:169 alpekabot/ui/update_dialog.py:58
+#: alpekabot/ui/commands_tab.py:409 alpekabot/ui/commands_tab.py:511 alpekabot/ui/settings_dialog.py:109
+#: alpekabot/ui/settings_dialog.py:532 alpekabot/ui/timers_tab.py:169 alpekabot/ui/update_dialog.py:58
 #: alpekabot/ui/vtube_tab.py:623 alpekabot/ui/vtube_tab.py:805
 msgid "Cancel"
 msgstr ""
 
-#: alpekabot/ui/commands_tab.py:411 alpekabot/ui/discord_tab.py:135 alpekabot/ui/settings_dialog.py:179
+#: alpekabot/ui/commands_tab.py:411 alpekabot/ui/discord_tab.py:135 alpekabot/ui/settings_dialog.py:181
 msgid "Save"
 msgstr ""
 
@@ -2350,7 +2350,7 @@ msgid "Connect or disconnect each platform on its own."
 msgstr ""
 
 #: alpekabot/ui/connections_dialog.py:52 alpekabot/ui/frameless.py:246 alpekabot/ui/overlay_dialog.py:110
-#: alpekabot/ui/settings_dialog.py:177 alpekabot/ui/songs_tab.py:961 alpekabot/ui/tts_tab.py:141
+#: alpekabot/ui/settings_dialog.py:179 alpekabot/ui/songs_tab.py:961 alpekabot/ui/tts_tab.py:141
 msgid "Close"
 msgstr ""
 
@@ -2363,7 +2363,7 @@ msgstr ""
 msgid "Disconnect"
 msgstr ""
 
-#: alpekabot/ui/connections_dialog.py:87 alpekabot/ui/settings_dialog.py:96
+#: alpekabot/ui/connections_dialog.py:87 alpekabot/ui/settings_dialog.py:97
 msgid "Connect"
 msgstr ""
 
@@ -2469,7 +2469,7 @@ msgstr ""
 msgid "Errors"
 msgstr ""
 
-#: alpekabot/ui/log_panel.py:71 alpekabot/ui/log_panel.py:97 alpekabot/ui/settings_dialog.py:303
+#: alpekabot/ui/log_panel.py:71 alpekabot/ui/log_panel.py:97 alpekabot/ui/settings_dialog.py:331
 msgid "Copy"
 msgstr ""
 
@@ -2481,90 +2481,102 @@ msgstr ""
 msgid "SYSTEM CONSOLE · EVENT LOG"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:132
+#: alpekabot/ui/main_window.py:136
 msgid "Loading commands…"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:135
+#: alpekabot/ui/main_window.py:139
 msgid "Reads the message out loud (text to voice)."
 msgstr ""
 
-#: alpekabot/ui/main_window.py:141
+#: alpekabot/ui/main_window.py:145
 msgid "Loading songs…"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:146
+#: alpekabot/ui/main_window.py:150
 msgid "Loading text to voice and moderation…"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:159
+#: alpekabot/ui/main_window.py:163
 msgid "Search messages or users…"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:163
+#: alpekabot/ui/main_window.py:167
 msgid "Clear the app chat"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:167
+#: alpekabot/ui/main_window.py:171
 msgid "Building the window…"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:169
+#: alpekabot/ui/main_window.py:173
 msgid "Live chat (Twitch + Kick)"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:243
+#: alpekabot/ui/main_window.py:247
 msgid "Assistant: "
 msgstr ""
 
-#: alpekabot/ui/main_window.py:369
+#: alpekabot/ui/main_window.py:373
 msgid "Welcome to AlpekaBOT. Set up Twitch or Kick in “Settings” to start."
 msgstr ""
 
-#: alpekabot/ui/main_window.py:376
+#: alpekabot/ui/main_window.py:380
 msgid "Press the power button (bottom left) to connect to the chat."
 msgstr ""
 
-#: alpekabot/ui/main_window.py:417
+#: alpekabot/ui/main_window.py:421
 #, python-brace-format
 msgid "AlpekaBOT {0} is available: Settings → Updates."
 msgstr ""
 
-#: alpekabot/ui/main_window.py:474
+#: alpekabot/ui/main_window.py:479
 #, python-brace-format
 msgid "{0}: error sending the message"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:492
+#: alpekabot/ui/main_window.py:497
 #, python-brace-format
 msgid "Minutes to mute {0}:"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:501
+#: alpekabot/ui/main_window.py:506
 #, python-brace-format
 msgid "Reason (optional) for blocking {0}:"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:501
+#: alpekabot/ui/main_window.py:506
 #, python-brace-format
 msgid "Reason (optional) for muting {0}:"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:528
+#: alpekabot/ui/main_window.py:533
 msgid "Unexpected error while moderating (see the console)"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:575
+#: alpekabot/ui/main_window.py:580
 #, python-brace-format
 msgid "{0}: error while connecting ({1})"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:607
+#: alpekabot/ui/main_window.py:612
 msgid "no account"
 msgstr ""
 
-#: alpekabot/ui/main_window.py:631
+#: alpekabot/ui/main_window.py:636
 msgid "No streamer account is connected yet"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:673
+msgid "Open AlpekaBOT"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:674
+msgid "Quit"
+msgstr ""
+
+#: alpekabot/ui/main_window.py:701
+msgid "AlpekaBOT keeps running in the tray. Right-click its icon and choose Quit to close it."
 msgstr ""
 
 #: alpekabot/ui/moderation_tab.py:46
@@ -2607,7 +2619,7 @@ msgstr ""
 msgid "<span style='color:{0}'>warn = delete + warn · 60, 10m, 1h = mute · ban</span>"
 msgstr ""
 
-#: alpekabot/ui/moderation_tab.py:99 alpekabot/ui/settings_dialog.py:166
+#: alpekabot/ui/moderation_tab.py:99 alpekabot/ui/settings_dialog.py:168
 msgid "General"
 msgstr ""
 
@@ -2862,7 +2874,7 @@ msgstr ""
 msgid "The OBS overlay is off."
 msgstr ""
 
-#: alpekabot/ui/overlay_dialog.py:137 alpekabot/ui/overlay_dialog.py:307 alpekabot/ui/settings_dialog.py:69
+#: alpekabot/ui/overlay_dialog.py:137 alpekabot/ui/overlay_dialog.py:307 alpekabot/ui/settings_dialog.py:70
 msgid "Copy link"
 msgstr ""
 
@@ -2942,7 +2954,7 @@ msgstr ""
 msgid "{0}–{1} of {2}"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:43
+#: alpekabot/ui/settings_dialog.py:44
 msgid ""
 "You will get news before anyone else, but:<br>• <b>It may fail or close</b>: it is a test version with no "
 "promises.<br>• <b>It uses your same data</b> (commands, songs, accounts): if the beta changes something, "
@@ -2951,44 +2963,44 @@ msgid ""
 "then you only get the stable version."
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:49
+#: alpekabot/ui/settings_dialog.py:50
 msgid ""
 "Just sign in with your two accounts: when you press <b>Connect</b>, <b>twitch.tv/activate</b> opens with a "
 "code. Check that it matches the one here and press <b>Activate</b>."
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:74
+#: alpekabot/ui/settings_dialog.py:75
 msgid "Forget"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:93
+#: alpekabot/ui/settings_dialog.py:94
 msgid "Change account"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:95
+#: alpekabot/ui/settings_dialog.py:96
 msgid "<span style='color:#6b7280'>Not connected</span>"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:111
+#: alpekabot/ui/settings_dialog.py:112
 #, python-brace-format
 msgid "🌐 Sign in in the browser with the <b>{0}</b> account…"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:118
+#: alpekabot/ui/settings_dialog.py:119
 #, python-brace-format
 msgid "Reconnect {0} to use the new account."
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:123
+#: alpekabot/ui/settings_dialog.py:124
 msgid "Sign-in took too long."
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:130
+#: alpekabot/ui/settings_dialog.py:131
 #, python-brace-format
 msgid "Unexpected error ({0})."
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:136
+#: alpekabot/ui/settings_dialog.py:137
 #, python-brace-format
 msgid ""
 "Code: <b style='font-size:15px; letter-spacing:2px'>{0}</b><br>Confirm it at <a "
@@ -2996,87 +3008,103 @@ msgid ""
 " a private window."
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:142
+#: alpekabot/ui/settings_dialog.py:143
 msgid "Forget account"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:142
+#: alpekabot/ui/settings_dialog.py:143
 #, python-brace-format
 msgid "Remove the saved sign-in of the {0} account?"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:158 alpekabot/ui/shell.py:253 alpekabot/ui/songs_tab.py:350
+#: alpekabot/ui/settings_dialog.py:160 alpekabot/ui/shell.py:253 alpekabot/ui/songs_tab.py:350
 #: alpekabot/ui/tts_tab.py:301
 msgid "Settings"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:158
+#: alpekabot/ui/settings_dialog.py:160
 msgid "Twitch and Kick accounts, general options and updates."
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:165
+#: alpekabot/ui/settings_dialog.py:167
 msgid "Accounts"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:167
+#: alpekabot/ui/settings_dialog.py:169
 msgid "Updates"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:216
+#: alpekabot/ui/settings_dialog.py:218
 msgid "Automatic (same as Windows)"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:223
+#: alpekabot/ui/settings_dialog.py:225
 msgid "Restart now"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:226
+#: alpekabot/ui/settings_dialog.py:228
 msgid "Language"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:234
+#: alpekabot/ui/settings_dialog.py:236
 msgid "The pictures come from Twitch and Kick and are kept on this computer for 30 days."
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:237
+#: alpekabot/ui/settings_dialog.py:239
 msgid "Chat"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:240
+#: alpekabot/ui/settings_dialog.py:242
 msgid "Show profile pictures in the chat"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:251
+#: alpekabot/ui/settings_dialog.py:250
+msgid "Use Quit in the tray menu to close AlpekaBOT completely."
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:253
+msgid "Run in the background"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:256
+msgid "Keep running in the tray when I close the window"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:264
+msgid "Start with Windows (hidden in the tray)"
+msgstr ""
+
+#: alpekabot/ui/settings_dialog.py:279
 msgid "The new language is used the next time you open AlpekaBOT."
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:266
+#: alpekabot/ui/settings_dialog.py:294
 msgid "The account that writes in the chat"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:267
+#: alpekabot/ui/settings_dialog.py:295
 msgid "Your account: the channel where the bot works"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:276
+#: alpekabot/ui/settings_dialog.py:304
 msgid ""
 "<span style='color:#6b7280'>Twitch uses the account you have open in the browser. Before connecting the "
 "<b>bot</b> one, switch account on twitch.tv or open the link in a private window; check the name that shows"
 " up here. Make the bot a moderator: /mod bot_name.</span>"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:281
+#: alpekabot/ui/settings_dialog.py:309
 msgid "Connect automatically when AlpekaBOT opens"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:313
+#: alpekabot/ui/settings_dialog.py:341
 msgid ""
 "<b>1. ngrok</b> (free): sign up at <a href='https://dashboard.ngrok.com/signup'>ngrok.com</a>, copy your <a"
 " href='https://dashboard.ngrok.com/get-started/your-authtoken'>Authtoken</a> and claim your <b>free static "
 "domain</b> in <a href='https://dashboard.ngrok.com/domains'>Domains</a>."
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:316
+#: alpekabot/ui/settings_dialog.py:344
 msgid ""
 "<b>2. Kick app</b>: at <a href='https://kick.com/settings/developer'>kick.com → Settings → Developer</a> "
 "create an app with your streamer account:<br>• <b>Redirect URL</b> and <b>Webhook URL</b>: copy the ones "
@@ -3085,34 +3113,34 @@ msgid ""
 "<b>Client Secret</b> here."
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:335
+#: alpekabot/ui/settings_dialog.py:363
 msgid "Connecting to Kick"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:338
+#: alpekabot/ui/settings_dialog.py:366
 msgid "ngrok Authtoken:"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:339
+#: alpekabot/ui/settings_dialog.py:367
 msgid "ngrok domain:"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:347
+#: alpekabot/ui/settings_dialog.py:375
 msgid "The Kick account that writes in the chat"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:348
+#: alpekabot/ui/settings_dialog.py:376
 msgid "Your Kick account: the channel where the bot works"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:356
+#: alpekabot/ui/settings_dialog.py:384
 msgid ""
 "<span style='color:#6b7280'>Kick signs in with the account you have open in the browser. Before connecting "
 "the <b>bot</b> one, sign out of kick.com (or sign in with the bot account); check the name that shows up "
 "here. Make the bot a moderator of your channel.</span>"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:362
+#: alpekabot/ui/settings_dialog.py:390
 #, python-brace-format
 msgid ""
 "<b style='color:{0}'>White list only.</b> Just sign in with your two accounts: AlpekaBOT uses its own Kick "
@@ -3120,85 +3148,85 @@ msgid ""
 " says it is not when you connect, send them your channel name."
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:365
+#: alpekabot/ui/settings_dialog.py:393
 msgid "Use my own Kick app and ngrok"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:383 alpekabot/ui/songs_tab.py:541
+#: alpekabot/ui/settings_dialog.py:411 alpekabot/ui/songs_tab.py:541
 msgid "Advanced"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:411 alpekabot/ui/settings_dialog.py:432
+#: alpekabot/ui/settings_dialog.py:439 alpekabot/ui/settings_dialog.py:460
 msgid "Reconnect Kick to apply the changes."
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:419
+#: alpekabot/ui/settings_dialog.py:447
 msgid "ngrok Authtoken"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:419
+#: alpekabot/ui/settings_dialog.py:447
 msgid "ngrok domain"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:421
+#: alpekabot/ui/settings_dialog.py:449
 msgid "Missing: "
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:424
+#: alpekabot/ui/settings_dialog.py:452
 msgid "The Redirect URL must look like http://localhost:PORT/callback"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:437
+#: alpekabot/ui/settings_dialog.py:465
 msgid "Check for updates"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:442
+#: alpekabot/ui/settings_dialog.py:470
 msgid "Running from the source code: it updates with git."
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:445
+#: alpekabot/ui/settings_dialog.py:473
 #, python-brace-format
 msgid "Installed version: <b>{0}</b>"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:446
+#: alpekabot/ui/settings_dialog.py:474
 msgid "The app looks for new versions when it opens and always asks before installing them."
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:457
+#: alpekabot/ui/settings_dialog.py:485
 #, python-brace-format
 msgid "<span style='font-size:15px;font-weight:700;color:{0}'>Beta versions</span>"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:458
+#: alpekabot/ui/settings_dialog.py:486
 msgid "BETA ON"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:499
+#: alpekabot/ui/settings_dialog.py:527
 msgid "⚠ Turn on beta versions"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:500
+#: alpekabot/ui/settings_dialog.py:528
 msgid "<b style='font-size:15px'>Beta versions are tests.</b><br><br>"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:503
+#: alpekabot/ui/settings_dialog.py:531
 msgid "Yes, I want the beta"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:512
+#: alpekabot/ui/settings_dialog.py:540
 msgid "Searching…"
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:522
+#: alpekabot/ui/settings_dialog.py:550
 msgid "Unexpected error while checking for updates (see the console)."
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:530
+#: alpekabot/ui/settings_dialog.py:558
 msgid "You have the latest version. No beta is available right now."
 msgstr ""
 
-#: alpekabot/ui/settings_dialog.py:532
+#: alpekabot/ui/settings_dialog.py:560
 msgid "You have the latest version."
 msgstr ""
 

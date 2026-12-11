@@ -270,6 +270,11 @@ class AlpekaBot:
         self.config.ui.language = code
         self._save_config()
 
+    def set_close_to_tray(self, on: bool) -> None:
+        """Cerrar la ventana = dejar la app en la bandeja del sistema."""
+        self.config.ui.close_to_tray = on
+        self._save_config()
+
     def set_chat_avatars(self, on: bool) -> None:
         """Muestra u oculta las fotos de perfil de los usuarios en el chat."""
         self.config.ui.chat_avatars = on

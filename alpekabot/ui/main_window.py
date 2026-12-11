@@ -15,7 +15,7 @@ import sys
 from typing import Callable
 
 from PySide6.QtCore import QEvent, QPoint, Qt, QTimer
-from PySide6.QtGui import QCloseEvent
+from PySide6.QtGui import QCloseEvent, QGuiApplication, QIcon
 from PySide6.QtWidgets import (
     QFrame,
     QInputDialog,
@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QMenu,
     QSizePolicy,
     QStackedWidget,
+    QSystemTrayIcon,
     QWidget,
 )
 
@@ -112,6 +113,9 @@ class MainWindow(QMainWindow):
         self._update_dialog: UpdateDialog | None = None
         self._pending_update: tuple[UpdateInfo, object] | None = None
         self._pending_restart = False
+        self._tray_hint_shown = False
+        self._quit_requested = False  # salir de verdad aunque «cerrar a la bandeja» esté activo
+        self._tray = self._build_tray()
         self._fit_margins = (0, 0, 0, 0)
 
         self.setWindowTitle(f"{APP_NAME} {__version__}")
@@ -425,12 +429,12 @@ class MainWindow(QMainWindow):
     def _restart(self) -> None:
         """Cierre ordenado y, al final (ver ``_shutdown``), se vuelve a abrir la app."""
         self._pending_restart = True
-        self.close()
+        self.quit_app()
 
     def _install_update(self, info: UpdateInfo, path) -> None:
         """El instalador se lanza al final del cierre ordenado (ver ``_shutdown``)."""
         self._pending_update = (info, path)
-        self.close()
+        self.quit_app()
 
     # ------------------------------------------------------------- acciones
     def open_settings(self) -> None:
@@ -439,6 +443,7 @@ class MainWindow(QMainWindow):
             self._settings.finished.connect(lambda _result: setattr(self, "_settings", None))
             self._settings.update_found.connect(self.show_update)
             self._settings.restart_requested.connect(self._restart)
+            self._settings.tray_changed.connect(self._tray.setVisible)
             self._settings.open()
         self._settings.raise_()
         self._settings.activateWindow()
@@ -661,9 +666,40 @@ class MainWindow(QMainWindow):
         self.chat.set_platforms([p for p, c in self.bot.platforms.items() if c.is_connected])
 
     # ------------------------------------------------------------------ cierre
+    def _build_tray(self) -> QSystemTrayIcon:
+        tray = QSystemTrayIcon(QIcon(str(t.ASSETS / "app.ico")), self)
+        tray.setToolTip(APP_NAME)
+        menu = QMenu(self)
+        menu.addAction(_("Open AlpekaBOT"), self.show_from_tray)
+        menu.addAction(_("Quit"), self.quit_app)
+        tray.setContextMenu(menu)  # el menú lo guarda la ventana: la bandeja no lo borra
+        tray.activated.connect(lambda why: self.show_from_tray() if why == QSystemTrayIcon.Trigger else None)
+        tray.setVisible(self.bot.config.ui.close_to_tray and QSystemTrayIcon.isSystemTrayAvailable())
+        return tray
+
+    def show_from_tray(self) -> None:
+        self.showNormal() if self.isMinimized() else self.show()
+        self.raise_()
+        self.activateWindow()
+
+    def quit_app(self) -> None:
+        """Cierre ordenado de verdad (Salir, Ctrl+C, reinicio, actualización)."""
+        self._quit_requested = True
+        self.close()
+
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt)
         if self._ready_to_close:
             event.accept()
+            return
+        # Con la sesión de Windows terminando no se puede quedar en la bandeja
+        if (self.bot.config.ui.close_to_tray and self._tray.isVisible() and not self._quit_requested
+                and not QGuiApplication.instance().isSavingSession()):
+            event.ignore()
+            self.hide()
+            if not self._tray_hint_shown:
+                self._tray_hint_shown = True
+                self._tray.showMessage(APP_NAME, _("AlpekaBOT keeps running in the tray. Right-click its icon and choose Quit to close it."),
+                                       QSystemTrayIcon.Information, 6000)
             return
         event.ignore()
         if not self._closing:

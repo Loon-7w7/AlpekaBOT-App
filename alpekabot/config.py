@@ -214,6 +214,8 @@ class UiConfig:
     language: str = ""
     # Fotos de perfil de los usuarios en el chat (se descargan de Twitch y Kick)
     chat_avatars: bool = True
+    # Al cerrar la ventana la app sigue en la bandeja del sistema (se sale desde su menú)
+    close_to_tray: bool = False
 
 
 @dataclass

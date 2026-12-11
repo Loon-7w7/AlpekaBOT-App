@@ -86,7 +86,7 @@ def _request_close() -> None:
         return
     _close_requested = True
     log.info("Ctrl+C recibido: cerrando AlpekaBOT… (pulsa Ctrl+C otra vez para forzar)")
-    QTimer.singleShot(0, _window.close)
+    QTimer.singleShot(0, _window.quit_app)
 
 
 def _install_sigint_handler() -> QTimer:
@@ -167,7 +167,9 @@ def run() -> int:
     _window = window
     sigint_wakeup = _install_sigint_handler()  # noqa: F841 (debe seguir vivo)
     splash.step(_("Ready"), 1.0)
-    window.show()
+    # --tray (inicio con Windows): sin ventana, solo el icono de la bandeja
+    if not ("--tray" in sys.argv and bot.config.ui.close_to_tray and window._tray.isVisible()):
+        window.show()
     app.processEvents()  # la ventana ya está pintada: la pantalla de carga se va sin dejar hueco
     splash.close()
     splash.deleteLater()
