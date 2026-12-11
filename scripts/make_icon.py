@@ -1,4 +1,4 @@
-"""Genera alpekabot/assets/app.ico y app.png con la cabeza de la mascota (assets/brand/mascot-head.png)."""
+"""Genera alpekabot/assets/app.ico y app.png con la imagen assets/brand/icon.png."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import QBuffer, QIODevice, QRectF, Qt  # noqa: E402
-from PySide6.QtGui import QGuiApplication, QImage, QPainter  # noqa: E402
+from PySide6.QtGui import QGuiApplication, QImage, QPainter, QPainterPath  # noqa: E402
 
 ASSETS = Path(__file__).resolve().parent.parent / "alpekabot" / "assets"
 SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
@@ -20,9 +20,10 @@ def render(size: int) -> QImage:
     image.fill(Qt.transparent)
     painter = QPainter(image)
     painter.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform)
-    side = size * 0.96  # la cabeza (fondo transparente) casi llena el icono
-    offset = (size - side) / 2
-    painter.drawImage(QRectF(offset, offset, side, side), QImage(str(ASSETS / "brand" / "mascot-head.png")))
+    path = QPainterPath()
+    path.addRoundedRect(QRectF(0, 0, size, size), size * 0.2, size * 0.2)
+    painter.setClipPath(path)  # la imagen tiene fondo: esquinas redondeadas
+    painter.drawImage(QRectF(0, 0, size, size), QImage(str(ASSETS / "brand" / "icon.png")))
     painter.end()
     return image
 
