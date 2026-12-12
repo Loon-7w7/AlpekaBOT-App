@@ -9,15 +9,17 @@ from __future__ import annotations
 
 import logging
 import re
+from collections import defaultdict
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import aiohttp
+from PySide6.QtCore import QDate, QLocale
 
-from .. import credentials
+from .. import credentials, i18n
 from ..config import DISCORD_ALERTS, DiscordConfig
-from ..core.models import Platform, StreamInfo
+from ..core.models import Platform, ScheduleSegment, StreamInfo
 from ..core.util import spawn
 from ..i18n import _
 from ..platforms.base import PlatformClient
@@ -53,6 +55,9 @@ KINDS: dict[str, AlertKind] = {k.key: k for k in (
               (Platform.TWITCH, Platform.KICK), "$title", _("$channel is live on $platform! Come and say hi."), True),
     AlertKind("clip", _("New clip"), _("Sent with the link of each clip made with !clip."),
               (Platform.TWITCH,), _("New clip!"), _("A new clip of $channel on $platform. Watch it and share it!")),
+    AlertKind("schedule", _("Weekly schedule"),
+              _("Sent by the button in the stream calendar: one week of streams, Monday to Sunday."),
+              (Platform.TWITCH,), _("Streams of the week $week"), _("This is what is planned on $channel. See you there!")),
 )}
 assert tuple(KINDS) == DISCORD_ALERTS
 
@@ -156,8 +161,28 @@ class DiscordNotifier:
                 if client is not None and client.channel_url:
                     values.update(channel=client.channel_name, url=client.channel_url)
                 image = self._image(p, client) if self.settings(key)["image"] else ""
-                await self._post(key, build_embed(kind, p, self.settings(key), values, values["url"], self._now(),
-                                                  _("Just Chatting"), image))
+                embed = build_embed(kind, p, self.settings(key), values, values["url"], self._now(),
+                                    "" if key == "schedule" else _("Just Chatting"), image)
+                if key == "schedule":  # la prueba muestra la semana en blanco con el formato real
+                    today = date.today()
+                    embed["fields"] = week_fields(today - timedelta(days=today.weekday()), [])
+                await self._post(key, embed)
+        except DiscordError as exc:
+            return str(exc)
+        return None
+
+    async def send_schedule(self, monday: date, segments: list[ScheduleSegment]) -> str | None:
+        """Publica la semana que empieza en ``monday`` (lunes a domingo). Devuelve un error, o None si salió bien."""
+        key = "schedule"
+        if not self.settings(key)["enabled"]:
+            return _("The weekly schedule announcement is off. Turn it on in the Discord page.")
+        client = self._platforms.get(Platform.TWITCH)
+        values = {"channel": client.channel_name if client else "", "platform": Platform.TWITCH.label, "title": "",
+                  "game": "", "week": week_range(monday), "url": client.channel_url if client else ""}
+        embed = build_embed(KINDS[key], Platform.TWITCH, self.settings(key), values, values["url"], self._now())
+        embed["fields"] = week_fields(monday, segments)
+        try:
+            await self._post(key, embed)
         except DiscordError as exc:
             return str(exc)
         return None
@@ -207,4 +232,26 @@ class DiscordNotifier:
 def sample_values(platform: Platform) -> dict[str, str]:
     """Datos de ejemplo para la vista previa y el mensaje de prueba."""
     return {"channel": "LoonVT", "platform": platform.label, "title": _("Playing with my friends!"),
-            "game": _("Just Chatting"), "url": "https://example.com"}
+            "game": _("Just Chatting"), "url": "https://example.com", "week": week_range(date.today())}
+
+
+def week_range(monday: date) -> str:
+    return f"{monday:%d/%m} – {monday + timedelta(days=6):%d/%m}"
+
+
+def week_fields(monday: date, segments: list[ScheduleSegment]) -> list[dict]:
+    """Un campo por día, de lunes a domingo; los días sin stream dicen «Rest». Los cancelados no salen."""
+    locale = QLocale(i18n.current())
+    by_day: dict[date, list[ScheduleSegment]] = defaultdict(list)
+    for seg in sorted(segments, key=lambda s: s.start):
+        if not seg.canceled:
+            by_day[seg.start.astimezone().date()].append(seg)
+    fields = []
+    for i in range(7):
+        day = monday + timedelta(days=i)
+        name = locale.toString(QDate(day.year, day.month, day.day), "dddd d MMMM")
+        lines = [f"{s.start.astimezone():%H:%M} {s.title}".strip() + (f" ({s.category})" if s.category else "")
+                 for s in by_day.get(day, [])]
+        fields.append({"name": name[:1].upper() + name[1:], "value": ("\n".join(lines) or _("Rest"))[:1024],
+                       "inline": False})
+    return fields

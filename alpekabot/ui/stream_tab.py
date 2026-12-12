@@ -11,7 +11,7 @@ import asyncio
 import logging
 
 from PySide6.QtCore import QStringListModel, Qt, QTimer
-from PySide6.QtWidgets import QBoxLayout, QComboBox, QCompleter, QFrame, QLabel, QLineEdit, QWidget
+from PySide6.QtWidgets import QBoxLayout, QComboBox, QCompleter, QFrame, QLabel, QLineEdit, QStackedWidget, QWidget
 
 from ..core.util import spawn
 from ..core.models import ConnectionState, Permission, Platform, StreamInfo
@@ -21,6 +21,7 @@ from ..platforms.twitch.client import MAX_TITLE_LEN
 from ..i18n import _
 from . import theme as t
 from .commands_tab import scroll_page
+from .schedule_view import ScheduleView
 from .widgets import FlexWidth, Pill, PlatformPicker, button, frame, hbox, icon_label, label, vbox
 
 TICK_MS = 1000  # el reloj del directo avanza cada segundo, solo mientras la página se ve
@@ -181,7 +182,9 @@ class StreamTab(QWidget):
         self._clip_perm.currentIndexChanged.connect(self._on_clip_permission)
 
         edit_card = frame("cardHi", vbox(
-            hbox(label(_("CHANGE"), "sectionTitle"), None, current),
+            hbox(label(_("CHANGE"), "sectionTitle"), None,
+                 button(_("Stream calendar"), "clock", slot=lambda: self._stack.setCurrentIndex(1),
+                        tooltip=_("Plan your next streams on your Twitch schedule")), current),
             label(_("Apply on"), color=t.TEXT_2, size=12), self._picker,
             label(_("Title"), color=t.TEXT_2, size=12),
             hbox(self._title_edit, self._title_count, self._apply_title, spacing=10),
@@ -201,7 +204,11 @@ class StreamTab(QWidget):
         columns = self._columns = hbox(left, right, spacing=22)
         columns.setStretchFactor(left, 1)
         columns.setStretchFactor(right, 1)
-        self.setLayout(vbox(scroll_page(vbox(kpis, columns, None, spacing=20, margins=(28, 22, 28, 24))), spacing=0))
+        # El calendario es una subvista de esta página (no una sección aparte): el botón la abre y «Volver» regresa
+        self._stack = QStackedWidget()
+        self._stack.addWidget(scroll_page(vbox(kpis, columns, None, spacing=20, margins=(28, 22, 28, 24))))
+        self._stack.addWidget(ScheduleView(bot, lambda: self._stack.setCurrentIndex(0)))
+        self.setLayout(vbox(self._stack, spacing=0))
 
         bot.bus.stream_status.connect(lambda _info: self.refresh())
         bot.bus.connection_state.connect(lambda *_args: self.refresh())

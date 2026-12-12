@@ -188,7 +188,7 @@ class CommandsConfig:
         default_factory=lambda: {k: list(v) for k, v in DEFAULT_ALIASES.items()})
 
 
-DISCORD_ALERTS = ("live", "clip")
+DISCORD_ALERTS = ("live", "clip", "schedule")
 
 
 @dataclass

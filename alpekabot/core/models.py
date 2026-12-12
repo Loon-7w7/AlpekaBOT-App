@@ -165,6 +165,18 @@ class Reward:
 
 
 @dataclass(frozen=True)
+class ScheduleSegment:
+    """Un stream del horario de Twitch (``start`` y ``end`` con zona horaria)."""
+    id: str
+    start: datetime
+    end: datetime | None
+    title: str = ""
+    category: str = ""
+    recurring: bool = False
+    canceled: bool = False
+
+
+@dataclass(frozen=True)
 class Category:
     """Categoría (juego) de una plataforma: el ID solo vale en esa plataforma."""
     platform: Platform

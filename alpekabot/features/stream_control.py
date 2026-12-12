@@ -16,8 +16,12 @@ import asyncio
 import logging
 import time
 from collections.abc import Callable, Mapping
+from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
+from PySide6.QtCore import QLocale
+
+from .. import i18n
 from ..i18n import _
 from ..config import CommandsConfig
 from ..core.models import Category, ChatMessage, Permission, Platform
@@ -31,6 +35,8 @@ log = logging.getLogger(__name__)
 TITLE_COMMAND = "title"
 GAME_COMMAND = "game"
 CLIP_COMMAND = "clip"
+SCHEDULE_COMMAND = "schedule"
+SCHEDULE_IN_CHAT = 3  # streams que cita !schedule
 CLIP_COOLDOWN_S = 30  # entre clips (global, para todos)
 CHANGE_PERMISSION = Permission.MODERATOR
 SEARCH_LIMIT = 10
@@ -144,6 +150,7 @@ class StreamControl:
         commands.register(GAME_COMMAND, self._cmd_game)
         self._commands = commands
         commands.register(CLIP_COMMAND, self._cmd_clip, self.clip_permission)
+        commands.register(SCHEDULE_COMMAND, self._cmd_schedule)
 
     @property
     def clip_permission(self) -> Permission:
@@ -185,6 +192,20 @@ class StreamControl:
         except PlatformError as exc:
             return _("{0} The clip could not be made: {1}").format(at, exc)
         return None if url is None else _("{0} Clip created: {1}").format(at, url)  # cooldown: en silencio
+
+    async def _cmd_schedule(self, _msg: ChatMessage, _args: list[str]) -> str | None:
+        """Los próximos streams del calendario de Twitch (se muestra igual en Twitch y en Kick)."""
+        try:
+            segments = await self._client(Platform.TWITCH).schedule_list()
+        except PlatformError:
+            return _("The stream schedule is not available right now.")
+        now = datetime.now(timezone.utc)
+        coming = sorted((s for s in segments if not s.canceled and (s.end or s.start) > now), key=lambda s: s.start)
+        if not coming:
+            return _("There are no streams planned yet.")
+        return _("Next streams: {0}").format(" · ".join(
+            f"{when_text(s.start)}" + (f" {s.title}" if s.title else "") + (f" ({s.category})" if s.category else "")
+            for s in coming[:SCHEDULE_IN_CHAT]))
 
     def _targets(self, msg: ChatMessage, args: list[str]) -> tuple[list[Platform], list[str], str | None]:
         """(plataformas, argumentos sin el prefijo, error). Sin prefijo = todas las conectadas."""
@@ -233,6 +254,17 @@ class StreamControl:
         if len(failed) == len(results):
             return _("Could not change it. ") + " · ".join(failed)
         return ok_text + ("" if not failed else _(" Could not do it on ") + " · ".join(failed))
+
+
+def utc_offset_text(moment: datetime) -> str:
+    offset = moment.astimezone().strftime("%z")
+    return f"UTC{offset[:3]}:{offset[3:]}"
+
+
+def when_text(moment: datetime, with_offset: bool = True) -> str:
+    """«vie 18 dic 20:00 (UTC-06:00)» en la hora del PC y el idioma de la app."""
+    text = QLocale(i18n.current()).toString(moment.astimezone(), "ddd d MMM HH:mm")
+    return f"{text} ({utc_offset_text(moment)})" if with_offset else text
 
 
 def category_text(applied: dict[Platform, Category]) -> str:

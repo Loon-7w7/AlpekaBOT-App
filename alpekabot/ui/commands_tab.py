@@ -81,6 +81,7 @@ BUILTIN_INFO = {
     "skiptts": ("", _("Stops the voice message that is playing."), "TTS"),
     "title": (_("[twitch|kick] [title]"), _("Shows the stream title; mods can change it."), _("Live")),
     "clip": ("", _("Makes a clip of the Twitch stream (only while live; 30 seconds between clips)."), _("Live")),
+    "schedule": ("", _("Shows the next planned streams from the Twitch schedule."), _("Live")),
     "game": (_("[twitch|kick] [category]"), _("Shows the category; mods can change it."), _("Live")),
 }
 _TAG_COLORS = {"SongRequest": t.AMBER, _("Management"): t.ACCENT_SOFT, _("Moderation"): t.ORANGE, "TTS": t.GREEN,

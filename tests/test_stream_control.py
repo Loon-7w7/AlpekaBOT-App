@@ -416,3 +416,102 @@ def test_clip_por_defecto_lo_usa_cualquiera(env):
     bot, service, tw = _clip_env(env, FakeClock())
     assert handle(service, "!clip").startswith("@pepe Clip creado")  # sin rango
     assert bot.stream._config.clip_permission == 0
+
+
+# ------------------------------------------------------- calendario de streams
+def _segments():
+    from datetime import datetime, timedelta, timezone
+
+    from alpekabot.core.models import ScheduleSegment
+    soon = datetime.now(timezone.utc) + timedelta(days=1)
+    return [
+        ScheduleSegment("c", soon + timedelta(days=2), soon + timedelta(days=2, hours=2), "Cancelado", "X", False, True),
+        ScheduleSegment("b", soon + timedelta(days=1), soon + timedelta(days=1, hours=2), "Segundo", "", True),
+        ScheduleSegment("a", soon, soon + timedelta(hours=2), "Primero", "Minecraft"),
+    ]
+
+
+def test_schedule_comando_cita_los_proximos_sin_los_cancelados(env):
+    bot, service = env
+
+    async def schedule_list():
+        return _segments()
+    bot.platforms[Platform.TWITCH].schedule_list = schedule_list
+    reply = handle(service, "!schedule", platform=Platform.KICK)  # se ve igual desde Kick
+    assert reply.startswith("Próximos streams: ")
+    assert reply.index("Primero (Minecraft)") < reply.index("Segundo")
+    assert "Cancelado" not in reply
+
+
+def test_schedule_comando_sin_streams_o_sin_twitch(env):
+    bot, service = env
+
+    async def empty():
+        return []
+    bot.platforms[Platform.TWITCH].schedule_list = empty
+    assert handle(service, "!schedule") == "Todavía no hay streams planeados."
+    bot.platforms[Platform.TWITCH].is_connected = False
+    assert handle(service, "!schedule") == "El calendario de streams no está disponible ahora."
+
+
+def test_twitch_calendario_lee_crea_edita_y_borra():
+    from datetime import datetime, timedelta, timezone
+
+    from alpekabot.platforms.twitch.client import SCHEDULE_MAX_MINUTES
+
+    class SchedApi:
+        def __init__(self):
+            self.calls = []
+
+        async def get_channel_stream_schedule(self, broadcaster_id, start_time=None, first=20):
+            start = datetime(2030, 1, 1, 20, tzinfo=timezone.utc)
+            return _AsyncList([
+                _Obj(id="s1", start_time=start, end_time=start + timedelta(hours=2), title=None,
+                     canceled_until=None, category=_Obj(id="1", name="Minecraft"), is_recurring=True),
+                _Obj(id="s2", start_time=start, end_time=start, title="T", canceled_until=start, category=None,
+                     is_recurring=False)])
+
+        async def create_channel_stream_schedule_segment(self, *args):
+            self.calls.append(("create", args))
+
+        async def update_channel_stream_schedule_segment(self, *args):
+            self.calls.append(("update", args))
+
+        async def delete_channel_stream_schedule_segment(self, *args):
+            self.calls.append(("delete", args))
+
+    c = _twitch_client()
+    c._streamer_api = api = SchedApi()
+    first, second = run(c.schedule_list())
+    assert (first.id, first.title, first.category, first.recurring, first.canceled) == ("s1", "", "Minecraft", True, False)
+    assert (second.category, second.canceled) == ("", True)
+
+    start = datetime(2030, 1, 2, 18, tzinfo=timezone.utc)
+    run(c.schedule_create(start, 90, " Hola ", Category(Platform.TWITCH, "27471", "Minecraft"), True))
+    kind, args = api.calls[-1]
+    assert (args[0], args[1], args[3], args[4], args[5], args[6]) == ("100", start, True, "90", "27471", "Hola")
+    assert args[2]  # nombre de zona horaria
+
+    run(c.schedule_update("s1", canceled=True))
+    assert api.calls[-1][1] == ("100", "s1", None, None, None, None, True, None)
+    run(c.schedule_delete("s1"))
+    assert api.calls[-1] == ("delete", ("100", "s1"))
+    for bad in (29, SCHEDULE_MAX_MINUTES + 1):
+        with pytest.raises(PlatformError):
+            run(c.schedule_create(start, bad, "x", None, False))
+
+
+def test_pagina_directo_abre_el_calendario(env):
+    from alpekabot.ui.stream_tab import StreamTab
+    bot, _service = env
+    page = StreamTab(bot)
+    assert page._stack.currentIndex() == 0
+    view = page._stack.widget(1)
+    view._segments = _segments()
+    view._render()
+    cells = [view._grid.itemAt(i).widget() for i in range(view._grid.count())]
+    assert sum(1 for c in cells if hasattr(c, 'box')) == 42  # 6 semanas de 7 días
+    from PySide6.QtWidgets import QPushButton
+    assert len([b for c in cells if hasattr(c, 'box') for b in c.findChildren(QPushButton)]) == 3
+    page._stack.setCurrentIndex(1)
+    assert page._stack.currentIndex() == 1

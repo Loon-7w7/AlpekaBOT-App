@@ -135,3 +135,26 @@ def test_imagen_del_directo_con_interruptor():
     bus, sent = _notifier()  # Kick: banner fijo
     _run(bus, lambda b: b.stream_status.emit(_live(Platform.KICK, NOW)))
     assert sent[0][1]["image"]["url"] == KICK_BANNER
+
+
+def test_semana_lunes_a_domingo_con_dias_en_descanso_y_sin_cancelados():
+    from datetime import date
+
+    from alpekabot.core.models import ScheduleSegment
+    monday = date(2026, 12, 14)
+    at = lambda d, h: datetime(2026, 12, d, h, tzinfo=timezone.utc).astimezone()  # noqa: E731
+    segs = [ScheduleSegment("a", at(16, 12), None, "Minecraft con amigos", "Minecraft"),
+            ScheduleSegment("b", at(16, 18), None, "Charla"),
+            ScheduleSegment("c", at(17, 12), None, "Cancelado", canceled=True)]
+    bus, sent = _notifier(urls={"schedule": URL})
+    assert asyncio.run(bus.keep.send_schedule(monday, segs)) is None
+    key, embed = sent[0]
+    fields = embed["fields"]
+    assert key == "schedule" and len(fields) == 7
+    assert "14/12 – 20/12" in embed["title"]
+    assert "Minecraft con amigos (Minecraft)" in fields[2]["value"] and "Charla" in fields[2]["value"]
+    assert fields[0]["value"] == fields[3]["value"] == "Descanso"  # lunes y jueves sin stream; el cancelado no sale
+
+    cfg = DiscordConfig(alerts={"schedule": {"enabled": False}})
+    bus, sent = _notifier(urls={"schedule": URL}, config=cfg)
+    assert "apagado" in asyncio.run(bus.keep.send_schedule(monday, segs)) and sent == []

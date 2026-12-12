@@ -6,9 +6,10 @@ import asyncio
 import logging
 import webbrowser
 from abc import ABC, abstractmethod
+from datetime import datetime
 
 from ..core.event_bus import EventBus
-from ..core.models import Category, ConnectionState, Platform, Reward, StreamInfo
+from ..core.models import Category, ConnectionState, Platform, Reward, ScheduleSegment, StreamInfo
 from ..i18n import _
 
 log = logging.getLogger(__name__)
@@ -130,6 +131,10 @@ class PlatformClient(ABC):
     async def update_stream(self, title: str | None = None, category: Category | None = None) -> None:
         """Cambia el título y/o la categoría del canal (con la cuenta del streamer)."""
         raise PlatformError(_("{0} cannot change the title or category").format(self.platform.label))
+
+    async def schedule_list(self, start: datetime | None = None) -> list[ScheduleSegment]:
+        """Streams del horario del canal desde ``start`` (por defecto, los próximos). Errores: ``PlatformError``."""
+        raise PlatformError(_("{0} has no stream schedule here").format(self.platform.label))
 
     async def create_clip(self) -> str:
         """Crea un clip del directo y devuelve su enlace. Errores: ``PlatformError``."""

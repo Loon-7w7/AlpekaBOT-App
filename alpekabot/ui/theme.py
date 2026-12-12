@@ -207,13 +207,13 @@ QPushButton#winClose {{ background: transparent; border: none; border-radius: 6p
 QPushButton#winClose:hover {{ background: #c42b1c; }}
 
 /* ---------- campos ---------- */
-QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QComboBox {{
+QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QDateTimeEdit, QComboBox {{
     background: {BG_900}; border: 1px solid {BORDER}; border-radius: 8px; padding: 7px 10px;
     selection-background-color: {alpha(ACCENT, 0.5)};
 }}
-QLineEdit:hover, QPlainTextEdit:hover, QSpinBox:hover, QComboBox:hover {{ border-color: {BORDER_HI}; }}
-QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QSpinBox:focus, QComboBox:focus {{ border-color: {alpha(ACCENT, 0.8)}; }}
-QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled {{ color: {TEXT_4}; }}
+QLineEdit:hover, QPlainTextEdit:hover, QSpinBox:hover, QDateTimeEdit:hover, QComboBox:hover {{ border-color: {BORDER_HI}; }}
+QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QSpinBox:focus, QDateTimeEdit:focus, QComboBox:focus {{ border-color: {alpha(ACCENT, 0.8)}; }}
+QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDateTimeEdit:disabled {{ color: {TEXT_4}; }}
 QLineEdit#mono, QPlainTextEdit#mono {{ font-family: "{MONO}"; font-size: 12px; }}
 QLineEdit#search {{ background: {BG_850}; }}
 QLineEdit#composer {{ background: {BG_850}; padding: 11px 14px; font-size: 14px; border-radius: 10px; }}

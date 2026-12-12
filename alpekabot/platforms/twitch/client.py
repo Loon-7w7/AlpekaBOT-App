@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+import functools
 import logging
 import time
+import zoneinfo
+from datetime import datetime, timedelta, timezone
 
 from twitchAPI.eventsub.websocket import EventSubWebsocket
 from twitchAPI.helper import first
@@ -19,7 +22,7 @@ from twitchAPI.object.eventsub import (
     ChannelSubscriptionMessageEvent,
 )
 from twitchAPI.twitch import Twitch
-from twitchAPI.type import CustomRewardRedemptionStatus, TwitchAPIException
+from twitchAPI.type import CustomRewardRedemptionStatus, TwitchAPIException, TwitchResourceNotFound
 
 from ...i18n import _
 from ...config import TwitchConfig
@@ -34,6 +37,7 @@ from ...core.models import (
     EventKind,
     Platform,
     Reward,
+    ScheduleSegment,
     StreamInfo,
 )
 from ..base import PlatformClient, PlatformError
@@ -48,6 +52,26 @@ MAX_TITLE_LEN = 140  # límite de Twitch para el título del directo
 CLIP_POLL_S = 1.5  # Twitch tarda unos segundos en procesar un clip nuevo
 CLIP_POLL_TRIES = 8
 STREAM_POLL_S = 60  # cada cuánto se consulta si el canal está en directo
+SCHEDULE_MAX = 100  # streams del calendario que se leen
+SCHEDULE_MIN_MINUTES = 30  # límites de Twitch para la duración de un stream
+SCHEDULE_MAX_MINUTES = 1380
+
+
+@functools.cache
+def _local_zone() -> str:
+    """Nombre IANA de la zona del PC: Twitch lo pide para que las repeticiones sigan el cambio de hora.
+
+    shortcut: Windows no da ese nombre; se busca una zona con las mismas horas en 24 fechas (sirve igual
+    aunque sea otra ciudad con las mismas reglas). Si no hay ninguna, UTC (las repeticiones no seguirían el cambio de hora)."""
+    now = datetime.now(timezone.utc)
+    probes = [now + timedelta(days=30 * i) for i in range(24)]
+    want = [p.astimezone().utcoffset() for p in probes]
+    for name in sorted(zoneinfo.available_timezones()):
+        if "/" in name and not name.startswith(("Etc/", "posix/", "right/")):
+            zone = zoneinfo.ZoneInfo(name)
+            if [p.astimezone(zone).utcoffset() for p in probes] == want:
+                return name
+    return "UTC"
 
 
 class TwitchClient(PlatformClient):
@@ -313,6 +337,72 @@ class TwitchClient(PlatformClient):
             await self._poll_stream()  # refresca lo que muestran la app y las variables
         except Exception:
             log.debug("Twitch: no se pudo refrescar el directo tras el cambio", exc_info=True)
+
+    # ------------------------------------------- calendario de streams
+    async def schedule_list(self, start: datetime | None = None) -> list[ScheduleSegment]:
+        """Streams del horario desde ``start`` (por defecto, ahora)."""
+        api, channel = self._streamer_context()
+        out: list[ScheduleSegment] = []
+        try:
+            async for s in await api.get_channel_stream_schedule(
+                    channel, start_time=start.astimezone(timezone.utc) if start else None, first=25):
+                out.append(ScheduleSegment(s.id, s.start_time, s.end_time, s.title or "",
+                                           s.category.name if s.category else "", bool(s.is_recurring),
+                                           s.canceled_until is not None))
+                if len(out) >= SCHEDULE_MAX:
+                    break
+        except TwitchResourceNotFound:
+            return []  # el canal aún no tiene horario
+        except TwitchAPIException as exc:
+            log.warning("Twitch: no se pudo leer el calendario (%s)", type(exc).__name__)
+            raise PlatformError(_("Twitch could not give the schedule")) from None
+        return out
+
+    async def schedule_create(self, start: datetime, minutes: int, title: str,
+                              category: Category | None, recurring: bool) -> None:
+        title = self._schedule_title(title)
+        self._check_minutes(minutes)
+        await self._schedule_call(lambda api, ch: api.create_channel_stream_schedule_segment(
+            ch, start.astimezone(timezone.utc), _local_zone(), recurring, str(minutes),
+            category.id if category else None, title or None))
+
+    async def schedule_update(self, segment_id: str, *, start: datetime | None = None, minutes: int | None = None,
+                              title: str | None = None, category: Category | None = None,
+                              canceled: bool | None = None) -> None:
+        title = self._schedule_title(title) if title is not None else None
+        if minutes is not None:
+            self._check_minutes(minutes)
+        await self._schedule_call(lambda api, ch: api.update_channel_stream_schedule_segment(
+            ch, segment_id, start.astimezone(timezone.utc) if start else None,
+            str(minutes) if minutes is not None else None, category.id if category else None, title or None,
+            canceled, _local_zone() if start else None))
+
+    async def schedule_delete(self, segment_id: str) -> None:
+        await self._schedule_call(lambda api, ch: api.delete_channel_stream_schedule_segment(ch, segment_id))
+
+    @staticmethod
+    def _schedule_title(title: str) -> str:
+        title = title.strip()
+        if len(title) > MAX_TITLE_LEN:
+            raise PlatformError(_("The Twitch title allows at most {0} characters").format(MAX_TITLE_LEN))
+        return title
+
+    @staticmethod
+    def _check_minutes(minutes: int) -> None:
+        if not SCHEDULE_MIN_MINUTES <= minutes <= SCHEDULE_MAX_MINUTES:
+            raise PlatformError(_("A stream lasts between {0} minutes and {1} hours").format(
+                SCHEDULE_MIN_MINUTES, SCHEDULE_MAX_MINUTES // 60))
+
+    async def _schedule_call(self, make):
+        api, channel = self._streamer_context()
+        try:
+            return await make(api, channel)
+        except TwitchAPIException as exc:
+            name = type(exc).__name__
+            log.warning("Twitch rechazó el cambio del calendario (%s)", name)
+            raise PlatformError(
+                _("Twitch did not let the schedule change ({0}). If it keeps happening, connect the Twitch streamer account again.").format(name)
+            ) from None
 
     async def create_clip(self) -> str:
         """Crea un clip del directo con la cuenta del streamer y espera a que Twitch lo tenga listo."""
