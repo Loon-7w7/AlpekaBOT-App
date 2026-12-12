@@ -38,6 +38,7 @@ from ..platforms.kick.tunnel import normalize_domain
 from ..platforms.kick.webhook import WEBHOOK_PATH
 from ..platforms.base import PlatformError
 from . import theme as t
+from .backup_dialog import BackupDialog
 from .widgets import ChipGroup, ModalDialog, Toggle, button, copy_text
 
 BETA_IMPACT = (
@@ -266,7 +267,18 @@ class SettingsDialog(ModalDialog):
             row.addWidget(self._autostart)
             bg_lay.addLayout(row)
         bg_lay.addWidget(tray_note)
-        return self._scrolled(box, chat_box, bg_box)
+
+        backup_box = QGroupBox(_("Backup"))
+        backup_lay = QVBoxLayout(backup_box)
+        backup_note = QLabel(_("Save your commands and settings in a file, or load them from one. You choose what."))
+        backup_note.setWordWrap(True)
+        backup_note.setStyleSheet(f"color:{t.TEXT_3}")
+        backup_lay.addWidget(backup_note)
+        backup_lay.addWidget(button(_("Export or import…"), "download", slot=self._open_backup), 0, Qt.AlignLeft)
+        return self._scrolled(box, chat_box, bg_box, backup_box)
+
+    def _open_backup(self) -> None:
+        BackupDialog(self.bot, self.restart_requested.emit, self).open()
 
     def _on_tray(self, on: bool) -> None:
         self.bot.set_close_to_tray(on)

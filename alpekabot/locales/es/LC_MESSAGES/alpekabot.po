@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AlpekaBOT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 01:00-0600\n"
+"POT-Creation-Date: 2026-12-12 01:09-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -370,6 +370,86 @@ msgstr "Espera unos segundos antes de hacer otro clip."
 #: alpekabot/features/assistant.py:339
 msgid "Clip created. "
 msgstr "Clip creado. "
+
+#: alpekabot/features/backup.py:35
+msgid "Commands and their other names"
+msgstr "Comandos y sus otros nombres"
+
+#: alpekabot/features/backup.py:36 alpekabot/ui/shell.py:246
+msgid "Timers"
+msgstr "Timers"
+
+#: alpekabot/features/backup.py:37
+msgid "Moderation (filters and banned words)"
+msgstr "Moderación (filtros y palabras prohibidas)"
+
+#: alpekabot/features/backup.py:38
+msgid "Song requests (rules, blocklist and reserve list)"
+msgstr "Peticiones de canciones (reglas, lista negra y lista de respaldo)"
+
+#: alpekabot/features/backup.py:39 alpekabot/ui/shell.py:248 alpekabot/ui/tts_tab.py:284
+msgid "Text to voice"
+msgstr "Texto a voz"
+
+#: alpekabot/features/backup.py:40 alpekabot/ui/overlay_dialog.py:81 alpekabot/ui/songs_tab.py:405
+#: alpekabot/ui/songs_tab.py:659
+msgid "OBS overlay"
+msgstr "Panel de OBS"
+
+#: alpekabot/features/backup.py:41 alpekabot/ui/assistant_tab.py:105 alpekabot/ui/shell.py:252
+msgid "Voice assistant"
+msgstr "Asistente de voz"
+
+#: alpekabot/features/backup.py:42
+msgid "VTube Studio (settings and reactions)"
+msgstr "VTube Studio (ajustes y reacciones)"
+
+#: alpekabot/features/backup.py:43
+msgid "Discord messages (texts and switches, not the links)"
+msgstr "Mensajes de Discord (textos e interruptores, sin los enlaces)"
+
+#: alpekabot/features/backup.py:97
+msgid "This file is too big to be an AlpekaBOT backup."
+msgstr "Este archivo es demasiado grande para ser una copia de AlpekaBOT."
+
+#: alpekabot/features/backup.py:100
+msgid "The file could not be read."
+msgstr "No se pudo leer el archivo."
+
+#: alpekabot/features/backup.py:102 alpekabot/features/backup.py:104
+msgid "This is not an AlpekaBOT backup."
+msgstr "Esto no es una copia de seguridad de AlpekaBOT."
+
+#: alpekabot/features/backup.py:106
+msgid "This backup was made with a newer AlpekaBOT. Update the app first."
+msgstr "Esta copia se hizo con una versión más nueva de AlpekaBOT. Actualiza la app primero."
+
+#: alpekabot/features/backup.py:151
+#, python-brace-format
+msgid "{0}: {1} added, {2} updated, {3} skipped"
+msgstr "{0}: {1} añadidos, {2} actualizados, {3} saltados"
+
+#: alpekabot/features/backup.py:189 alpekabot/ui/moderation_tab.py:67 alpekabot/ui/moderation_tab.py:141
+msgid "Banned words"
+msgstr "Palabras prohibidas"
+
+#: alpekabot/features/backup.py:195
+msgid "Song blocklist"
+msgstr "Lista negra de canciones"
+
+#: alpekabot/features/backup.py:199 alpekabot/ui/shell.py:478 alpekabot/ui/songs_tab.py:430
+#: alpekabot/ui/songs_tab.py:831
+msgid "Reserve list"
+msgstr "Lista de reserva"
+
+#: alpekabot/features/backup.py:207
+msgid "VTube Studio reactions"
+msgstr "Reacciones de VTube Studio"
+
+#: alpekabot/features/backup.py:221
+#, python-brace-format
+msgid "{0}: settings applied"
+msgstr "{0}: ajustes aplicados"
 
 #: alpekabot/features/commands.py:69
 #, python-brace-format
@@ -1840,10 +1920,6 @@ msgstr "Esto no lo entendería."
 msgid "It would run: {0}"
 msgstr "Ejecutaría: {0}"
 
-#: alpekabot/ui/assistant_tab.py:105 alpekabot/ui/shell.py:252
-msgid "Voice assistant"
-msgstr "Asistente de voz"
-
 #: alpekabot/ui/assistant_tab.py:122
 msgid "Fast"
 msgstr "Rápido"
@@ -1951,6 +2027,105 @@ msgstr "Primero elige un micrófono."
 #: alpekabot/ui/assistant_tab.py:235
 msgid "That shortcut is not valid: use Ctrl or Win plus a letter, a number, F1-F12 or Space."
 msgstr "Ese atajo no vale: usa Ctrl o Win más una letra, un número, F1-F12 o Espacio."
+
+#: alpekabot/ui/backup_dialog.py:22
+msgid "Export and import"
+msgstr "Exportar e importar"
+
+#: alpekabot/ui/backup_dialog.py:23
+msgid "Save your commands and settings in a file, or load them from a file."
+msgstr "Guarda tus comandos y ajustes en un archivo, o cárgalos desde uno."
+
+#: alpekabot/ui/backup_dialog.py:28
+msgid "Export"
+msgstr "Exportar"
+
+#: alpekabot/ui/backup_dialog.py:28 alpekabot/ui/backup_dialog.py:47
+msgid "Import"
+msgstr "Importar"
+
+#: alpekabot/ui/backup_dialog.py:35
+msgid "The file never has passwords, Discord links, the YouTube key or your accounts."
+msgstr "El archivo nunca lleva contraseñas, enlaces de Discord, la clave de YouTube ni tus cuentas."
+
+#: alpekabot/ui/backup_dialog.py:38
+msgid "Export…"
+msgstr "Exportar…"
+
+#: alpekabot/ui/backup_dialog.py:44
+msgid "No file chosen"
+msgstr "Ningún archivo elegido"
+
+#: alpekabot/ui/backup_dialog.py:45
+msgid "Add and update"
+msgstr "Añadir y actualizar"
+
+#: alpekabot/ui/backup_dialog.py:45 alpekabot/ui/backup_dialog.py:155
+msgid "Replace"
+msgstr "Reemplazar"
+
+#: alpekabot/ui/backup_dialog.py:49 alpekabot/ui/settings_dialog.py:226
+msgid "Restart now"
+msgstr "Reiniciar ahora"
+
+#: alpekabot/ui/backup_dialog.py:52
+msgid "Choose file…"
+msgstr "Elegir archivo…"
+
+#: alpekabot/ui/backup_dialog.py:55
+msgid ""
+"Add and update keeps what you have and changes what has the same name. Replace first deletes what you have "
+"in each chosen part."
+msgstr ""
+"Añadir y actualizar conserva lo que tienes y cambia lo que tenga el mismo nombre. Reemplazar primero borra "
+"lo que tienes en cada parte elegida."
+
+#: alpekabot/ui/backup_dialog.py:67 alpekabot/ui/connections_dialog.py:52 alpekabot/ui/frameless.py:246
+#: alpekabot/ui/overlay_dialog.py:110 alpekabot/ui/settings_dialog.py:180 alpekabot/ui/songs_tab.py:961
+#: alpekabot/ui/tts_tab.py:141
+msgid "Close"
+msgstr "Cerrar"
+
+#: alpekabot/ui/backup_dialog.py:112 alpekabot/ui/backup_dialog.py:151
+msgid "Choose at least one part."
+msgstr "Elige al menos una parte."
+
+#: alpekabot/ui/backup_dialog.py:115
+msgid "Save backup"
+msgstr "Guardar copia"
+
+#: alpekabot/ui/backup_dialog.py:116 alpekabot/ui/backup_dialog.py:129
+msgid "AlpekaBOT backup (*.json)"
+msgstr "Copia de AlpekaBOT (*.json)"
+
+#: alpekabot/ui/backup_dialog.py:122
+msgid "The file could not be saved there."
+msgstr "No se pudo guardar el archivo ahí."
+
+#: alpekabot/ui/backup_dialog.py:124
+#, python-brace-format
+msgid "Saved: {0}"
+msgstr "Guardado: {0}"
+
+#: alpekabot/ui/backup_dialog.py:128
+msgid "Choose a backup"
+msgstr "Elige una copia"
+
+#: alpekabot/ui/backup_dialog.py:146
+msgid "This backup has nothing to import."
+msgstr "Esta copia no trae nada que importar."
+
+#: alpekabot/ui/backup_dialog.py:155
+msgid "This deletes what you have now in each chosen part. Continue?"
+msgstr "Esto borra lo que tienes ahora en cada parte elegida. ¿Continuar?"
+
+#: alpekabot/ui/backup_dialog.py:162
+msgid "The import failed. See the console for details."
+msgstr "No se pudo importar. Mira la consola para más detalles."
+
+#: alpekabot/ui/backup_dialog.py:164
+msgid "Restart AlpekaBOT to see all the changes."
+msgstr "Reinicia AlpekaBOT para ver todos los cambios."
 
 #: alpekabot/ui/chat_view.py:45
 msgid "Broadcaster"
@@ -2296,13 +2471,13 @@ msgid "separated by commas, no '!'"
 msgstr "separados por comas, sin '!'"
 
 #: alpekabot/ui/commands_tab.py:410 alpekabot/ui/commands_tab.py:512 alpekabot/ui/schedule_view.py:97
-#: alpekabot/ui/settings_dialog.py:109 alpekabot/ui/settings_dialog.py:532 alpekabot/ui/timers_tab.py:169
+#: alpekabot/ui/settings_dialog.py:110 alpekabot/ui/settings_dialog.py:544 alpekabot/ui/timers_tab.py:169
 #: alpekabot/ui/update_dialog.py:58 alpekabot/ui/vtube_tab.py:623 alpekabot/ui/vtube_tab.py:805
 msgid "Cancel"
 msgstr "Cancelar"
 
 #: alpekabot/ui/commands_tab.py:412 alpekabot/ui/discord_tab.py:135 alpekabot/ui/schedule_view.py:91
-#: alpekabot/ui/settings_dialog.py:181
+#: alpekabot/ui/settings_dialog.py:182
 msgid "Save"
 msgstr "Guardar"
 
@@ -2431,11 +2606,6 @@ msgstr "Conexiones"
 msgid "Connect or disconnect each platform on its own."
 msgstr "Conecta o desconecta cada plataforma por separado."
 
-#: alpekabot/ui/connections_dialog.py:52 alpekabot/ui/frameless.py:246 alpekabot/ui/overlay_dialog.py:110
-#: alpekabot/ui/settings_dialog.py:179 alpekabot/ui/songs_tab.py:961 alpekabot/ui/tts_tab.py:141
-msgid "Close"
-msgstr "Cerrar"
-
 #: alpekabot/ui/connections_dialog.py:74
 #, python-brace-format
 msgid "{0}: unexpected error (see the console)."
@@ -2445,7 +2615,7 @@ msgstr "{0}: error inesperado (mira la consola)."
 msgid "Disconnect"
 msgstr "Desconectar"
 
-#: alpekabot/ui/connections_dialog.py:87 alpekabot/ui/settings_dialog.py:97
+#: alpekabot/ui/connections_dialog.py:87 alpekabot/ui/settings_dialog.py:98
 msgid "Connect"
 msgstr "Conectar"
 
@@ -2554,7 +2724,7 @@ msgstr "Avisos"
 msgid "Errors"
 msgstr "Errores"
 
-#: alpekabot/ui/log_panel.py:71 alpekabot/ui/log_panel.py:97 alpekabot/ui/settings_dialog.py:331
+#: alpekabot/ui/log_panel.py:71 alpekabot/ui/log_panel.py:97 alpekabot/ui/settings_dialog.py:343
 msgid "Copy"
 msgstr "Copiar"
 
@@ -2676,10 +2846,6 @@ msgstr "Moderación y filtros"
 msgid "Filters"
 msgstr "Filtros"
 
-#: alpekabot/ui/moderation_tab.py:67 alpekabot/ui/moderation_tab.py:141
-msgid "Banned words"
-msgstr "Palabras prohibidas"
-
 #: alpekabot/ui/moderation_tab.py:68
 msgid "History"
 msgstr "Historial"
@@ -2707,7 +2873,7 @@ msgstr ""
 msgid "<span style='color:{0}'>warn = delete + warn · 60, 10m, 1h = mute · ban</span>"
 msgstr "<span style='color:{0}'>aviso = borrar + avisar · 60, 10m, 1h = silencio · ban</span>"
 
-#: alpekabot/ui/moderation_tab.py:99 alpekabot/ui/settings_dialog.py:168
+#: alpekabot/ui/moderation_tab.py:99 alpekabot/ui/settings_dialog.py:169
 msgid "General"
 msgstr "General"
 
@@ -2956,10 +3122,6 @@ msgstr "Ocultar en pausa"
 msgid "Show the reserve list songs"
 msgstr "Mostrar las canciones de la lista de reserva"
 
-#: alpekabot/ui/overlay_dialog.py:81 alpekabot/ui/songs_tab.py:405 alpekabot/ui/songs_tab.py:659
-msgid "OBS overlay"
-msgstr "Panel de OBS"
-
 #: alpekabot/ui/overlay_dialog.py:81
 msgid "“Now playing” card with cover. It shows in OBS as a browser source and every change is applied right away."
 msgstr ""
@@ -2974,7 +3136,7 @@ msgstr "Restablecer diseño"
 msgid "The OBS overlay is off."
 msgstr "El panel de OBS está apagado."
 
-#: alpekabot/ui/overlay_dialog.py:137 alpekabot/ui/overlay_dialog.py:307 alpekabot/ui/settings_dialog.py:70
+#: alpekabot/ui/overlay_dialog.py:137 alpekabot/ui/overlay_dialog.py:307 alpekabot/ui/settings_dialog.py:71
 msgid "Copy link"
 msgstr "Copiar enlace"
 
@@ -3183,7 +3345,7 @@ msgstr "Se repite cada semana, así que se borran todas sus repeticiones."
 msgid "Delete stream"
 msgstr "Borrar stream"
 
-#: alpekabot/ui/settings_dialog.py:44
+#: alpekabot/ui/settings_dialog.py:45
 msgid ""
 "You will get news before anyone else, but:<br>• <b>It may fail or close</b>: it is a test version with no "
 "promises.<br>• <b>It uses your same data</b> (commands, songs, accounts): if the beta changes something, "
@@ -3197,7 +3359,7 @@ msgstr ""
 "desactivarlo seguirás con la beta hasta que la estable la supere.<br>• A veces no hay ninguna beta "
 "publicada: entonces solo recibirás la versión estable."
 
-#: alpekabot/ui/settings_dialog.py:50
+#: alpekabot/ui/settings_dialog.py:51
 msgid ""
 "Just sign in with your two accounts: when you press <b>Connect</b>, <b>twitch.tv/activate</b> opens with a "
 "code. Check that it matches the one here and press <b>Activate</b>."
@@ -3205,38 +3367,38 @@ msgstr ""
 "Solo tienes que iniciar sesión con tus dos cuentas: al pulsar <b>Conectar</b> se abre "
 "<b>twitch.tv/activate</b> con un código. Comprueba que coincide con el de aquí y pulsa <b>Activar</b>."
 
-#: alpekabot/ui/settings_dialog.py:75
+#: alpekabot/ui/settings_dialog.py:76
 msgid "Forget"
 msgstr "Olvidar"
 
-#: alpekabot/ui/settings_dialog.py:94
+#: alpekabot/ui/settings_dialog.py:95
 msgid "Change account"
 msgstr "Cambiar cuenta"
 
-#: alpekabot/ui/settings_dialog.py:96
+#: alpekabot/ui/settings_dialog.py:97
 msgid "<span style='color:#6b7280'>Not connected</span>"
 msgstr "<span style='color:#6b7280'>Sin conectar</span>"
 
-#: alpekabot/ui/settings_dialog.py:112
+#: alpekabot/ui/settings_dialog.py:113
 #, python-brace-format
 msgid "🌐 Sign in in the browser with the <b>{0}</b> account…"
 msgstr "🌐 Inicia sesión en el navegador con la cuenta del <b>{0}</b>…"
 
-#: alpekabot/ui/settings_dialog.py:119
+#: alpekabot/ui/settings_dialog.py:120
 #, python-brace-format
 msgid "Reconnect {0} to use the new account."
 msgstr "Reconecta {0} para usar la nueva cuenta."
 
-#: alpekabot/ui/settings_dialog.py:124
+#: alpekabot/ui/settings_dialog.py:125
 msgid "Sign-in took too long."
 msgstr "Pasó demasiado tiempo sin iniciar sesión."
 
-#: alpekabot/ui/settings_dialog.py:131
+#: alpekabot/ui/settings_dialog.py:132
 #, python-brace-format
 msgid "Unexpected error ({0})."
 msgstr "Error inesperado ({0})."
 
-#: alpekabot/ui/settings_dialog.py:137
+#: alpekabot/ui/settings_dialog.py:138
 #, python-brace-format
 msgid ""
 "Code: <b style='font-size:15px; letter-spacing:2px'>{0}</b><br>Confirm it at <a "
@@ -3247,85 +3409,93 @@ msgstr ""
 "href='{1}'>twitch.tv/activate</a> con la cuenta del <b>{2}</b>. ¿Sale otra cuenta? Copia el enlace en una "
 "ventana privada."
 
-#: alpekabot/ui/settings_dialog.py:143
+#: alpekabot/ui/settings_dialog.py:144
 msgid "Forget account"
 msgstr "Olvidar cuenta"
 
-#: alpekabot/ui/settings_dialog.py:143
+#: alpekabot/ui/settings_dialog.py:144
 #, python-brace-format
 msgid "Remove the saved sign-in of the {0} account?"
 msgstr "¿Borrar la sesión guardada de la cuenta del {0}?"
 
-#: alpekabot/ui/settings_dialog.py:160 alpekabot/ui/shell.py:253 alpekabot/ui/songs_tab.py:350
+#: alpekabot/ui/settings_dialog.py:161 alpekabot/ui/shell.py:253 alpekabot/ui/songs_tab.py:350
 #: alpekabot/ui/tts_tab.py:301
 msgid "Settings"
 msgstr "Configuración"
 
-#: alpekabot/ui/settings_dialog.py:160
+#: alpekabot/ui/settings_dialog.py:161
 msgid "Twitch and Kick accounts, general options and updates."
 msgstr "Cuentas de Twitch y Kick, opciones generales y actualizaciones."
 
-#: alpekabot/ui/settings_dialog.py:167
+#: alpekabot/ui/settings_dialog.py:168
 msgid "Accounts"
 msgstr "Cuentas"
 
-#: alpekabot/ui/settings_dialog.py:169
+#: alpekabot/ui/settings_dialog.py:170
 msgid "Updates"
 msgstr "Actualizaciones"
 
-#: alpekabot/ui/settings_dialog.py:218
+#: alpekabot/ui/settings_dialog.py:219
 msgid "Automatic (same as Windows)"
 msgstr "Automático (el mismo que Windows)"
 
-#: alpekabot/ui/settings_dialog.py:225
-msgid "Restart now"
-msgstr "Reiniciar ahora"
-
-#: alpekabot/ui/settings_dialog.py:228
+#: alpekabot/ui/settings_dialog.py:229
 msgid "Language"
 msgstr "Idioma"
 
-#: alpekabot/ui/settings_dialog.py:236
+#: alpekabot/ui/settings_dialog.py:237
 msgid "The pictures come from Twitch and Kick and are kept on this computer for 30 days."
 msgstr "Las fotos vienen de Twitch y Kick y se guardan en este equipo durante 30 días."
 
-#: alpekabot/ui/settings_dialog.py:239
+#: alpekabot/ui/settings_dialog.py:240
 msgid "Chat"
 msgstr "Chat"
 
-#: alpekabot/ui/settings_dialog.py:242
+#: alpekabot/ui/settings_dialog.py:243
 msgid "Show profile pictures in the chat"
 msgstr "Mostrar las fotos de perfil en el chat"
 
-#: alpekabot/ui/settings_dialog.py:250
+#: alpekabot/ui/settings_dialog.py:251
 msgid "Use Quit in the tray menu to close AlpekaBOT completely."
 msgstr "Elige Salir en el menú de la bandeja para cerrar AlpekaBOT del todo."
 
-#: alpekabot/ui/settings_dialog.py:253
+#: alpekabot/ui/settings_dialog.py:254
 msgid "Run in the background"
 msgstr "Segundo plano"
 
-#: alpekabot/ui/settings_dialog.py:256
+#: alpekabot/ui/settings_dialog.py:257
 msgid "Keep running in the tray when I close the window"
 msgstr "Dejarlo abierto en la bandeja al cerrar la ventana"
 
-#: alpekabot/ui/settings_dialog.py:264
+#: alpekabot/ui/settings_dialog.py:265
 msgid "Start with Windows (hidden in the tray)"
 msgstr "Abrir con Windows (oculto en la bandeja)"
 
-#: alpekabot/ui/settings_dialog.py:279
+#: alpekabot/ui/settings_dialog.py:271
+msgid "Backup"
+msgstr "Copia de seguridad"
+
+#: alpekabot/ui/settings_dialog.py:273
+msgid "Save your commands and settings in a file, or load them from one. You choose what."
+msgstr "Guarda tus comandos y ajustes en un archivo, o cárgalos desde uno. Tú eliges qué."
+
+#: alpekabot/ui/settings_dialog.py:277
+msgid "Export or import…"
+msgstr "Exportar o importar…"
+
+#: alpekabot/ui/settings_dialog.py:291
 msgid "The new language is used the next time you open AlpekaBOT."
 msgstr "El idioma nuevo se usa la próxima vez que abras AlpekaBOT."
 
-#: alpekabot/ui/settings_dialog.py:294
+#: alpekabot/ui/settings_dialog.py:306
 msgid "The account that writes in the chat"
 msgstr "La cuenta que escribe en el chat"
 
-#: alpekabot/ui/settings_dialog.py:295
+#: alpekabot/ui/settings_dialog.py:307
 msgid "Your account: the channel where the bot works"
 msgstr "Tu cuenta: el canal donde trabaja el bot"
 
-#: alpekabot/ui/settings_dialog.py:304
+#: alpekabot/ui/settings_dialog.py:316
 msgid ""
 "<span style='color:#6b7280'>Twitch uses the account you have open in the browser. Before connecting the "
 "<b>bot</b> one, switch account on twitch.tv or open the link in a private window; check the name that shows"
@@ -3335,11 +3505,11 @@ msgstr ""
 "del <b>bot</b>, cambia de cuenta en twitch.tv o abre el enlace en una ventana privada; comprueba aquí el "
 "nombre que aparece. Haz al bot moderador: /mod nombre_del_bot.</span>"
 
-#: alpekabot/ui/settings_dialog.py:309
+#: alpekabot/ui/settings_dialog.py:321
 msgid "Connect automatically when AlpekaBOT opens"
 msgstr "Conectar automáticamente al abrir AlpekaBOT"
 
-#: alpekabot/ui/settings_dialog.py:341
+#: alpekabot/ui/settings_dialog.py:353
 msgid ""
 "<b>1. ngrok</b> (free): sign up at <a href='https://dashboard.ngrok.com/signup'>ngrok.com</a>, copy your <a"
 " href='https://dashboard.ngrok.com/get-started/your-authtoken'>Authtoken</a> and claim your <b>free static "
@@ -3349,7 +3519,7 @@ msgstr ""
 "tu <a href='https://dashboard.ngrok.com/get-started/your-authtoken'>Authtoken</a> y en <a "
 "href='https://dashboard.ngrok.com/domains'>Domains</a> reclama tu <b>dominio estático gratuito</b>."
 
-#: alpekabot/ui/settings_dialog.py:344
+#: alpekabot/ui/settings_dialog.py:356
 msgid ""
 "<b>2. Kick app</b>: at <a href='https://kick.com/settings/developer'>kick.com → Settings → Developer</a> "
 "create an app with your streamer account:<br>• <b>Redirect URL</b> and <b>Webhook URL</b>: copy the ones "
@@ -3363,27 +3533,27 @@ msgstr ""
 " moderation:ban, moderation:chat_message:manage.<br>• Copia aquí el <b>Client ID</b> y el <b>Client "
 "Secret</b>."
 
-#: alpekabot/ui/settings_dialog.py:363
+#: alpekabot/ui/settings_dialog.py:375
 msgid "Connecting to Kick"
 msgstr "Conexión con Kick"
 
-#: alpekabot/ui/settings_dialog.py:366
+#: alpekabot/ui/settings_dialog.py:378
 msgid "ngrok Authtoken:"
 msgstr "Authtoken de ngrok:"
 
-#: alpekabot/ui/settings_dialog.py:367
+#: alpekabot/ui/settings_dialog.py:379
 msgid "ngrok domain:"
 msgstr "Dominio de ngrok:"
 
-#: alpekabot/ui/settings_dialog.py:375
+#: alpekabot/ui/settings_dialog.py:387
 msgid "The Kick account that writes in the chat"
 msgstr "La cuenta de Kick que escribe en el chat"
 
-#: alpekabot/ui/settings_dialog.py:376
+#: alpekabot/ui/settings_dialog.py:388
 msgid "Your Kick account: the channel where the bot works"
 msgstr "Tu cuenta de Kick: el canal donde trabaja el bot"
 
-#: alpekabot/ui/settings_dialog.py:384
+#: alpekabot/ui/settings_dialog.py:396
 msgid ""
 "<span style='color:#6b7280'>Kick signs in with the account you have open in the browser. Before connecting "
 "the <b>bot</b> one, sign out of kick.com (or sign in with the bot account); check the name that shows up "
@@ -3393,7 +3563,7 @@ msgstr ""
 "conectar la del <b>bot</b>, cierra sesión en kick.com (o entra con la cuenta del bot); comprueba aquí el "
 "nombre que aparece. Haz al bot moderador de tu canal.</span>"
 
-#: alpekabot/ui/settings_dialog.py:390
+#: alpekabot/ui/settings_dialog.py:402
 #, python-brace-format
 msgid ""
 "<b style='color:{0}'>White list only.</b> Just sign in with your two accounts: AlpekaBOT uses its own Kick "
@@ -3404,85 +3574,85 @@ msgstr ""
 " usa su propia app de Kick y su servidor, sin ngrok ni claves. Tu canal debe estar en la <b>white list</b> "
 "del administrador de AlpekaBOT: si al conectar te dice que no lo está, pásale el nombre de tu canal."
 
-#: alpekabot/ui/settings_dialog.py:393
+#: alpekabot/ui/settings_dialog.py:405
 msgid "Use my own Kick app and ngrok"
 msgstr "Usar mi propia app de Kick y ngrok"
 
-#: alpekabot/ui/settings_dialog.py:411 alpekabot/ui/songs_tab.py:541
+#: alpekabot/ui/settings_dialog.py:423 alpekabot/ui/songs_tab.py:541
 msgid "Advanced"
 msgstr "Avanzado"
 
-#: alpekabot/ui/settings_dialog.py:439 alpekabot/ui/settings_dialog.py:460
+#: alpekabot/ui/settings_dialog.py:451 alpekabot/ui/settings_dialog.py:472
 msgid "Reconnect Kick to apply the changes."
 msgstr "Reconecta Kick para aplicar los cambios."
 
-#: alpekabot/ui/settings_dialog.py:447
+#: alpekabot/ui/settings_dialog.py:459
 msgid "ngrok Authtoken"
 msgstr "Authtoken de ngrok"
 
-#: alpekabot/ui/settings_dialog.py:447
+#: alpekabot/ui/settings_dialog.py:459
 msgid "ngrok domain"
 msgstr "Dominio de ngrok"
 
-#: alpekabot/ui/settings_dialog.py:449
+#: alpekabot/ui/settings_dialog.py:461
 msgid "Missing: "
 msgstr "Falta: "
 
-#: alpekabot/ui/settings_dialog.py:452
+#: alpekabot/ui/settings_dialog.py:464
 msgid "The Redirect URL must look like http://localhost:PORT/callback"
 msgstr "La Redirect URL debe ser del tipo http://localhost:PUERTO/callback"
 
-#: alpekabot/ui/settings_dialog.py:465
+#: alpekabot/ui/settings_dialog.py:477
 msgid "Check for updates"
 msgstr "Buscar actualizaciones"
 
-#: alpekabot/ui/settings_dialog.py:470
+#: alpekabot/ui/settings_dialog.py:482
 msgid "Running from the source code: it updates with git."
 msgstr "Se está ejecutando desde el código fuente: se actualiza con git."
 
-#: alpekabot/ui/settings_dialog.py:473
+#: alpekabot/ui/settings_dialog.py:485
 #, python-brace-format
 msgid "Installed version: <b>{0}</b>"
 msgstr "Versión instalada: <b>{0}</b>"
 
-#: alpekabot/ui/settings_dialog.py:474
+#: alpekabot/ui/settings_dialog.py:486
 msgid "The app looks for new versions when it opens and always asks before installing them."
 msgstr "La app busca versiones nuevas al abrirse y siempre te pregunta antes de instalarlas."
 
-#: alpekabot/ui/settings_dialog.py:485
+#: alpekabot/ui/settings_dialog.py:497
 #, python-brace-format
 msgid "<span style='font-size:15px;font-weight:700;color:{0}'>Beta versions</span>"
 msgstr "<span style='font-size:15px;font-weight:700;color:{0}'>Versiones beta</span>"
 
-#: alpekabot/ui/settings_dialog.py:486
+#: alpekabot/ui/settings_dialog.py:498
 msgid "BETA ON"
 msgstr "BETA ACTIVA"
 
-#: alpekabot/ui/settings_dialog.py:527
+#: alpekabot/ui/settings_dialog.py:539
 msgid "⚠ Turn on beta versions"
 msgstr "⚠ Activar versiones beta"
 
-#: alpekabot/ui/settings_dialog.py:528
+#: alpekabot/ui/settings_dialog.py:540
 msgid "<b style='font-size:15px'>Beta versions are tests.</b><br><br>"
 msgstr "<b style='font-size:15px'>Las versiones beta son pruebas.</b><br><br>"
 
-#: alpekabot/ui/settings_dialog.py:531
+#: alpekabot/ui/settings_dialog.py:543
 msgid "Yes, I want the beta"
 msgstr "Sí, quiero la beta"
 
-#: alpekabot/ui/settings_dialog.py:540
+#: alpekabot/ui/settings_dialog.py:552
 msgid "Searching…"
 msgstr "Buscando…"
 
-#: alpekabot/ui/settings_dialog.py:550
+#: alpekabot/ui/settings_dialog.py:562
 msgid "Unexpected error while checking for updates (see the console)."
 msgstr "Error inesperado al buscar actualizaciones (mira la consola)."
 
-#: alpekabot/ui/settings_dialog.py:558
+#: alpekabot/ui/settings_dialog.py:570
 msgid "You have the latest version. No beta is available right now."
 msgstr "Ya tienes la última versión. Ahora mismo no hay ninguna beta publicada."
 
-#: alpekabot/ui/settings_dialog.py:560
+#: alpekabot/ui/settings_dialog.py:572
 msgid "You have the latest version."
 msgstr "Ya tienes la última versión."
 
@@ -3498,17 +3668,9 @@ msgstr "Chat en vivo"
 msgid "Commands"
 msgstr "Comandos"
 
-#: alpekabot/ui/shell.py:246
-msgid "Timers"
-msgstr "Timers"
-
 #: alpekabot/ui/shell.py:247 alpekabot/ui/songs_tab.py:326
 msgid "Songs & requests"
 msgstr "Canciones y pedidos"
-
-#: alpekabot/ui/shell.py:248 alpekabot/ui/tts_tab.py:284
-msgid "Text to voice"
-msgstr "Texto a voz"
 
 #: alpekabot/ui/shell.py:249
 msgid "AUTOMATION"
@@ -3563,10 +3725,6 @@ msgstr "EN PAUSA"
 #: alpekabot/ui/shell.py:477
 msgid "NOW PLAYING"
 msgstr "SONANDO AHORA"
-
-#: alpekabot/ui/shell.py:478 alpekabot/ui/songs_tab.py:430 alpekabot/ui/songs_tab.py:831
-msgid "Reserve list"
-msgstr "Lista de reserva"
 
 #: alpekabot/ui/shell.py:479
 #, python-brace-format

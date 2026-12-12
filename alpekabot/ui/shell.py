@@ -42,6 +42,10 @@ FULL_W = 290     # barra lateral completa
 COMPACT_W = 76   # barra lateral con solo iconos (ventana estrecha)
 COMPACT_BELOW = 1100  # por debajo de este ancho de ventana la barra lateral se compacta
 NO_ALIGN = Qt.AlignmentFlag(0)  # sin alineación forzada en el layout
+NAV_ITEM_H = 34  # alto de cada entrada del menú: con 42 el menú no cabía sin scroll en la ventana por defecto
+BOTTOM_H = 84    # alto de la tarjeta de usuario (abajo a la izquierda) y de la barra «Sonando ahora» (abajo a la derecha)
+AVATAR_SIZE = 48
+USER_MARGINS = (16, (BOTTOM_H - AVATAR_SIZE) // 2 - 1, 14, (BOTTOM_H - AVATAR_SIZE) // 2)  # con su borde de 1 px mide BOTTOM_H
 
 
 # ================================================================ barra lateral
@@ -53,7 +57,7 @@ class NavItem(QPushButton):
         self.setObjectName("nav")
         self.setCheckable(True)
         self.setCursor(Qt.PointingHandCursor)
-        self.setMinimumHeight(42)
+        self.setMinimumHeight(NAV_ITEM_H)
         self._icon_name, self._icon_color = icon, icon_color
         self._icon = QLabel()
         self._text = QLabel(text)
@@ -237,7 +241,7 @@ class Sidebar(QFrame):
         self.items: dict[str, NavItem] = {}
         self._group = QButtonGroup(self)
         self._group.setExclusive(True)
-        nav = vbox(spacing=4, margins=(12, 0, 12, 0))
+        nav = vbox(spacing=2, margins=(12, 0, 12, 0))
         self._section_labels: list[QLabel] = []
         sections = [
             (_("MAIN SECTION"), [("chat", _("Live chat"), "message-square", None),
@@ -269,9 +273,9 @@ class Sidebar(QFrame):
                 nav.addWidget(item)
 
         # usuario (decorativo)
-        self._avatar = Avatar("?", 40, t.ACCENT_SOFT, t.alpha(t.ACCENT, 0.15), t.alpha(t.ACCENT, 0.5))
+        self._avatar = Avatar("?", AVATAR_SIZE, t.ACCENT_SOFT, t.alpha(t.ACCENT, 0.15), t.alpha(t.ACCENT, 0.5))
         self._name, self._has_photo = "?", False
-        self._user = label(_("No account"), size=14, bold=True)
+        self._user = label(_("No account"), size=15, bold=True)
         self._presence_dot = Dot(t.TEXT_3, 7)
         self._presence_text = label("", size=11, mono=True)
         self._presence = QWidget()
@@ -280,8 +284,8 @@ class Sidebar(QFrame):
                             t.TEXT_3, 17, "iconBox")
         power.setFocusPolicy(Qt.NoFocus)
         self._power = power
-        self._user_lay = hbox(self._avatar, vbox(self._user, self._presence, spacing=2), None, power,
-                              spacing=12, margins=(16, 12, 14, 14))
+        self._user_lay = hbox(self._avatar, vbox(None, self._user, self._presence, None, spacing=2), None, power,
+                              spacing=12, margins=USER_MARGINS)
         user_box = frame("userCard", self._user_lay)
         user_box.setStyleSheet(f"QFrame#userCard {{ border-top: 1px solid {t.BORDER}; }}")
         user_box.setCursor(Qt.PointingHandCursor)
@@ -337,7 +341,7 @@ class Sidebar(QFrame):
         self._presence.setVisible(not compact)
         lay = self._user_lay
         lay.setDirection(QBoxLayout.TopToBottom if compact else QBoxLayout.LeftToRight)
-        lay.setContentsMargins(*((0, 12, 0, 12) if compact else (16, 12, 14, 14)))
+        lay.setContentsMargins(*((0, 12, 0, 12) if compact else USER_MARGINS))
         lay.setSpacing(8 if compact else 12)
         lay.setStretch(2, 0 if compact else 1)  # el tope entre textos y botón no debe estirar la tarjeta en vertical
         align = Qt.AlignHCenter if compact else NO_ALIGN
@@ -375,7 +379,7 @@ class Sidebar(QFrame):
 
 
 # ============================================================ barra inferior
-COVER_SIZE = 44  # cuadro de la portada (o el disco) en la barra «Sonando ahora»
+COVER_SIZE = 54  # cuadro de la portada (o el disco) en la barra «Sonando ahora»
 INFO_MAX_W = 430  # ancho máximo del bloque título/estado
 VOLUME_MIN_BAR_W = 800  # con la barra más estrecha se oculta el volumen
 
@@ -391,6 +395,7 @@ class NowPlayingBar(QFrame):
     def __init__(self) -> None:
         super().__init__()
         self.setObjectName("nowBar")
+        self.setFixedHeight(BOTTOM_H)
         self.setStyleSheet(f"QFrame#nowBar {{ background: {t.BG_950}; border-top: 1px solid {t.BORDER}; }}")
         self._disc = disc = QLabel()
         disc.setFixedSize(COVER_SIZE, COVER_SIZE)
@@ -399,7 +404,7 @@ class NowPlayingBar(QFrame):
         self._show_cover(None)
         self._pill = Pill(_("WAITING"), t.TEXT_3, size=10)
         self._by = label("", color=t.TEXT_3, size=11, mono=True)
-        self._title = label(_("Nothing playing"), size=14, bold=True)
+        self._title = label(_("Nothing playing"), size=15, bold=True)
         self._title_full = _("Nothing playing")
         self._by.setMinimumWidth(0)  # «Pedida por: …» se recorta si falta sitio (sigue con su ancho natural)
         self._title.setMinimumWidth(0)  # el título va en un vbox: Ignored + _elide_texts lo recortan
@@ -411,7 +416,7 @@ class NowPlayingBar(QFrame):
 
         self._prev = prev = icon_button("skip-back", _("Previous song"), self.previous.emit, t.TEXT_2, 18)
         self._play = icon_button("play", _("Play / pause"), self.play_pause.emit, "#ffffff", 16, "playBtn")
-        self._play.setFixedSize(QSize(36, 36))
+        self._play.setFixedSize(QSize(40, 40))
         nxt = icon_button("skip-forward", _("Skip"), self.skip.emit, t.TEXT_2, 18)
         stop = icon_button("x", _("Stop"), self.stop.emit, t.TEXT_2, 18)
         self._cur = label("00:00", color=t.TEXT_3, size=11, mono=True)
@@ -434,7 +439,9 @@ class NowPlayingBar(QFrame):
         self._vol_icon = icon_label("volume-2", t.TEXT_2, 18)
         self._vol_sep = sep
         lay = hbox(disc, info, center, self._vol_icon, self._volume, 8, sep, 8, console,
-                   spacing=14, margins=(20, 10, 18, 10))
+                   spacing=14, margins=(20, 0, 18, 0))
+        for w in (disc, info, center, self._vol_icon, self._volume, sep, console):
+            lay.setAlignment(w, Qt.AlignVCenter)  # alto fijo: cada pieza centrada
         lay.setStretchFactor(info, 2)
         lay.setStretchFactor(center, 3)
         self.setLayout(lay)

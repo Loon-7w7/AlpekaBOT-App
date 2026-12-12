@@ -19,10 +19,11 @@ from .. import APP_NAME, __version__
 from . import theme as t
 
 _DWMWA_TRANSITIONS_FORCEDISABLED = 3
+CREDITS = "Producciones Alpeka/LonyArts"  # nombre propio: no se traduce
 
 
 class Splash(QWidget):
-    WIDTH, HEIGHT, RADIUS, LOGO = 380, 260, 14, 72
+    WIDTH, HEIGHT, RADIUS, LOGO = 380, 280, 14, 72
 
     def __init__(self) -> None:
         super().__init__(None, Qt.SplashScreen | Qt.FramelessWindowHint)
@@ -92,12 +93,14 @@ class Splash(QWidget):
         p.setPen(QColor(t.TEXT_3))
         p.setFont(t.font(11, mono=True))
         p.drawText(QRectF(0, 146, w, 18), Qt.AlignCenter, f"v{__version__}")
+        p.setFont(t.font(11))
+        p.drawText(QRectF(0, 168, w, 18), Qt.AlignCenter, CREDITS)
 
         p.setPen(QColor(t.TEXT_2))
         p.setFont(t.font(12))
-        p.drawText(QRectF(0, 190, w, 20), Qt.AlignCenter, self._text)
+        p.drawText(QRectF(0, 212, w, 20), Qt.AlignCenter, self._text)
 
-        bar = QRectF((w - 220) / 2, 220, 220, 4)
+        bar = QRectF((w - 220) / 2, 242, 220, 4)
         p.setPen(Qt.NoPen)
         p.setBrush(QColor(t.BG_600))
         p.drawRoundedRect(bar, 2, 2)

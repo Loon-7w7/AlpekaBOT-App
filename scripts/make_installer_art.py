@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / "installer" / "art"
 FONTS = ROOT / "alpekabot" / "assets" / "fonts"
 ACCENT, TEXT, DIM = QColor("#9146ff"), QColor("#f2f3f7"), QColor("#a99fc4")
-CREDITS = "Producciones Alpeka/LonyArts"      # el mismo texto del pie de la app (main_window.FOOTER_TEXT)
+CREDITS = "Producciones Alpeka/LonyArts"      # el mismo texto del pie de la app (splash.CREDITS)
 LARGE = [(164, 314), (246, 459), (328, 628)]   # barra lateral de bienvenida y final
 SMALL = [55, 64, 80, 110]                       # logo arriba a la derecha en las demás pantallas
 
