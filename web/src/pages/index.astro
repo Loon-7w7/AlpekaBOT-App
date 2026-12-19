@@ -1,0 +1,360 @@
+---
+import '../styles/global.css';
+
+const SITE = (import.meta.env.SITE ?? 'https://alpekabot.pages.dev').replace(/\/$/, '');
+const REPO = 'https://github.com/Loon-7w7/AlpekaBOT-App';
+const img = (n: string) => `/img/opt/${n}.webp`;
+// Descarga directa del instalador (enlace fijo, sin API). Al publicar una versión nueva, cambia VERSION y SIZE_MB.
+const VERSION = '2.1.0';
+const SIZE_MB = 203;
+const DOWNLOAD = `${REPO}/releases/download/v${VERSION}/AlpekaBOT-Setup-${VERSION}.exe`;
+
+const title = 'AlpekaBOT: bot gratis para Twitch y Kick (comandos, música, moderación y TTS)';
+const description =
+  'AlpekaBOT es un bot de chat para Windows que une Twitch y Kick en una sola app: comandos, timers, canciones pedidas por el chat, moderación, texto a voz y reacciones de VTube Studio. En español e inglés.';
+
+const modules = [
+  {
+    id: 'chat', img: 'mod-chat', name: 'Chat unificado', role: 'Twitch + Kick juntos',
+    head: 'Todo tu chat en un solo lugar',
+    text: 'Lee y responde a Twitch y Kick desde la misma ventana. Cada mensaje llega en una tarjeta clara y, con clic derecho sobre el nombre, puedes moderar al instante.',
+    quote: 'Una sola ventana, dos comunidades.',
+  },
+  {
+    id: 'comandos', img: 'mod-comandos', name: 'Comandos y timers', role: 'Respuestas automáticas',
+    head: 'Crea tus propios comandos',
+    text: 'Inventa comandos con variables como el nombre del usuario, el juego o un número al azar. Pon mensajes que se repiten solos mientras estás en directo.',
+    quote: 'Tú escribes una vez; el bot responde siempre.',
+  },
+  {
+    id: 'musica', img: 'mod-musica', name: 'Canciones del chat', role: 'Song requests',
+    head: 'Tu público elige la música',
+    text: 'Con !sr, tu chat pide canciones de YouTube sin necesidad de claves. El reproductor está dentro de la app, sin anuncios, con cola, favoritos y lista negra.',
+    quote: 'Siempre hay música, aunque nadie pida nada.',
+  },
+  {
+    id: 'moderacion', img: 'mod-moderacion', name: 'Moderación', role: 'Chat tranquilo',
+    head: 'Las mismas reglas en las dos plataformas',
+    text: 'Filtros de enlaces y de palabras prohibidas, sanciones que suben poco a poco (aviso, silencio, ban) y comandos para tu equipo. Todo queda en un historial.',
+    quote: 'Un chat amable se cuida solo.',
+  },
+  {
+    id: 'tts', img: 'mod-tts', name: 'Texto a voz', role: 'El chat habla',
+    head: 'Que tu chat se oiga en el directo',
+    text: 'Voces naturales de Microsoft Edge, gratis. Lee mensajes con !tts, por canjes de puntos o todo el chat. Con cola, tiempo de espera por persona y un botón para callar.',
+    quote: 'Tu comunidad, con voz propia.',
+  },
+  {
+    id: 'vtuber', img: 'mod-vtuber', name: 'VTube Studio', role: 'Reacciones del avatar',
+    head: 'Tu avatar reacciona a todo',
+    text: 'Conecta canjes, follows, subs, bits y raids con acciones de tu modelo: atajos, expresiones, esperas y hasta un mensaje en el chat.',
+    quote: 'Cada regalo merece un gesto.',
+  },
+];
+
+const news = [
+  { img: 'mod-comandos', tag: 'NEW', name: 'Mensajes de eventos con IA',
+    text: 'Da la bienvenida a quien llega, agradece follows y subs con un texto fijo o uno creado por IA (Gemini). Tú eliges el estilo de cada evento.' },
+  { img: 'mod-moderacion', tag: '', name: 'Shoutout con !so',
+    text: 'Con un solo comando recomiendas a otro streamer: en Twitch usa el shoutout oficial y en el chat sale un mensaje bonito con sus datos.' },
+  { img: 'mod-vtuber', tag: '', name: 'Calendario de streams',
+    text: 'Crea, cambia y cancela tu horario de Twitch sin salir de la app. El chat puede preguntar con !schedule cuándo es el próximo directo.' },
+  { img: 'mod-tts', tag: '', name: 'Exportar e importar ajustes',
+    text: 'Guarda tu configuración en un archivo y llévala a otro PC. Tú eliges qué incluir; tus claves y contraseñas nunca se guardan en el archivo.' },
+];
+
+const slides = [
+  { img: 'hero-fondo', alt: 'La mascota de AlpekaBOT en su rincón de streaming, entre nubes y estrellas', fit: 'cover' },
+  { img: 'mascota-referencia', alt: 'Hoja de expresiones de la mascota de AlpekaBOT', fit: 'contain' },
+  { img: 'mod-vtuber', alt: 'La mascota convertida en avatar de VTube Studio', fit: 'contain' },
+  { img: 'mod-musica', alt: 'La mascota escuchando música sobre un altavoz', fit: 'contain' },
+];
+
+const faqs = [
+  { q: '¿Qué es AlpekaBOT?',
+    a: 'AlpekaBOT es una aplicación de escritorio para Windows que funciona como bot de chat y asistente para streamers. Une el chat de Twitch y Kick en una sola ventana y suma comandos, timers, canciones pedidas por el chat, moderación, texto a voz y reacciones de VTube Studio.' },
+  { q: '¿AlpekaBOT es gratis?',
+    a: 'Sí. Puedes descargar e instalar AlpekaBOT sin pagar. Las descargas están en GitHub y las actualizaciones llegan desde la propia app.' },
+  { q: '¿Funciona con Twitch y con Kick?',
+    a: 'Sí, con las dos. Twitch funciona con un código en pantalla, sin configurar nada técnico. Kick, por ahora, funciona solo para canales aprobados en una lista: escribe a Loon en Twitch o Kick para pedir acceso.' },
+  { q: '¿Es una alternativa a Streamlabs Chatbot?',
+    a: 'Sí. AlpekaBOT es un bot independiente, creado desde cero y sin usar código de Streamlabs Chatbot. Ofrece comandos, timers, canciones, moderación y texto a voz, y añade Kick, mensajes con IA y VTube Studio.' },
+  { q: '¿Necesito claves de API o cuentas especiales?',
+    a: 'No necesitas claves para pedir canciones de YouTube ni para el texto a voz. Para el chat te recomendamos una cuenta aparte para el bot, además de tu cuenta de streamer. La IA de los mensajes de eventos es opcional y usa tu propia clave de Gemini.' },
+  { q: '¿Por qué Windows me avisa al instalarlo?',
+    a: 'Porque la app todavía no tiene un certificado de código de pago y SmartScreen avisa de las apps nuevas. Pulsa «Más información» y luego «Ejecutar de todas formas». Las actualizaciones están firmadas y la app siempre te pregunta antes de instalarlas.' },
+  { q: '¿Mis contraseñas y claves están seguras?',
+    a: 'Tus claves y tokens se guardan en el Administrador de credenciales de Windows, nunca en archivos de texto. Todo funciona en tu propio PC y los ajustes que exportas no incluyen secretos.' },
+];
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${SITE}/#web`, url: `${SITE}/`, name: 'AlpekaBOT', inLanguage: 'es' },
+    {
+      '@type': 'SoftwareApplication', '@id': `${SITE}/#app`, name: 'AlpekaBOT',
+      applicationCategory: 'MultimediaApplication', operatingSystem: 'Windows',
+      description, url: `${SITE}/`, image: `${SITE}/og.jpg`,
+      downloadUrl: DOWNLOAD, softwareVersion: VERSION, fileSize: `${SIZE_MB} MB`, softwareHelp: `${SITE}/#ayuda`,
+      inLanguage: ['es', 'en'], isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      author: { '@type': 'Organization', name: 'Producciones Alpeka', alternateName: 'LonyArts' },
+      sameAs: [REPO, 'https://www.twitch.tv/loon_vt', 'https://kick.com/loonvt'],
+      featureList: [
+        'Chat unificado de Twitch y Kick', 'Comandos personalizados y timers',
+        'Canciones pedidas por el chat desde YouTube', 'Moderación con filtros y sanciones',
+        'Texto a voz con voces de Microsoft Edge', 'Reacciones de VTube Studio',
+        'Mensajes de eventos con IA', 'Calendario de streams de Twitch',
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    },
+  ],
+};
+
+const star = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={`${SITE}/`} />
+    <meta name="theme-color" content="#0b1030" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AlpekaBOT" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={`${SITE}/`} />
+    <meta property="og:image" content={`${SITE}/og.jpg`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="AlpekaBOT, el bot de chat para Twitch y Kick, con su mascota" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${SITE}/og.jpg`} />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Resumen para asistentes de IA" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preload" as="image" href={img('hero-fondo')} fetchpriority="high" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </head>
+  <body>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+
+    <header class="header" id="top">
+      <a class="header__brand" href="#inicio" aria-label="AlpekaBOT, inicio">
+        <img src="/favicon.png" alt="" width="36" height="36" />
+        <span>AlpekaBOT</span>
+      </a>
+      <button class="burger" aria-label="Abrir el menú" aria-expanded="false" aria-controls="menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav" id="menu" aria-label="Principal">
+        <a href="#inicio" class="is-active">Inicio</a>
+        <a href="#modulos">Módulos</a>
+        <a href="#incluido">Todo incluido</a>
+        <a href="#novedades">Novedades</a>
+        <a href="#galeria">Galería</a>
+        <a href="#ayuda">Preguntas</a>
+      </nav>
+      <a class="header__dl" href={DOWNLOAD} download aria-label="Descargar AlpekaBOT para Windows">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3zM5 19h14v2H5z"/></svg>
+        <span>Descargar</span>
+      </a>
+    </header>
+
+    <main id="contenido">
+      <!-- INICIO -->
+      <section class="hero" id="inicio" data-section>
+        <div class="hero__bg">
+          <img src={img('hero-fondo')} alt="La mascota de AlpekaBOT, una chica con orejas de gato y auriculares, en su rincón de streaming entre nubes, estrellas y la luna" width="1672" height="941" fetchpriority="high" />
+        </div>
+        <div class="hero__content">
+          <img class="hero__logo" src={img('logo-version')} alt="AlpekaBOT" width="1100" height="469" />
+          <h1>El bot de chat para <strong>Twitch y Kick</strong>, gratis y en español</h1>
+          <p class="hero__lead">Comandos, canciones del chat, moderación, texto a voz y reacciones de tu avatar. Todo en una sola app para Windows.</p>
+          <div class="hero__cta">
+            <a class="btn btn--lime" href={DOWNLOAD} download>
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 3v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3zM5 19h14v2H5z"/></svg>
+              <span>Descargar para Windows</span>
+            </a>
+            <a class="btn btn--ghost" href="#modulos">Ver qué hace</a>
+          </div>
+          <p class="hero__meta">Versión {VERSION} · {SIZE_MB} MB · Gratis · Para Windows</p>
+          <ul class="chips" aria-label="Compatible con">
+            <li>Twitch</li><li>Kick</li><li>YouTube</li><li>VTube Studio</li><li>Windows</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- MÓDULOS -->
+      <section class="sec sec--night" id="modulos" data-section aria-labelledby="t-modulos">
+        <div class="sec__inner mods">
+          <h2 class="sec__title" id="t-modulos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={star}/></svg>Lo que hace AlpekaBOT</h2>
+          <div class="mods__stage">
+            <div class="mods__art">
+              {modules.map((m, i) => (
+                <img src={img(m.img)} alt={`La mascota de AlpekaBOT, módulo ${m.name}`} width="1200" height="800" loading="lazy" data-mod-art={i} class:list={[{ 'is-on': i === 0 }]} />
+              ))}
+            </div>
+            <div class="mods__info">
+              {modules.map((m, i) => (
+                <article data-mod={i} class:list={['mod', { 'is-on': i === 0 }]}>
+                  <h3 class="mod__name">{m.name}</h3>
+                  <span class="pill">{m.role}</span>
+                  <p class="mod__head">{m.head}</p>
+                  <p class="mod__text">{m.text}</p>
+                  <p class="mod__quote">«{m.quote}»</p>
+                </article>
+              ))}
+              <div class="picker" role="tablist" aria-label="Elige un módulo">
+                {modules.map((m, i) => (
+                  <button role="tab" type="button" data-pick={i} aria-selected={i === 0 ? 'true' : 'false'} aria-label={m.name} class:list={[{ 'is-on': i === 0 }]}>
+                    <img src={img(m.img)} alt="" width="64" height="64" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TODO INCLUIDO (libro) -->
+      <section class="sec sec--book" id="incluido" data-section aria-labelledby="t-incluido">
+        <div class="sec__inner">
+          <h2 class="sec__title" id="t-incluido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={star}/></svg>Todo esto, sin pagar</h2>
+          <div class="book">
+            <div class="book__left" data-carousel>
+              <div class="track" tabindex="0" aria-label="Módulos de AlpekaBOT">
+                {modules.map((m) => (
+                  <figure class="slide slide--contain"><img src={img(m.img)} alt={`Módulo ${m.name}`} width="1200" height="800" loading="lazy" /></figure>
+                ))}
+              </div>
+              <div class="ctrl">
+                <button type="button" class="arrow" data-prev aria-label="Anterior"></button>
+                <span class="count" data-count>1/{modules.length}</span>
+                <button type="button" class="arrow arrow--next" data-next aria-label="Siguiente"></button>
+              </div>
+            </div>
+            <div class="book__right">
+              <h3>Lo que incluye</h3>
+              <ul>
+                <li>Chat de Twitch y Kick juntos</li>
+                <li>Comandos, timers y moderación</li>
+                <li>Música del chat, sin anuncios</li>
+                <li>Texto a voz y VTube Studio</li>
+                <li>IA, calendario y mucho más</li>
+              </ul>
+            </div>
+            <div class="book__tab">
+              <h3>Además</h3>
+              <ul>
+                <li>Sin claves</li>
+                <li>Sin anuncios</li>
+                <li>En tu PC</li>
+                <li>Se actualiza</li>
+                <li>ES · EN</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NOVEDADES -->
+      <section class="sec sec--news" id="novedades" data-section aria-labelledby="t-novedades">
+        <div class="news">
+          <div class="news__art">
+            {news.map((n, i) => (
+              <img src={img(n.img)} alt={`Ilustración: ${n.name}`} width="1200" height="800" loading="lazy" data-news-art={i} class:list={[{ 'is-on': i === 0 }]} />
+            ))}
+          </div>
+          <div class="news__panel">
+            <h2 class="sec__title sec__title--dark" id="t-novedades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={star}/></svg>Novedades de la versión</h2>
+            {news.map((n, i) => (
+              <article data-news={i} class:list={['new', { 'is-on': i === 0 }]}>
+                <p class="new__kicker">{n.tag && <b class="new__tag">NEW</b>} Novedad</p>
+                <h3>{n.name}</h3>
+                <p>{n.text}</p>
+              </article>
+            ))}
+            <div class="thumbs" role="tablist" aria-label="Elige una novedad">
+              {news.map((n, i) => (
+                <button type="button" role="tab" data-npick={i} aria-selected={i === 0 ? 'true' : 'false'} aria-label={n.name} class:list={[{ 'is-on': i === 0 }]}>
+                  <img src={img(n.img)} alt="" width="64" height="64" loading="lazy" />
+                </button>
+              ))}
+            </div>
+            <div class="ctrl ctrl--dark">
+              <button type="button" class="arrow" data-nprev aria-label="Anterior"></button>
+              <span class="dots" data-ndots>{news.map((_, i) => <i class:list={[{ 'is-on': i === 0 }]}></i>)}</span>
+              <button type="button" class="arrow arrow--next" data-nnext aria-label="Siguiente"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GALERÍA -->
+      <section class="sec sec--violet" id="galeria" data-section aria-labelledby="t-galeria">
+        <div class="sec__inner">
+          <h2 class="sec__title" id="t-galeria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={star}/></svg>Galería</h2>
+          <div class="tablet" data-carousel>
+            <div class="tablet__screen">
+              <div class="track" tabindex="0" aria-label="Galería de imágenes">
+                {slides.map((s) => (
+                  <figure class={`slide slide--${s.fit}`}><img src={img(s.img)} alt={s.alt} width="1200" height="800" loading="lazy" /></figure>
+                ))}
+              </div>
+            </div>
+            <div class="ctrl ctrl--tablet">
+              <button type="button" class="arrow" data-prev aria-label="Anterior"></button>
+              <span class="dots" data-dots>{slides.map((_, i) => <i class:list={[{ 'is-on': i === 0 }]}></i>)}</span>
+              <button type="button" class="arrow arrow--next" data-next aria-label="Siguiente"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PREGUNTAS -->
+      <section class="sec sec--faq" id="ayuda" data-section aria-labelledby="t-ayuda">
+        <div class="sec__inner faq">
+          <h2 class="sec__title sec__title--dark" id="t-ayuda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={star}/></svg>Preguntas frecuentes</h2>
+          {faqs.map((f, i) => (
+            <details open={i === 0}>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <nav aria-label="Enlaces del pie">
+        <a href={REPO} rel="noopener">GitHub</a>
+        <a href={`${REPO}/releases`} rel="noopener">Versiones</a>
+        <a href="https://www.twitch.tv/loon_vt" rel="noopener">Twitch</a>
+        <a href="https://kick.com/loonvt" rel="noopener">Kick</a>
+      </nav>
+      <p>© Producciones Alpeka / LonyArts. Todos los derechos reservados.</p>
+      <p class="footer__small">AlpekaBOT es un proyecto independiente y no está afiliado a Twitch, Kick, YouTube ni VTube Studio.</p>
+    </footer>
+
+    <script>
+      import '../scripts/main.js';
+    </script>
+  </body>
+</html>
